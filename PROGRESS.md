@@ -9,7 +9,7 @@ it. Record anything skipped or broken under "Notes" — never hide it.
 - [x] 00 Kickoff
 - [x] 01 Foundation
 - [x] 02 Design system
-- [ ] 03 Seed
+- [x] 03 Seed
 - [ ] 04 Storefront home + nav
 - [ ] 05 Catalog + search
 - [ ] 06 PDP, sellers, local discovery
@@ -68,3 +68,8 @@ it. Record anything skipped or broken under "Notes" — never hide it.
   - Added 8 on-brand placeholder SVGs in `public/images/placeholders/`, `TokriPattern`, `Logo`, and all shared components (`Price`, `StatusBadge`, `Rating`, `QuantityStepper`, `EmptyState`, `ErrorState`, `Skeletons`, `Pagination`, `Breadcrumbs`, `SectionHeader`, `Field`).
   - Built layout shells (`(store)/layout.tsx`, `(auth)/layout.tsx`, `account/layout.tsx`, `admin/layout.tsx` + `AdminShell` filtered by permissions, wrapped in `<Suspense>` for Cache Components), root `not-found.tsx`/`error.tsx`/`global-error.tsx`, and dev-only `/dev/styleguide` (verified 200 in dev, 404 in prod build, AA contrast verified).
   - `pnpm lint && pnpm typecheck && pnpm test && pnpm build` passed. Browser screenshot check deferred to Playwright setup.
+- **Phase 03 (2026-12-06):**
+  - Built modular idempotent seed (`src/server/db/seed/rbac.ts`, `settings.ts`, `categories.ts`, `localities.ts`, `sellers.ts`, `products.ts`, `marketing.ts`, `users.ts`, `orders.ts` stub, `index.ts`) supporting `--rbac-only`, `--force-demo`, and `NODE_ENV=production` safety guard.
+  - Seeded 9 categories + 26 subcategories, 4 localities (Ramgarh District root + 3 demo placeholders, zero invented PINs/blocks), 6 demo sellers, 36 demo products across in-stock / low-stock / out-of-stock states with `originLocalityId = null`, 2 banners, 1 seasonal collection, 3 coupons (`WELCOME10`, `FLAT50`, `EXPIRED5`), 3 demo testimonials, 7 `[[REPLACE BEFORE LAUNCH]]` content pages, and 5 Better Auth user accounts (`superadmin`, `admin`, `ops`, `customer1`, `customer2`).
+  - Added `scripts/create-admin.ts` (`pnpm admin:create --email ... --role ...`) and updated `package.json` `db:seed` / `admin:create` scripts to pass `--conditions=react-server`.
+  - Verified `pnpm db:seed` twice (idempotent), `--rbac-only`, production guard, and `tests/integration/seed.test.ts` (5 test files / 8 tests passed), plus `pnpm lint && pnpm typecheck && pnpm build`.
