@@ -5,6 +5,7 @@ import { Price } from "@/components/shared/price";
 import { Rating } from "@/components/shared/rating";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { WishlistButton } from "./wishlist-button";
 import type { ProductCardItem } from "@/server/services/catalog";
 
 interface ProductCardProps {
@@ -22,14 +23,19 @@ const showDemoBadges = process.env.NEXT_PUBLIC_SHOW_DEMO_BADGES !== "false";
 
 export function ProductCard({
   product,
-  href = "/#featured",
+  href,
   sellerHref,
-  showWishlist = false,
+  showWishlist = true,
   showAddToCart = false,
   wishlistSlot,
   addToCartSlot,
   className,
 }: ProductCardProps) {
+  const resolvedHref = href ?? `/products/${product.slug}`;
+  const resolvedSellerHref = sellerHref ?? `/sellers/${product.sellerSlug}`;
+  const resolvedWishlistSlot = wishlistSlot ?? (
+    <WishlistButton productId={product.id} productName={product.name} />
+  );
   const isOutOfStock = product.availableStock <= 0;
   const isLowStock =
     !isOutOfStock && product.availableStock <= product.lowStockThreshold;
@@ -44,7 +50,7 @@ export function ProductCard({
       )}
     >
       <div className="relative aspect-[4/5] w-full overflow-hidden bg-beige-200">
-        <Link href={href} className="block size-full">
+        <Link href={resolvedHref} className="block size-full">
           <Image
             src={product.imageUrl ?? "/images/placeholders/basket-weave.svg"}
             alt={product.imageAlt}
@@ -76,16 +82,16 @@ export function ProductCard({
           ) : null}
         </div>
 
-        {showWishlist && wishlistSlot ? (
-          <div className="absolute top-2.5 right-2.5">{wishlistSlot}</div>
+        {showWishlist && resolvedWishlistSlot ? (
+          <div className="absolute top-2.5 right-2.5">{resolvedWishlistSlot}</div>
         ) : null}
       </div>
 
       <div className="flex flex-1 flex-col gap-2 p-3.5 sm:p-4">
         <div className="flex items-center justify-between gap-2 text-xs text-ink-600">
-          {sellerHref ? (
+          {resolvedSellerHref ? (
             <Link
-              href={sellerHref}
+              href={resolvedSellerHref}
               className="inline-flex min-w-0 items-center gap-1 truncate hover:text-forest-700 hover:underline underline-offset-4"
             >
               <span className="truncate">{product.sellerName}</span>
@@ -111,7 +117,7 @@ export function ProductCard({
 
         <h3 className="font-sans text-sm leading-snug font-semibold text-ink-900 sm:text-base">
           <Link
-            href={href}
+            href={resolvedHref}
             className="line-clamp-2 hover:text-forest-700 hover:underline underline-offset-4"
           >
             {product.name}

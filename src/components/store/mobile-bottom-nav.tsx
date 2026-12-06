@@ -9,7 +9,7 @@ const MOBILE_ITEMS = [
   { href: "/", label: "Home", icon: Home },
   { href: "/categories", label: "Categories", icon: Grid2x2 },
   { href: "/shop", label: "Shop", icon: Sparkles },
-  { href: "/#sellers-spotlight", label: "Sellers", icon: Store },
+  { href: "/sellers", label: "Sellers", icon: Store },
   { href: "/search", label: "Search", icon: Search },
 ] as const;
 

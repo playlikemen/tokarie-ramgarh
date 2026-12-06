@@ -17,9 +17,9 @@ export function MadeInRamgarhBand({
   title,
   subtitle,
   localities,
-  ctaHref = "/#sellers-spotlight",
+  ctaHref = "/sellers",
   ctaLabel = "Discover Local Sellers",
-  buildLocalityHref,
+  buildLocalityHref = (slug) => `/localities/${slug}`,
 }: MadeInRamgarhBandProps) {
   return (
     <section
@@ -39,7 +39,7 @@ export function MadeInRamgarhBand({
                 <LocalityChip
                   key={loc.id}
                   locality={loc}
-                  href={buildLocalityHref ? buildLocalityHref(loc.slug) : "/#sellers-spotlight"}
+                  href={buildLocalityHref(loc.slug)}
                 />
               ))}
             </div>

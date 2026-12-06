@@ -15,9 +15,10 @@ const showDemoBadges = process.env.NEXT_PUBLIC_SHOW_DEMO_BADGES !== "false";
 
 export function SellerCard({
   seller,
-  href = "/#sellers-spotlight",
+  href,
   className,
 }: SellerCardProps) {
+  const resolvedHref = href ?? `/sellers/${seller.slug}`;
   return (
     <article
       className={cn(
@@ -54,7 +55,7 @@ export function SellerCard({
 
         <div>
           <h3 className="font-display text-lg text-ink-900">
-            <Link href={href} className="hover:text-forest-700 hover:underline underline-offset-4">
+            <Link href={resolvedHref} className="hover:text-forest-700 hover:underline underline-offset-4">
               {seller.businessName}
             </Link>
           </h3>
@@ -79,7 +80,7 @@ export function SellerCard({
           {seller.productCount === 1 ? "listing" : "listings"}
         </span>
         <Link
-          href={href}
+          href={resolvedHref}
           className="font-semibold text-forest-700 hover:underline underline-offset-4"
         >
           View profile

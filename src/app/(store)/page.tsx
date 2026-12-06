@@ -103,7 +103,7 @@ export default async function HomePage() {
                 </Link>
               </Button>
               <Button asChild variant="outline" size="lg">
-                <Link href="/#sellers-spotlight">
+                <Link href="/sellers">
                   {hero.secondaryCtaLabel}
                 </Link>
               </Button>
@@ -253,6 +253,8 @@ export default async function HomePage() {
                   eyebrow="Local Businesses"
                   title={section.title}
                   subtitle={section.subtitle}
+                  href="/sellers"
+                  linkLabel="All sellers"
                 />
 
                 {spotlightSeller ? (

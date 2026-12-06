@@ -12,7 +12,7 @@ it. Record anything skipped or broken under "Notes" — never hide it.
 - [x] 03 Seed
 - [x] 04 Storefront home + nav
 - [x] 05 Catalog + search
-- [ ] 06 PDP, sellers, local discovery
+- [x] 06 PDP, sellers, local discovery
 - [ ] 07 Cart, checkout, payments
 - [ ] 08 Account, tracking, notifications
 - [ ] 09 Admin shell + dashboard
@@ -84,3 +84,8 @@ it. Record anything skipped or broken under "Notes" — never hide it.
   - Implemented `listProducts` and `getCategoryBySlug` in `src/server/services/catalog.ts` (category + descendants, price, inStock, seller, rating, discount, locality, FTS + `pg_trgm` fallback, sorting, pagination, facet counts) and `getSearchSuggestions` / `searchCatalog` (with `didYouMean`) in `src/server/services/search.ts`.
   - Built `/api/search/suggest`, `SearchCommand` modal, `FilterSidebar` / `FilterDrawer` / `SortSelect` / `ActiveFilterChips`, `CatalogListingView`, `/shop`, `/categories`, `/categories/[slug]`, and `/search`, and wired live navigation links in header, mobile bottom nav, footer, announcement bar, category tiles, and home page.
   - Verified `tests/unit/catalog-filters.test.ts` and `tests/integration/search-catalog.test.ts` (7 test files / 11 tests passed), `pnpm lint && pnpm typecheck && pnpm test && pnpm build`, and HTTP 200 checks on `/shop`, `/categories`, `/categories/food-and-groceries`, `/search?q=bamboo`, and `/api/search/suggest?q=man`.
+- **Phase 06 (2026-12-06):**
+  - Built Phase 06 services (`src/server/services/pdp.ts`, `wishlist.ts`, `reviews.ts`, `pincode.ts`, `localities.ts`, `content.ts`, plus `listActiveSellers` / `getSellerDetailBySlug` / `createSellerSubmission` in `sellers.ts`), validators (`pincode.ts`, `wishlist.ts`, `reviews.ts`, `seller-submission.ts`, `contact.ts`), and Server Actions (`pincode.ts`, `wishlist.ts`, `reviews.ts`, `sell-with-us.ts`, `contact.ts`).
+  - Built `/products/[slug]` (`ProductGallery` with thumbnails/swipe/zoom/keyboard, variant selector, honest `PincodeChecker`, sanitised markdown via `react-markdown` + `rehype-sanitize`, specs, conditional origin label, verified-purchase review form -> moderation, related products, `RecentlyViewed`, `Product` + `BreadcrumbList` JSON-LD; Add-to-Cart/Buy-Now kept hidden until Phase 07).
+  - Enabled wishlist heart toggles across `ProductCard` and `/wishlist`, built `/sellers`, `/sellers/[slug]` (inactive sellers 404), `/localities/[slug]`, `/sell-with-us`, and `(content)/*` pages (`/about`, `/faq`, `/shipping-policy`, `/return-policy`, `/privacy`, `/terms`, `/contact` with staff in-app notification). Updated header, mobile nav, footer ("Shop by locality" only for localities with products), and homepage links.
+  - Verified `tests/integration/pdp-discovery.test.ts` (8 test files / 16 tests passed), `pnpm lint && pnpm typecheck && pnpm test && pnpm build`, and live HTTP checks across all new routes (`200` on public pages, `307` -> `/login?next=%2Fwishlist` on `/wishlist`). Note: Acceptance criterion #4 stays unticked until Phase 07 enables Add to Cart / Buy Now on PDP, and `/login` route completes in Phase 08.

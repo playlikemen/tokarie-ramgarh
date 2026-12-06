@@ -1,0 +1,170 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { notFound, permanentRedirect } from "next/navigation";
+import { Suspense } from "react";
+import { BadgeCheck, MapPin, Package } from "lucide-react";
+import { Breadcrumbs } from "@/components/shared/breadcrumbs";
+import { EmptyState } from "@/components/shared/empty-state";
+import { ProductCard } from "@/components/store/product-card";
+import { Badge } from "@/components/ui/badge";
+import { env } from "@/env";
+import { getSellerDetailBySlug } from "@/server/services/sellers";
+
+const showDemoBadges = process.env.NEXT_PUBLIC_SHOW_DEMO_BADGES !== "false";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const lookup = await getSellerDetailBySlug(slug);
+  if (lookup.status !== "found") {
+    return { title: "Seller Not Found" };
+  }
+
+  const { seller } = lookup;
+  return {
+    title: seller.businessName,
+    description:
+      seller.description ||
+      `Browse products from ${seller.businessName} on Tokrie Ramghar.`,
+    alternates: {
+      canonical: `${env.NEXT_PUBLIC_APP_URL}/sellers/${seller.slug}`,
+    },
+  };
+}
+
+async function SellerProfileContent({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const lookup = await getSellerDetailBySlug(slug);
+
+  if (lookup.status === "redirect") {
+    permanentRedirect(`/sellers/${lookup.slug}`);
+  }
+  if (lookup.status === "not_found") {
+    notFound();
+  }
+
+  const { seller } = lookup;
+
+  return (
+    <div className="mx-auto max-w-[1280px] space-y-10 px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
+      <Breadcrumbs
+        items={[
+          { label: "Home", href: "/" },
+          { label: "Local Sellers", href: "/sellers" },
+          { label: seller.businessName },
+        ]}
+      />
+
+      <section className="grid gap-6 rounded-[var(--radius-lg)] border border-beige-300 bg-cream-50 p-6 shadow-[var(--shadow-card)] lg:grid-cols-12 lg:p-8">
+        <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[var(--radius-md)] border border-beige-300 bg-beige-200 lg:col-span-4">
+          <Image
+            src={
+              seller.profileImageUrl ?? "/images/placeholders/basket-weave.svg"
+            }
+            alt={`${seller.businessName} profile`}
+            fill
+            priority
+            sizes="(max-width: 1024px) 100vw, 33vw"
+            className="object-cover"
+          />
+        </div>
+
+        <div className="space-y-4 lg:col-span-8">
+          <div className="flex flex-wrap items-center gap-2">
+            {seller.verification === "verified" ? (
+              <Badge variant="verified">
+                <BadgeCheck className="size-3" aria-hidden="true" />
+                Verified Seller
+              </Badge>
+            ) : null}
+            {seller.isDemo && showDemoBadges ? (
+              <Badge variant="demo">Demo Seller</Badge>
+            ) : null}
+            {seller.localityName && seller.localitySlug ? (
+              <Link
+                href={`/localities/${seller.localitySlug}`}
+                className="inline-flex items-center gap-1 rounded-full border border-beige-300 bg-cream-100 px-3 py-1 text-xs font-medium text-ink-800 hover:border-forest-700 hover:text-forest-700"
+              >
+                <MapPin className="size-3.5 text-terracotta-600" aria-hidden="true" />
+                <span>{seller.localityName}</span>
+              </Link>
+            ) : null}
+          </div>
+
+          <h1 className="text-h1 text-ink-900">{seller.businessName}</h1>
+
+          {seller.description ? (
+            <p className="text-base text-ink-700">{seller.description}</p>
+          ) : null}
+
+          {seller.story ? (
+            <div className="rounded-[var(--radius-md)] border border-beige-300 bg-beige-200/35 p-4 text-sm leading-relaxed text-ink-700">
+              {seller.story}
+            </div>
+          ) : null}
+
+          <p className="text-sm font-medium text-forest-700 tabular-nums">
+            {seller.productCount}{" "}
+            {seller.productCount === 1 ? "active product" : "active products"}
+          </p>
+        </div>
+      </section>
+
+      <section className="space-y-6">
+        <h2 className="text-h2 text-ink-900">
+          Products by {seller.businessName}
+        </h2>
+
+        {seller.products.length === 0 ? (
+          <EmptyState
+            icon={Package}
+            title="No active listings yet"
+            description="This seller does not have active products listed at the moment."
+            actionLabel="Browse all products"
+            actionHref="/shop"
+          />
+        ) : (
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">
+            {seller.products.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}
+
+export default function SellerProfilePage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <div className="mx-auto max-w-[1280px] space-y-6 px-4 py-10 sm:px-6 lg:px-8">
+          <div className="h-56 animate-pulse rounded-[var(--radius-lg)] bg-beige-200" />
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div
+                key={i}
+                className="aspect-[4/5] animate-pulse rounded-[var(--radius-md)] bg-beige-200"
+              />
+            ))}
+          </div>
+        </div>
+      }
+    >
+      <SellerProfileContent params={params} />
+    </Suspense>
+  );
+}

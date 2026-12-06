@@ -14,12 +14,12 @@ const showDemoBadges = process.env.NEXT_PUBLIC_SHOW_DEMO_BADGES !== "false";
 
 export function LocalityChip({
   locality,
-  href = "/#made-in-ramgarh",
+  href,
   className,
 }: LocalityChipProps) {
   return (
     <Link
-      href={href}
+      href={href ?? `/localities/${locality.slug}`}
       className={cn(
         "inline-flex min-h-11 items-center gap-2 rounded-full border border-beige-300 bg-cream-50 px-4 py-2 text-sm font-medium text-ink-900 shadow-xs transition-colors hover:border-forest-700 hover:bg-forest-100/50",
         className,

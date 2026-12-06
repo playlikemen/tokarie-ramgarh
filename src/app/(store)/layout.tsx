@@ -4,7 +4,9 @@ import { AnnouncementBar } from "@/components/store/announcement-bar";
 import { Footer } from "@/components/store/footer";
 import { MobileBottomNav } from "@/components/store/mobile-bottom-nav";
 import { SiteHeader } from "@/components/store/site-header";
+import { WishlistHydrator } from "@/components/store/wishlist-hydrator";
 import { getCategoriesWithCounts } from "@/server/services/catalog";
+import { listLocalitiesWithProducts } from "@/server/services/sellers";
 import {
   getAnnouncementSettings,
   getSocialSettings,
@@ -25,14 +27,19 @@ export default async function StoreLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const [store, social, categories] = await Promise.all([
+  const [store, social, categories, localities] = await Promise.all([
     getStoreSettings(),
     getSocialSettings(),
     getCategoriesWithCounts(),
+    listLocalitiesWithProducts(),
   ]);
 
   return (
     <div className="flex min-h-screen flex-col">
+      <Suspense fallback={null}>
+        <WishlistHydrator />
+      </Suspense>
+
       <Suspense fallback={null}>
         <AnnouncementSlot />
       </Suspense>
@@ -43,7 +50,12 @@ export default async function StoreLayout({
         {children}
       </main>
 
-      <Footer store={store} social={social} categories={categories} />
+      <Footer
+        store={store}
+        social={social}
+        categories={categories}
+        localities={localities}
+      />
 
       <Suspense fallback={null}>
         <MobileBottomNav />

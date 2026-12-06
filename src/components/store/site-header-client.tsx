@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ChevronDown, Menu, User } from "lucide-react";
+import { ChevronDown, Heart, Menu, User } from "lucide-react";
 import { Logo } from "@/components/shared/logo";
 import { SearchCommand } from "@/components/store/search-command";
 import { Button } from "@/components/ui/button";
@@ -106,14 +106,28 @@ export function SiteHeaderClient({
                   Search
                 </Link>
                 <Link
-                  href="/#sellers-spotlight"
+                  href="/sellers"
                   onClick={() => setMobileMenuOpen(false)}
                   className="rounded-[var(--radius-sm)] px-3 py-2.5 text-ink-900 hover:bg-beige-200"
                 >
                   Local Sellers
                 </Link>
                 <Link
-                  href="/#why-tokrie"
+                  href="/sell-with-us"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="rounded-[var(--radius-sm)] px-3 py-2.5 text-ink-900 hover:bg-beige-200"
+                >
+                  Sell With Us
+                </Link>
+                <Link
+                  href="/wishlist"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="rounded-[var(--radius-sm)] px-3 py-2.5 text-ink-900 hover:bg-beige-200"
+                >
+                  Wishlist
+                </Link>
+                <Link
+                  href="/about"
                   onClick={() => setMobileMenuOpen(false)}
                   className="rounded-[var(--radius-sm)] px-3 py-2.5 text-ink-900 hover:bg-beige-200"
                 >
@@ -194,13 +208,19 @@ export function SiteHeaderClient({
           </Popover>
 
           <Link
-            href="/#sellers-spotlight"
+            href="/sellers"
             className="transition-colors hover:text-forest-700"
           >
             Local Sellers
           </Link>
           <Link
-            href="/#why-tokrie"
+            href="/sell-with-us"
+            className="transition-colors hover:text-forest-700"
+          >
+            Sell With Us
+          </Link>
+          <Link
+            href="/about"
             className="transition-colors hover:text-forest-700"
           >
             About Us
@@ -209,6 +229,13 @@ export function SiteHeaderClient({
 
         <div className="flex items-center gap-2">
           <SearchCommand />
+          <Link
+            href="/wishlist"
+            aria-label="Wishlist"
+            className="inline-flex size-11 items-center justify-center rounded-[var(--radius-md)] border border-beige-300 bg-cream-50 text-ink-900 transition-colors hover:bg-beige-200"
+          >
+            <Heart className="size-4" aria-hidden="true" />
+          </Link>
           {userName ? (
             <span className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-md)] border border-beige-300 bg-cream-50 px-3 text-sm font-medium text-ink-900">
               <User className="size-4 text-forest-700" aria-hidden="true" />

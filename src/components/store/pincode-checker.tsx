@@ -1,0 +1,98 @@
+"use client";
+
+import { useState } from "react";
+import { CheckCircle2, MapPin, XCircle } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { formatINR } from "@/lib/money";
+import { checkPincodeAction } from "@/server/actions/pincode";
+import type { PincodeCheckResult } from "@/server/services/pincode";
+
+export function PincodeChecker() {
+  const [pincode, setPincode] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [result, setResult] = useState<PincodeCheckResult | null>(null);
+
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setErrorMsg(null);
+    setLoading(true);
+    const res = await checkPincodeAction({ pincode });
+    setLoading(false);
+
+    if (!res.ok) {
+      setResult(null);
+      setErrorMsg(
+        res.error.fieldErrors?.pincode?.[0] ?? res.error.message,
+      );
+      return;
+    }
+
+    setResult(res.data);
+  }
+
+  return (
+    <div className="rounded-[var(--radius-md)] border border-beige-300 bg-cream-50 p-4">
+      <div className="flex items-center gap-2 text-sm font-semibold text-ink-900">
+        <MapPin className="size-4 text-terracotta-600" aria-hidden="true" />
+        <span>Check Delivery Availability</span>
+      </div>
+
+      <form onSubmit={handleSubmit} className="mt-2.5 flex gap-2">
+        <Input
+          type="text"
+          inputMode="numeric"
+          maxLength={6}
+          value={pincode}
+          onChange={(e) => setPincode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+          placeholder="Enter 6-digit PIN code"
+          aria-label="Enter 6-digit PIN code"
+          className="flex-1"
+        />
+        <Button type="submit" variant="outline" loading={loading}>
+          Check
+        </Button>
+      </form>
+
+      {errorMsg ? (
+        <p className="mt-2 text-xs font-medium text-danger" role="alert">
+          {errorMsg}
+        </p>
+      ) : null}
+
+      {result ? (
+        <div
+          className="mt-3 flex items-start gap-2 rounded-[var(--radius-sm)] border border-beige-300 bg-beige-200/40 p-3 text-xs"
+          aria-live="polite"
+        >
+          {result.serviceable ? (
+            <CheckCircle2
+              className="mt-0.5 size-4 shrink-0 text-forest-700"
+              aria-hidden="true"
+            />
+          ) : (
+            <XCircle
+              className="mt-0.5 size-4 shrink-0 text-danger"
+              aria-hidden="true"
+            />
+          )}
+          <div className="space-y-1 text-ink-700">
+            <p className="font-medium text-ink-900">{result.message}</p>
+            {result.serviceable ? (
+              <p className="text-ink-600">
+                {result.etaMinDays !== null && result.etaMaxDays !== null
+                  ? `Estimated delivery: ${result.etaMinDays}–${result.etaMaxDays} days`
+                  : null}
+                {result.shippingFeePaise !== null
+                  ? ` · Standard shipping ${formatINR(result.shippingFeePaise)}`
+                  : null}
+                {result.codAvailable ? " · Cash on Delivery available" : " · Prepaid only"}
+              </p>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}

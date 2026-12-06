@@ -166,6 +166,17 @@ export function hashIp(ip: string | null | undefined): string | null {
     .digest("hex");
 }
 
+/**
+ * Extracts the client IP from request headers (`x-forwarded-for` first, then `x-real-ip`).
+ */
+export function getClientIpFromHeaders(hdrs: Headers): string {
+  return (
+    hdrs.get("x-forwarded-for")?.split(",")[0]?.trim() ??
+    hdrs.get("x-real-ip") ??
+    "unknown"
+  );
+}
+
 type LogLevel = "info" | "warn" | "error";
 
 function writeLog(level: LogLevel, event: string, data?: unknown): void {
