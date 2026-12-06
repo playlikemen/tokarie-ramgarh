@@ -1,0 +1,149 @@
+import Image from "next/image";
+import Link from "next/link";
+import { BadgeCheck, MapPin } from "lucide-react";
+import { Price } from "@/components/shared/price";
+import { Rating } from "@/components/shared/rating";
+import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
+import type { ProductCardItem } from "@/server/services/catalog";
+
+interface ProductCardProps {
+  product: ProductCardItem;
+  href?: string;
+  sellerHref?: string;
+  showWishlist?: boolean;
+  showAddToCart?: boolean;
+  wishlistSlot?: React.ReactNode;
+  addToCartSlot?: React.ReactNode;
+  className?: string;
+}
+
+const showDemoBadges = process.env.NEXT_PUBLIC_SHOW_DEMO_BADGES !== "false";
+
+export function ProductCard({
+  product,
+  href = "/#featured",
+  sellerHref,
+  showWishlist = false,
+  showAddToCart = false,
+  wishlistSlot,
+  addToCartSlot,
+  className,
+}: ProductCardProps) {
+  const isOutOfStock = product.availableStock <= 0;
+  const isLowStock =
+    !isOutOfStock && product.availableStock <= product.lowStockThreshold;
+
+  const isNew = product.isNew;
+
+  return (
+    <article
+      className={cn(
+        "group flex flex-col overflow-hidden rounded-[var(--radius-md)] border border-beige-300 bg-cream-50 shadow-[var(--shadow-card)] transition-shadow duration-150 hover:shadow-[var(--shadow-card-hover)]",
+        className,
+      )}
+    >
+      <div className="relative aspect-[4/5] w-full overflow-hidden bg-beige-200">
+        <Link href={href} className="block size-full">
+          <Image
+            src={product.imageUrl ?? "/images/placeholders/basket-weave.svg"}
+            alt={product.imageAlt}
+            fill
+            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+            className={cn(
+              "object-cover transition-transform duration-200 ease-out group-hover:scale-[1.02]",
+              isOutOfStock && "opacity-75",
+            )}
+          />
+        </Link>
+
+        {/* Top-left badges (max 2 to avoid crowding) */}
+        <div className="pointer-events-none absolute top-2.5 left-2.5 flex flex-wrap gap-1.5">
+          {isOutOfStock ? (
+            <Badge variant="outline">Out of stock</Badge>
+          ) : isLowStock ? (
+            <Badge variant="warning">
+              Only {product.availableStock} left
+            </Badge>
+          ) : product.isBestseller ? (
+            <Badge variant="accent">Bestseller</Badge>
+          ) : isNew ? (
+            <Badge variant="default">New</Badge>
+          ) : null}
+
+          {product.isDemo && showDemoBadges ? (
+            <Badge variant="demo">Demo</Badge>
+          ) : null}
+        </div>
+
+        {showWishlist && wishlistSlot ? (
+          <div className="absolute top-2.5 right-2.5">{wishlistSlot}</div>
+        ) : null}
+      </div>
+
+      <div className="flex flex-1 flex-col gap-2 p-3.5 sm:p-4">
+        <div className="flex items-center justify-between gap-2 text-xs text-ink-600">
+          {sellerHref ? (
+            <Link
+              href={sellerHref}
+              className="inline-flex min-w-0 items-center gap-1 truncate hover:text-forest-700 hover:underline underline-offset-4"
+            >
+              <span className="truncate">{product.sellerName}</span>
+              {product.sellerVerified ? (
+                <BadgeCheck
+                  className="size-3.5 shrink-0 text-forest-700"
+                  aria-label="Verified seller"
+                />
+              ) : null}
+            </Link>
+          ) : (
+            <span className="inline-flex min-w-0 items-center gap-1 truncate">
+              <span className="truncate">{product.sellerName}</span>
+              {product.sellerVerified ? (
+                <BadgeCheck
+                  className="size-3.5 shrink-0 text-forest-700"
+                  aria-label="Verified seller"
+                />
+              ) : null}
+            </span>
+          )}
+        </div>
+
+        <h3 className="font-sans text-sm leading-snug font-semibold text-ink-900 sm:text-base">
+          <Link
+            href={href}
+            className="line-clamp-2 hover:text-forest-700 hover:underline underline-offset-4"
+          >
+            {product.name}
+          </Link>
+        </h3>
+
+        {product.originLocalityName ? (
+          <p className="inline-flex items-center gap-1 text-xs text-ink-600">
+            <MapPin className="size-3 shrink-0 text-terracotta-600" aria-hidden="true" />
+            <span className="truncate">{product.originLocalityName}</span>
+          </p>
+        ) : null}
+
+        {product.ratingCount > 0 ? (
+          <Rating
+            average={product.ratingAvg}
+            count={product.ratingCount}
+          />
+        ) : null}
+
+        <div className="mt-auto pt-1">
+          <Price
+            pricePaise={product.minPricePaise}
+            mrpPaise={product.maxMrpPaise}
+            size="sm"
+          />
+        </div>
+
+        {showAddToCart && addToCartSlot ? (
+          <div className="pt-2">{addToCartSlot}</div>
+        ) : null}
+      </div>
+    </article>
+  );
+}

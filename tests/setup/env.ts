@@ -1,4 +1,5 @@
 import dotenv from "dotenv";
+import { vi } from "vitest";
 
 dotenv.config({ path: ".env.local" });
 dotenv.config();
@@ -17,3 +18,13 @@ if (!process.env.BETTER_AUTH_URL) {
 if (!process.env.NEXT_PUBLIC_APP_URL) {
   process.env.NEXT_PUBLIC_APP_URL = "http://localhost:3000";
 }
+
+// Next.js cache APIs require Next's async request/cache storage; no-op in Vitest
+vi.mock("next/cache", () => ({
+  cacheLife: () => {},
+  cacheTag: () => {},
+  revalidateTag: () => {},
+  updateTag: () => {},
+  revalidatePath: () => {},
+  refresh: () => {},
+}));

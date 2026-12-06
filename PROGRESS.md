@@ -10,7 +10,7 @@ it. Record anything skipped or broken under "Notes" — never hide it.
 - [x] 01 Foundation
 - [x] 02 Design system
 - [x] 03 Seed
-- [ ] 04 Storefront home + nav
+- [x] 04 Storefront home + nav
 - [ ] 05 Catalog + search
 - [ ] 06 PDP, sellers, local discovery
 - [ ] 07 Cart, checkout, payments
@@ -73,3 +73,9 @@ it. Record anything skipped or broken under "Notes" — never hide it.
   - Seeded 9 categories + 26 subcategories, 4 localities (Ramgarh District root + 3 demo placeholders, zero invented PINs/blocks), 6 demo sellers, 36 demo products across in-stock / low-stock / out-of-stock states with `originLocalityId = null`, 2 banners, 1 seasonal collection, 3 coupons (`WELCOME10`, `FLAT50`, `EXPIRED5`), 3 demo testimonials, 7 `[[REPLACE BEFORE LAUNCH]]` content pages, and 5 Better Auth user accounts (`superadmin`, `admin`, `ops`, `customer1`, `customer2`).
   - Added `scripts/create-admin.ts` (`pnpm admin:create --email ... --role ...`) and updated `package.json` `db:seed` / `admin:create` scripts to pass `--conditions=react-server`.
   - Verified `pnpm db:seed` twice (idempotent), `--rbac-only`, production guard, and `tests/integration/seed.test.ts` (5 test files / 8 tests passed), plus `pnpm lint && pnpm typecheck && pnpm build`.
+- **Phase 04 (2026-12-06):**
+  - Added zod-validated cached read services (`src/server/validators/settings.ts`, `newsletter.ts`, `src/server/services/settings.ts`, `catalog.ts`, `sellers.ts`, `collections.ts`, `testimonials.ts`) using Next 16 `"use cache"` + `cacheLife` + `cacheTag`.
+  - Built storefront chrome & components (`AnnouncementBar` with cookie dismiss, `SiteHeader` with DB category popover & `<Suspense>` session awareness, `MobileBottomNav`, `Footer` with real `subscribeNewsletter` action, `ProductCard`, `CategoryTile`, `SellerCard`, `LocalityChip`, `MadeInRamgarhBand`).
+  - Replaced scaffold `src/app/page.tsx` with `src/app/(store)/page.tsx` rendering settings-driven sections (asymmetric hero, categories, featured, bestsellers, newest, Made in Ramgarh, seller spotlight, seasonal collection, why-tokrie, testimonials hidden in prod when demo-only, newsletter) + `loading.tsx`.
+  - Unbuilt routes (`/shop`, `/categories`, `/sellers`, `/search`, `/cart`, `/wishlist`, `/account`) are not linked yet (in-page anchors used temporarily so zero dead links exist; `ProductCard` wishlist/add-to-cart props remain off until Phases 06/07).
+  - Verified `pnpm lint && pnpm typecheck && pnpm test && pnpm build` (PPR `◐ /`) and live HTTP render check (`status: 200`). Browser Lighthouse/viewport screenshots deferred until Playwright/Chromium check.

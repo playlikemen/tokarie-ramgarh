@@ -1,0 +1,220 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { ChevronDown, Menu, User } from "lucide-react";
+import { Logo } from "@/components/shared/logo";
+import { Button } from "@/components/ui/button";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+import { cn } from "@/lib/utils";
+import type { CategorySummary } from "@/server/services/catalog";
+
+interface SiteHeaderClientProps {
+  categories: CategorySummary[];
+  userName: string | null;
+}
+
+export function SiteHeaderClient({
+  categories,
+  userName,
+}: SiteHeaderClientProps) {
+  const [condensed, setCondensed] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [catOpen, setCatOpen] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setCondensed(window.scrollY > 24);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  return (
+    <header
+      className={cn(
+        "sticky top-0 z-40 border-b border-beige-300 bg-cream-100/95 transition-all duration-150",
+        condensed && "shadow-[var(--shadow-card)]",
+      )}
+    >
+      <div
+        className={cn(
+          "mx-auto flex max-w-[1280px] items-center justify-between gap-4 px-4 transition-all duration-150 sm:px-6 lg:px-8",
+          condensed ? "h-14" : "h-16",
+        )}
+      >
+        <div className="flex items-center gap-2">
+          <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+            <SheetTrigger asChild>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="lg:hidden"
+                aria-label="Open menu"
+              >
+                <Menu className="size-5" aria-hidden="true" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="left" className="w-80">
+              <SheetHeader>
+                <SheetTitle>Browse Tokrie Ramghar</SheetTitle>
+              </SheetHeader>
+              <nav
+                aria-label="Mobile drawer navigation"
+                className="flex flex-col gap-1 p-4 text-sm font-medium"
+              >
+                <Link
+                  href="/"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="rounded-[var(--radius-sm)] px-3 py-2.5 text-ink-900 hover:bg-beige-200"
+                >
+                  Home
+                </Link>
+                <Link
+                  href="/#featured"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="rounded-[var(--radius-sm)] px-3 py-2.5 text-ink-900 hover:bg-beige-200"
+                >
+                  Featured Products
+                </Link>
+                <Link
+                  href="/#categories"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="rounded-[var(--radius-sm)] px-3 py-2.5 text-ink-900 hover:bg-beige-200"
+                >
+                  Categories
+                </Link>
+                <Link
+                  href="/#sellers-spotlight"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="rounded-[var(--radius-sm)] px-3 py-2.5 text-ink-900 hover:bg-beige-200"
+                >
+                  Local Sellers
+                </Link>
+                <Link
+                  href="/#why-tokrie"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="rounded-[var(--radius-sm)] px-3 py-2.5 text-ink-900 hover:bg-beige-200"
+                >
+                  About Us
+                </Link>
+              </nav>
+            </SheetContent>
+          </Sheet>
+
+          <Link
+            href="/"
+            className="shrink-0 rounded-[var(--radius-sm)] py-1"
+            aria-label="Tokrie Ramghar home"
+          >
+            <Logo showTagline={!condensed} />
+          </Link>
+        </div>
+
+        <nav
+          aria-label="Primary"
+          className="hidden items-center gap-6 text-sm font-medium text-ink-900 lg:flex"
+        >
+          <Link href="/" className="transition-colors hover:text-forest-700">
+            Home
+          </Link>
+          <Link
+            href="/#featured"
+            className="transition-colors hover:text-forest-700"
+          >
+            Shop
+          </Link>
+
+          <Popover open={catOpen} onOpenChange={setCatOpen}>
+            <PopoverTrigger asChild>
+              <button
+                type="button"
+                className="inline-flex cursor-pointer items-center gap-1 text-sm font-medium text-ink-900 transition-colors hover:text-forest-700"
+              >
+                <span>Categories</span>
+                <ChevronDown className="size-4" aria-hidden="true" />
+              </button>
+            </PopoverTrigger>
+            <PopoverContent
+              align="start"
+              className="w-[580px] border-beige-300 bg-cream-50 p-5 shadow-[var(--shadow-card-hover)]"
+            >
+              <div className="mb-3 flex items-center justify-between border-b border-beige-300 pb-2">
+                <p className="font-display text-base text-ink-900">
+                  Browse Categories
+                </p>
+                <Link
+                  href="/#categories"
+                  onClick={() => setCatOpen(false)}
+                  className="text-xs font-semibold text-forest-700 hover:underline"
+                >
+                  View all sections
+                </Link>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                {categories.map((cat) => (
+                  <Link
+                    key={cat.id}
+                    href="/#categories"
+                    onClick={() => setCatOpen(false)}
+                    className="group rounded-[var(--radius-sm)] border border-transparent p-2 transition-colors hover:border-beige-300 hover:bg-beige-200/50"
+                  >
+                    <p className="font-medium text-ink-900 group-hover:text-forest-700">
+                      {cat.name}
+                    </p>
+                    <p className="text-xs text-ink-600 tabular-nums">
+                      {cat.productCount}{" "}
+                      {cat.productCount === 1 ? "item" : "items"}
+                    </p>
+                  </Link>
+                ))}
+              </div>
+            </PopoverContent>
+          </Popover>
+
+          <Link
+            href="/#sellers-spotlight"
+            className="transition-colors hover:text-forest-700"
+          >
+            Local Sellers
+          </Link>
+          <Link
+            href="/#why-tokrie"
+            className="transition-colors hover:text-forest-700"
+          >
+            About Us
+          </Link>
+        </nav>
+
+        <div className="flex items-center gap-2">
+          {userName ? (
+            <span className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-md)] border border-beige-300 bg-cream-50 px-3 text-sm font-medium text-ink-900">
+              <User className="size-4 text-forest-700" aria-hidden="true" />
+              <span className="max-w-28 truncate">{userName}</span>
+            </span>
+          ) : (
+            <Link
+              href="/#newsletter"
+              className="inline-flex min-h-11 items-center rounded-[var(--radius-md)] border border-beige-300 bg-cream-50 px-3.5 text-sm font-medium text-ink-900 transition-colors hover:bg-beige-200"
+            >
+              Updates
+            </Link>
+          )}
+        </div>
+      </div>
+    </header>
+  );
+}
