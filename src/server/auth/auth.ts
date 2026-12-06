@@ -64,6 +64,12 @@ export const auth = betterAuth({
   },
   advanced: {
     cookiePrefix: "tr_auth",
+    ipAddress: {
+      // Client IP for rate limiting. Cloudflare sets cf-connecting-ip (checked
+      // first, can't be spoofed through Cloudflare); x-forwarded-for covers
+      // other reverse proxies.
+      ipAddressHeaders: ["cf-connecting-ip", "x-forwarded-for"],
+    },
     database: {
       generateId: "uuid",
     },
