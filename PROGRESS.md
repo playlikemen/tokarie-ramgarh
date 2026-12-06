@@ -8,7 +8,7 @@ it. Record anything skipped or broken under "Notes" — never hide it.
 - [x] Scaffold — Next.js 16.5, TS, Tailwind v4, deps installed, folder skeleton, docs, prompts
 - [x] 00 Kickoff
 - [x] 01 Foundation
-- [ ] 02 Design system
+- [x] 02 Design system
 - [ ] 03 Seed
 - [ ] 04 Storefront home + nav
 - [ ] 05 Catalog + search
@@ -61,3 +61,10 @@ it. Record anything skipped or broken under "Notes" — never hide it.
   - Configured Drizzle (`drizzle.config.ts`, `src/server/db/client.ts`) and full 42-table PostgreSQL schema across `src/server/db/schema/*.ts`. Generated and applied migrations `0000_extensions.sql`, `0001_initial_schema.sql`, and `0002_products_search_trigger.sql` cleanly on both `tokrie` and `tokrie_test`.
   - Configured Better Auth (`src/server/auth/auth.ts`, `src/app/api/auth/[...all]/route.ts`, `src/lib/auth-client.ts`), RBAC permissions & `can()`/`assertCan()`/`syncRbacDefaults()` (`src/server/rbac/*`), request-cached guards (`src/server/auth/guards.ts`), and `src/proxy.ts`.
   - Configured Vitest (`vitest.config.mts`, `tests/setup/env.ts`, `tests/setup/db.ts`) and verified 4 test files / 7 tests (`money`, `slug`, `rbac`, `auth-rbac` integration against `tokrie_test`), plus `pnpm lint`, `pnpm typecheck`, and `pnpm build` passing.
+- **Phase 02 (2026-12-06):**
+  - Replaced `src/app/globals.css` with Tailwind v4 `@theme` Tokrie tokens (forest/cream/beige/terracotta/ink), typography scale, radii, shadows, focus ring, reduced-motion, and print styles.
+  - Configured `Young_Serif` + `Mukta` (latin + devanagari) and root metadata + `TooltipProvider` + `Toaster` in `src/app/layout.tsx`.
+  - Initialized shadcn Radix primitives (`src/components/ui/*`) and restyled all 21 components to Tokrie tokens (removed dark mode, neutral/zinc defaults, and backdrop-blur glassmorphism; enforced 44px touch targets and `loading` state on `Button`).
+  - Added 8 on-brand placeholder SVGs in `public/images/placeholders/`, `TokriPattern`, `Logo`, and all shared components (`Price`, `StatusBadge`, `Rating`, `QuantityStepper`, `EmptyState`, `ErrorState`, `Skeletons`, `Pagination`, `Breadcrumbs`, `SectionHeader`, `Field`).
+  - Built layout shells (`(store)/layout.tsx`, `(auth)/layout.tsx`, `account/layout.tsx`, `admin/layout.tsx` + `AdminShell` filtered by permissions, wrapped in `<Suspense>` for Cache Components), root `not-found.tsx`/`error.tsx`/`global-error.tsx`, and dev-only `/dev/styleguide` (verified 200 in dev, 404 in prod build, AA contrast verified).
+  - `pnpm lint && pnpm typecheck && pnpm test && pnpm build` passed. Browser screenshot check deferred to Playwright setup.

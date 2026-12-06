@@ -1,26 +1,163 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  /* Brand Palette */
+  --color-forest-900: #0B2A1E;
+  --color-forest-800: #103727;
+  --color-forest-700: #174C37;
+  --color-forest-500: #3F7A5F;
+  --color-forest-100: #E3EEE7;
+
+  --color-cream-50: #FDFBF6;
+  --color-cream-100: #FAF7EF;
+  --color-beige-200: #EFE8D9;
+  --color-beige-300: #E2D8C3;
+
+  --color-terracotta-600: #B85C2E;
+  --color-terracotta-500: #D97745;
+  --color-terracotta-100: #F8E3D6;
+
+  --color-ink-900: #252923;
+  --color-ink-600: #5C6057;
+  --color-ink-500: #777A70;
+
+  --color-danger-600: #B42318;
+  --color-danger-100: #FDECEB;
+  --color-warning-600: #B54708;
+  --color-warning-100: #FEF3E6;
+  --color-info-600: #1F5E8C;
+  --color-info-100: #E8F1F8;
+
+  /* Semantic UI Mapping (shadcn compatible, zero grey/zinc defaults) */
+  --color-background: #FAF7EF;
+  --color-foreground: #252923;
+  --color-card: #FDFBF6;
+  --color-card-foreground: #252923;
+  --color-popover: #FDFBF6;
+  --color-popover-foreground: #252923;
+  --color-primary: #174C37;
+  --color-primary-foreground: #FDFBF6;
+  --color-secondary: #EFE8D9;
+  --color-secondary-foreground: #252923;
+  --color-muted: #EFE8D9;
+  --color-muted-foreground: #5C6057;
+  --color-accent: #F8E3D6;
+  --color-accent-foreground: #252923;
+  --color-destructive: #B42318;
+  --color-destructive-foreground: #FDFBF6;
+  --color-border: #E2D8C3;
+  --color-input: #E2D8C3;
+  --color-ring: #174C37;
+
+  /* Typography */
+  --font-display: var(--font-young-serif), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-mukta), system-ui, -apple-system, sans-serif;
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-full: 9999px;
+
+  /* Shadows */
+  --shadow-card: 0 1px 2px rgb(16 55 39 / 0.06), 0 4px 12px rgb(16 55 39 / 0.05);
+  --shadow-card-hover: 0 2px 4px rgb(16 55 39 / 0.08), 0 10px 24px rgb(16 55 39 / 0.08);
+  --shadow-sheet: 0 12px 32px rgb(11 42 30 / 0.14);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  html {
+    background-color: var(--color-cream-100);
+    color: var(--color-ink-900);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-cream-100);
+    color: var(--color-ink-900);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+    font-weight: 400;
+    color: var(--color-ink-900);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-forest-700);
+    outline-offset: 2px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.text-display {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 4.5vw, 4rem);
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+}
+
+.text-h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 3.2vw, 3rem);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+.text-h2 {
+  font-family: var(--font-display);
+  font-size: clamp(1.625rem, 2.4vw, 2.25rem);
+  line-height: 1.15;
+}
+
+.text-h3 {
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 1.8vw, 1.5rem);
+  line-height: 1.25;
+}
+
+.text-eyebrow {
+  font-size: 0.75rem;
+  line-height: 1.4;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  body {
+    background: #ffffff;
+    color: #000000;
+  }
+  .no-print {
+    display: none !important;
+  }
 }

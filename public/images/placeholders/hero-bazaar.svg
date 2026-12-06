@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" width="1200" height="640" role="img" aria-label="Sample image: Tokrie Ramghar editorial marketplace illustration">
+  <rect width="1200" height="640" fill="#EFE8D9"/>
+  <rect x="32" y="32" width="1136" height="576" rx="16" fill="#FAF7EF" stroke="#E2D8C3" stroke-width="2"/>
+  <g fill="none" stroke="#E2D8C3" stroke-width="1.5">
+    <path d="M32 520 Q300 470 600 520 T1168 520"/>
+    <path d="M32 550 Q300 500 600 550 T1168 550"/>
+  </g>
+  <g transform="translate(340,310)" fill="none" stroke="#174C37" stroke-width="3" stroke-linecap="round">
+    <path d="M-110 -15 C-110 80 -70 128 0 128 C70 128 110 80 110 -15 Z" fill="#E3EEE7"/>
+    <ellipse cx="0" cy="-15" rx="110" ry="26" fill="#FAF7EF"/>
+    <path d="M-72 -22 C-58 -105 58 -105 72 -22" stroke="#D97745" stroke-width="4"/>
+    <path d="M-96 25 Q0 46 96 25 M-82 62 Q0 82 82 62 M-58 96 Q0 112 58 96" stroke="#3F7A5F" stroke-width="2.2"/>
+  </g>
+  <g transform="translate(640,320)" fill="none" stroke="#174C37" stroke-width="3" stroke-linejoin="round">
+    <rect x="-56" y="-110" width="112" height="28" rx="8" fill="#D97745" stroke="#B85C2E"/>
+    <path d="M-60 -82 L-76 -50 L-76 92 C-76 108 -62 118 -46 118 L46 118 C62 118 76 108 76 92 L76 -50 L60 -82 Z" fill="#F8E3D6"/>
+    <rect x="-48" y="-18" width="96" height="78" rx="8" fill="#FAF7EF" stroke="#E2D8C3"/>
+  </g>
+  <g transform="translate(880,310)" fill="none" stroke="#174C37" stroke-width="3" stroke-linecap="round">
+    <path d="M0 115 L0 -115"/>
+    <path d="M0 -100 C58 -76 82 -12 62 54 C42 98 12 106 0 106 C-12 106 -42 98 -62 54 C-82 -12 -58 -76 0 -100 Z" fill="#E3EEE7"/>
+    <path d="M0 -42 L44 -18 M0 -6 L52 22 M0 34 L40 58 M0 -42 L-44 -18 M0 -6 L-52 22 M0 34 L-40 58" stroke="#3F7A5F" stroke-width="2"/>
+  </g>
+  <rect x="1028" y="556" width="116" height="28" rx="6" fill="#EFE8D9" stroke="#E2D8C3"/>
+  <text x="1086" y="574" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="600" fill="#5C6057">Sample image</text>
+</svg>
