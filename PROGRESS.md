@@ -13,7 +13,7 @@ it. Record anything skipped or broken under "Notes" — never hide it.
 - [x] 04 Storefront home + nav
 - [x] 05 Catalog + search
 - [x] 06 PDP, sellers, local discovery
-- [ ] 07 Cart, checkout, payments
+- [x] 07 Cart, checkout, payments
 - [ ] 08 Account, tracking, notifications
 - [ ] 09 Admin shell + dashboard
 - [ ] 10 Admin catalog + inventory
@@ -28,12 +28,12 @@ it. Record anything skipped or broken under "Notes" — never hide it.
 - [ ] 1 Customer can register and log in
 - [x] 2 Browse products and categories (`listProducts`, `/shop`, `/categories`, `/categories/[slug]` verified via `search-catalog.test.ts` + HTTP 200 checks)
 - [x] 3 Search and filters return real matches (`searchCatalog`, `getSearchSuggestions`, `/search`, `/api/search/suggest` verified via `catalog-filters.test.ts` + `search-catalog.test.ts` + HTTP 200 checks)
-- [ ] 4 Complete product details
-- [ ] 5 Add / update / remove cart items
-- [ ] 6 Checkout with an enabled payment method
-- [ ] 7 Order created correctly
-- [ ] 8 Payment status recorded and verified
-- [ ] 9 Stock updated safely (concurrency test passes)
+- [x] 4 Complete product details (`getProductDetailBySlug`, `/products/[slug]`, variants, PIN checker, reviews, Add to Cart & Buy Now verified via `pdp-discovery.test.ts` + Chromium inspection)
+- [x] 5 Add / update / remove cart items (`cart.ts`, guest `tr_cart` merge, `/cart`, live badge verified via `checkout-orders.test.ts` + HTTP 200)
+- [x] 6 Checkout with an enabled payment method (`/checkout`, COD + gated Razorpay Checkout verified via `checkout-orders.test.ts`)
+- [x] 7 Order created correctly (`placeOrder`, idempotency, snapshots, history verified via `checkout-orders.test.ts` & 7 seeded orders)
+- [x] 8 Payment status recorded and verified (Razorpay timing-safe HMAC, webhook dedupe, amount mismatch guard, COD paid-on-delivery verified via `checkout-orders.test.ts`)
+- [x] 9 Stock updated safely (concurrency test passes) (10 parallel orders for last unit -> 1 succeeds, 9 rejected via `checkout-orders.test.ts`)
 - [ ] 10 Order history
 - [ ] 11 Tracking from real status history
 - [ ] 12 Admin secure login
@@ -89,3 +89,8 @@ it. Record anything skipped or broken under "Notes" — never hide it.
   - Built `/products/[slug]` (`ProductGallery` with thumbnails/swipe/zoom/keyboard, variant selector, honest `PincodeChecker`, sanitised markdown via `react-markdown` + `rehype-sanitize`, specs, conditional origin label, verified-purchase review form -> moderation, related products, `RecentlyViewed`, `Product` + `BreadcrumbList` JSON-LD; Add-to-Cart/Buy-Now kept hidden until Phase 07).
   - Enabled wishlist heart toggles across `ProductCard` and `/wishlist`, built `/sellers`, `/sellers/[slug]` (inactive sellers 404), `/localities/[slug]`, `/sell-with-us`, and `(content)/*` pages (`/about`, `/faq`, `/shipping-policy`, `/return-policy`, `/privacy`, `/terms`, `/contact` with staff in-app notification). Updated header, mobile nav, footer ("Shop by locality" only for localities with products), and homepage links.
   - Verified `tests/integration/pdp-discovery.test.ts` (8 test files / 16 tests passed), `pnpm lint && pnpm typecheck && pnpm test && pnpm build`, and live HTTP checks across all new routes (`200` on public pages, `307` -> `/login?next=%2Fwishlist` on `/wishlist`). Note: Acceptance criterion #4 stays unticked until Phase 07 enables Add to Cart / Buy Now on PDP, and `/login` route completes in Phase 08.
+- **Phase 07 + Tailwind CSS / Responsive Fixes (2026-12-07):**
+  - Built Phase 07 pricing & coupons engine (`src/server/services/coupons.ts`, `pricing.ts`), deadlock-safe atomic inventory (`src/server/services/inventory.ts`), cart & guest-merge (`src/server/services/cart.ts`, hooked into `src/server/auth/auth.ts`), addresses (`src/server/services/addresses.ts`), Razorpay signature/webhook/capture (`src/server/payments/razorpay.ts`), order status transitions (`src/server/services/order-status.ts`), checkout (`src/server/services/checkout.ts`), webhook/cron routes (`/api/payments/razorpay/webhook`, `/api/cron/expire-reservations`, `vercel.json`), and `seedOrders()`. Note: removed unused `next/navigation` import from `src/server/errors.ts` so CLI `pnpm db:seed` runs cleanly under `--conditions=react-server`, and passed `dbOrTx` into `getDeliverySettings` to prevent connection pool starvation during concurrent transactions.
+  - Enabled `ProductCard` + PDP `Add to Cart` & `Buy Now`, live header cart count, `/cart`, `/checkout`, and `/checkout/success`.
+  - Diagnosed and fixed root-cause broken CSS: `@tailwindcss/postcss@4.3.3` + `postcss.config.mjs` was missing (so `--webpack` previously ignored `@import "tailwindcss"` and emitted zero utility classes). Also added missing `@theme inline` tokens in `src/app/globals.css` (`forest-600`, `ink-300/700/800`, `terracotta-50/700`, `danger`, `warning`, `info`), fixed mobile header horizontal overflow (`421px` -> `390px`/`360px` `scrollW === innerW`), replaced blank Radix `SortSelect` with a styled native `<select>` on `/shop`, fixed PDP 4:5 SVG gallery framing + zoom icon overlap, aligned Spotlight seller grid columns dynamically, fixed `ProductCard` `relative` `<Link>` parent for `next/image` `fill`, and added `allowedDevOrigins` in `next.config.ts`.
+  - Verified `pnpm db:seed`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (10 files / 23 tests passed), `DATABASE_URL="postgres://postgres@/tokrie?host=/tmp" pnpm build` (offline sandbox note: `.env.production.local` points to external Neon DB which cannot be reached inside sandbox without bypass; local PG socket override succeeds cleanly), and live headless Chromium desktop (`1440px`) + mobile (`390px`, `360px`) layout/CSS checks across storefront routes. Only prefetch 404 observed is `/login?next=%2Fwishlist` (auth pages come in Phase 08).

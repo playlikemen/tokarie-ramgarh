@@ -65,7 +65,12 @@ export function Logo({
           Tokrie
         </span>
         {showTagline ? (
-          <span className={cn("mt-0.5 text-[11px] font-medium", subColor)}>
+          <span
+            className={cn(
+              "mt-0.5 hidden text-[11px] font-medium sm:block",
+              subColor,
+            )}
+          >
             Ramgarh ka apna local bazaar
           </span>
         ) : null}

@@ -3,18 +3,11 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { SlidersHorizontal, X } from "lucide-react";
+import { ChevronDown, SlidersHorizontal, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import {
   Sheet,
   SheetContent,
@@ -316,36 +309,42 @@ export function SortSelect({
   hasQuery?: boolean;
 }) {
   const router = useRouter();
+  const currentSort =
+    !hasQuery && filters.sort === "relevance" ? "newest" : filters.sort;
 
   return (
     <div className="flex items-center gap-2">
-      <Label htmlFor="catalog-sort" className="text-xs font-medium text-ink-600">
+      <Label
+        htmlFor="catalog-sort"
+        className="text-xs font-medium whitespace-nowrap text-ink-600"
+      >
         Sort by
       </Label>
-      <Select
-        value={filters.sort}
-        onValueChange={(value) => {
-          const href = buildCatalogHref(basePath, {
-            ...filters,
-            sort: value as CatalogSort,
-            page: 1,
-          });
-          router.push(href);
-        }}
-      >
-        <SelectTrigger id="catalog-sort" className="w-44 bg-cream-50">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          {hasQuery ? (
-            <SelectItem value="relevance">Relevance</SelectItem>
-          ) : null}
-          <SelectItem value="newest">Newest first</SelectItem>
-          <SelectItem value="popular">Popularity</SelectItem>
-          <SelectItem value="price_asc">Price: Low to High</SelectItem>
-          <SelectItem value="price_desc">Price: High to Low</SelectItem>
-        </SelectContent>
-      </Select>
+      <div className="relative">
+        <select
+          id="catalog-sort"
+          value={currentSort}
+          onChange={(e) => {
+            const href = buildCatalogHref(basePath, {
+              ...filters,
+              sort: e.target.value as CatalogSort,
+              page: 1,
+            });
+            router.push(href);
+          }}
+          className="h-11 appearance-none rounded-[var(--radius-sm)] border border-beige-300 bg-cream-50 pr-9 pl-3 text-sm font-medium text-ink-900 transition-colors focus:border-forest-700 focus:outline-none"
+        >
+          {hasQuery ? <option value="relevance">Relevance</option> : null}
+          <option value="newest">Newest first</option>
+          <option value="popular">Popularity</option>
+          <option value="price_asc">Price: Low to High</option>
+          <option value="price_desc">Price: High to Low</option>
+        </select>
+        <ChevronDown
+          className="pointer-events-none absolute top-1/2 right-2.5 size-4 -translate-y-1/2 text-ink-500"
+          aria-hidden="true"
+        />
+      </div>
     </div>
   );
 }

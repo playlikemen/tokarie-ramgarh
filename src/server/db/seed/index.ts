@@ -5,6 +5,7 @@ import { db, pgClient } from "@/server/db/client";
 import { seedCategories } from "./categories";
 import { seedLocalities } from "./localities";
 import { seedMarketing } from "./marketing";
+import { seedOrders } from "./orders";
 import { seedProducts } from "./products";
 import { seedRbac } from "./rbac";
 import { seedSellers } from "./sellers";
@@ -45,6 +46,7 @@ export async function runSeed(
   const productIds = await seedProducts(db, categoryIds, sellerIds);
   await seedMarketing(db, productIds);
   const credentials = await seedUsers(localityIds);
+  await seedOrders();
 
   if (!options.silent) {
     console.info("Seed completed successfully. Demo accounts:");

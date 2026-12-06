@@ -1,5 +1,6 @@
 import "server-only";
 import { eq } from "drizzle-orm";
+import { env } from "@/env";
 import { db } from "@/server/db/client";
 import { deliveryZones, localities } from "@/server/db/schema/geo";
 import { getDeliverySettings } from "./settings";
@@ -34,7 +35,27 @@ export async function checkPincodeServiceability(
     .where(eq(deliveryZones.pincode, pincode))
     .limit(1);
 
+  const settings = await getDeliverySettings();
+
   if (!zone) {
+    if (
+      settings.allowAllPincodesInDev &&
+      env.NODE_ENV !== "production" &&
+      env.NODE_ENV !== "test"
+    ) {
+      return {
+        pincode,
+        serviceable: true,
+        codAvailable: settings.codEnabled,
+        etaMinDays: null,
+        etaMaxDays: null,
+        shippingFeePaise: settings.flatFeePaise,
+        localityName: null,
+        message:
+          "Serviceable in development mode (configure verified PIN codes in Admin → Localities before launch).",
+      };
+    }
+
     return {
       pincode,
       serviceable: false,
@@ -62,7 +83,6 @@ export async function checkPincodeServiceability(
     };
   }
 
-  const settings = await getDeliverySettings();
   const feePaise = zone.shippingFeePaise ?? settings.flatFeePaise;
 
   return {

@@ -273,7 +273,7 @@ async function ProductDetailContent({
             productId={product.id}
             productName={product.name}
             variants={product.variants}
-            showAddToCart={false}
+            showAddToCart
           />
         </div>
       </div>

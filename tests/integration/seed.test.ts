@@ -144,6 +144,6 @@ describe("Seed script idempotency and RBAC mapping", () => {
     );
     expect(signInRes.status).toBe(200);
 
-    await expect(seedOrders()).rejects.toThrow("phase 07");
+    await expect(seedOrders()).resolves.toBeUndefined();
   });
 });

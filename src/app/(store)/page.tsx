@@ -268,7 +268,7 @@ export default async function HomePage() {
                         alt={spotlightSeller.businessName}
                         fill
                         sizes="(max-width: 1024px) 100vw, 40vw"
-                        className="object-cover"
+                        className="object-contain"
                       />
                     </div>
                     <div className="space-y-3 lg:col-span-7">
@@ -296,7 +296,15 @@ export default async function HomePage() {
                   </div>
                 ) : null}
 
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <div
+                  className={
+                    featuredSellers.length === 3
+                      ? "grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+                      : featuredSellers.length === 2
+                        ? "grid gap-4 sm:grid-cols-2"
+                        : "grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
+                  }
+                >
                   {featuredSellers.map((seller) => (
                     <SellerCard key={seller.id} seller={seller} />
                   ))}

@@ -1,7 +1,7 @@
 import "server-only";
 import { eq } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
-import { db } from "@/server/db/client";
+import { db, type DbOrTx } from "@/server/db/client";
 import { storeSettings } from "@/server/db/schema/content";
 import {
   type AnnouncementSettingsValue,
@@ -21,7 +21,14 @@ async function readSettingRow(key: string): Promise<unknown> {
   cacheLife("hours");
   cacheTag("settings", `settings:${key}`);
 
-  const [row] = await db
+  return readSettingRowDirect(db, key);
+}
+
+async function readSettingRowDirect(
+  dbOrTx: DbOrTx,
+  key: string,
+): Promise<unknown> {
+  const [row] = await dbOrTx
     .select({ value: storeSettings.value })
     .from(storeSettings)
     .where(eq(storeSettings.key, key))
@@ -52,8 +59,12 @@ export async function getHomepageSettings(): Promise<HomepageSettingsValue> {
     : homepageSettingsValueSchema.parse({ hero: {} });
 }
 
-export async function getDeliverySettings(): Promise<DeliverySettingsValue> {
-  const raw = await readSettingRow("delivery");
+export async function getDeliverySettings(
+  dbOrTx?: DbOrTx,
+): Promise<DeliverySettingsValue> {
+  const raw = dbOrTx
+    ? await readSettingRowDirect(dbOrTx, "delivery")
+    : await readSettingRow("delivery");
   const parsed = deliverySettingsValueSchema.safeParse(raw);
   return parsed.success ? parsed.data : deliverySettingsValueSchema.parse({});
 }

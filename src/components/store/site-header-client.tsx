@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ChevronDown, Heart, Menu, User } from "lucide-react";
+import { ChevronDown, Heart, Menu, ShoppingBag, User } from "lucide-react";
 import { Logo } from "@/components/shared/logo";
+import { useCartCount } from "@/components/store/cart-store";
 import { SearchCommand } from "@/components/store/search-command";
 import { Button } from "@/components/ui/button";
 import {
@@ -33,6 +34,7 @@ export function SiteHeaderClient({
   const [condensed, setCondensed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [catOpen, setCatOpen] = useState(false);
+  const cartState = useCartCount();
 
   useEffect(() => {
     const onScroll = () => {
@@ -52,11 +54,11 @@ export function SiteHeaderClient({
     >
       <div
         className={cn(
-          "mx-auto flex max-w-[1280px] items-center justify-between gap-4 px-4 transition-all duration-150 sm:px-6 lg:px-8",
+          "mx-auto flex max-w-[1280px] items-center justify-between gap-2 px-3 transition-all duration-150 sm:gap-4 sm:px-6 lg:px-8",
           condensed ? "h-14" : "h-16",
         )}
       >
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
           <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
             <SheetTrigger asChild>
               <Button
@@ -133,6 +135,15 @@ export function SiteHeaderClient({
                 >
                   About Us
                 </Link>
+                {!userName ? (
+                  <Link
+                    href="/#newsletter"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="rounded-[var(--radius-sm)] px-3 py-2.5 text-ink-900 hover:bg-beige-200"
+                  >
+                    Updates &amp; Newsletter
+                  </Link>
+                ) : null}
               </nav>
             </SheetContent>
           </Sheet>
@@ -227,24 +238,36 @@ export function SiteHeaderClient({
           </Link>
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <SearchCommand />
           <Link
             href="/wishlist"
             aria-label="Wishlist"
-            className="inline-flex size-11 items-center justify-center rounded-[var(--radius-md)] border border-beige-300 bg-cream-50 text-ink-900 transition-colors hover:bg-beige-200"
+            className="inline-flex size-10 items-center justify-center rounded-[var(--radius-md)] border border-beige-300 bg-cream-50 text-ink-900 transition-colors hover:bg-beige-200 sm:size-11"
           >
             <Heart className="size-4" aria-hidden="true" />
           </Link>
+          <Link
+            href="/cart"
+            aria-label={`Shopping cart (${cartState.count} items)`}
+            className="relative inline-flex size-10 items-center justify-center rounded-[var(--radius-md)] border border-beige-300 bg-cream-50 text-ink-900 transition-colors hover:bg-beige-200 sm:size-11"
+          >
+            <ShoppingBag className="size-4" aria-hidden="true" />
+            {cartState.count > 0 ? (
+              <span className="absolute -top-1.5 -right-1.5 inline-flex min-w-5 items-center justify-center rounded-full bg-forest-700 px-1.5 py-0.5 text-[11px] leading-none font-bold text-cream-50 tabular-nums">
+                {cartState.count > 99 ? "99+" : cartState.count}
+              </span>
+            ) : null}
+          </Link>
           {userName ? (
-            <span className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-md)] border border-beige-300 bg-cream-50 px-3 text-sm font-medium text-ink-900">
+            <span className="hidden min-h-11 items-center gap-2 rounded-[var(--radius-md)] border border-beige-300 bg-cream-50 px-3 text-sm font-medium text-ink-900 sm:inline-flex">
               <User className="size-4 text-forest-700" aria-hidden="true" />
               <span className="max-w-28 truncate">{userName}</span>
             </span>
           ) : (
             <Link
               href="/#newsletter"
-              className="inline-flex min-h-11 items-center rounded-[var(--radius-md)] border border-beige-300 bg-cream-50 px-3.5 text-sm font-medium text-ink-900 transition-colors hover:bg-beige-200"
+              className="hidden min-h-11 items-center rounded-[var(--radius-md)] border border-beige-300 bg-cream-50 px-3.5 text-sm font-medium text-ink-900 transition-colors hover:bg-beige-200 sm:inline-flex"
             >
               Updates
             </Link>

@@ -1,13 +1,9 @@
 import "server-only";
-import { unstable_rethrow } from "next/navigation";
 import { z } from "zod";
 import {
   type ActionError,
-  type ActionResult,
   type ErrorCode,
-  ok,
 } from "@/lib/action-result";
-import { log } from "@/server/log";
 
 const HTTP_STATUS_BY_CODE: Record<ErrorCode, number> = {
   UNAUTHENTICATED: 401,
@@ -160,43 +156,5 @@ export function toActionError(err: unknown): ActionError {
   return {
     code: "INTERNAL",
     message: "Something went wrong. Please try again.",
-  };
-}
-
-/**
- * Runs an async operation and maps thrown errors into a typed ActionResult,
- * while letting Next.js navigation control-flow errors propagate.
- */
-export async function toActionResult<T>(
-  fn: () => Promise<T>,
-): Promise<ActionResult<T>> {
-  try {
-    const data = await fn();
-    return ok(data);
-  } catch (error) {
-    unstable_rethrow(error);
-    if (
-      !(error instanceof AppError) &&
-      !(error instanceof z.core.$ZodError)
-    ) {
-      log.error("action.unhandled_error", { error });
-    }
-    return { ok: false, error: toActionError(error) };
-  }
-}
-
-/**
- * Wraps a Server Action with Zod input validation and typed ActionResult error mapping.
- */
-export function action<TSchema extends z.ZodType, TResult>(
-  schema: TSchema,
-  handler: (input: z.infer<TSchema>) => Promise<TResult>,
-): (rawInput: unknown) => Promise<ActionResult<TResult>> {
-  return async (rawInput: unknown): Promise<ActionResult<TResult>> => {
-    const parsed = schema.safeParse(rawInput);
-    if (!parsed.success) {
-      return { ok: false, error: toActionError(parsed.error) };
-    }
-    return toActionResult(() => handler(parsed.data));
   };
 }

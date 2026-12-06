@@ -5,6 +5,7 @@ import { Price } from "@/components/shared/price";
 import { Rating } from "@/components/shared/rating";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { AddToCartButton } from "./add-to-cart-button";
 import { WishlistButton } from "./wishlist-button";
 import type { ProductCardItem } from "@/server/services/catalog";
 
@@ -26,7 +27,7 @@ export function ProductCard({
   href,
   sellerHref,
   showWishlist = true,
-  showAddToCart = false,
+  showAddToCart = true,
   wishlistSlot,
   addToCartSlot,
   className,
@@ -35,6 +36,13 @@ export function ProductCard({
   const resolvedSellerHref = sellerHref ?? `/sellers/${product.sellerSlug}`;
   const resolvedWishlistSlot = wishlistSlot ?? (
     <WishlistButton productId={product.id} productName={product.name} />
+  );
+  const resolvedAddToCartSlot = addToCartSlot ?? (
+    <AddToCartButton
+      variantId={product.defaultVariantId}
+      productName={product.name}
+      availableStock={product.availableStock}
+    />
   );
   const isOutOfStock = product.availableStock <= 0;
   const isLowStock =
@@ -50,7 +58,7 @@ export function ProductCard({
       )}
     >
       <div className="relative aspect-[4/5] w-full overflow-hidden bg-beige-200">
-        <Link href={resolvedHref} className="block size-full">
+        <Link href={resolvedHref} className="relative block size-full">
           <Image
             src={product.imageUrl ?? "/images/placeholders/basket-weave.svg"}
             alt={product.imageAlt}
@@ -63,8 +71,8 @@ export function ProductCard({
           />
         </Link>
 
-        {/* Top-left badges (max 2 to avoid crowding) */}
-        <div className="pointer-events-none absolute top-2.5 left-2.5 flex flex-wrap gap-1.5">
+        {/* Top-left badges (max 2 to avoid crowding, clear of right wishlist button) */}
+        <div className="pointer-events-none absolute top-2.5 right-14 left-2.5 flex flex-wrap gap-1.5">
           {isOutOfStock ? (
             <Badge variant="outline">Out of stock</Badge>
           ) : isLowStock ? (
@@ -146,8 +154,8 @@ export function ProductCard({
           />
         </div>
 
-        {showAddToCart && addToCartSlot ? (
-          <div className="pt-2">{addToCartSlot}</div>
+        {showAddToCart && resolvedAddToCartSlot ? (
+          <div className="pt-2">{resolvedAddToCartSlot}</div>
         ) : null}
       </div>
     </article>

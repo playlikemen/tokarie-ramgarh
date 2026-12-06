@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { Suspense } from "react";
 import { AnnouncementBar } from "@/components/store/announcement-bar";
+import { CartHydrator } from "@/components/store/cart-hydrator";
 import { Footer } from "@/components/store/footer";
 import { MobileBottomNav } from "@/components/store/mobile-bottom-nav";
 import { SiteHeader } from "@/components/store/site-header";
@@ -38,6 +39,10 @@ export default async function StoreLayout({
     <div className="flex min-h-screen flex-col">
       <Suspense fallback={null}>
         <WishlistHydrator />
+      </Suspense>
+
+      <Suspense fallback={null}>
+        <CartHydrator />
       </Suspense>
 
       <Suspense fallback={null}>

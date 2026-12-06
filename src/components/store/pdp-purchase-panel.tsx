@@ -6,6 +6,7 @@ import { QuantityStepper } from "@/components/shared/quantity-stepper";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import type { PdpVariant } from "@/server/services/pdp";
+import { PdpCartActions } from "./pdp-cart-actions";
 import { PincodeChecker } from "./pincode-checker";
 import { WishlistButton } from "./wishlist-button";
 
@@ -14,15 +15,13 @@ interface PdpPurchasePanelProps {
   productName: string;
   variants: PdpVariant[];
   showAddToCart?: boolean;
-  addToCartSlot?: (selectedVariant: PdpVariant, quantity: number) => React.ReactNode;
 }
 
 export function PdpPurchasePanel({
   productId,
   productName,
   variants,
-  showAddToCart = false,
-  addToCartSlot,
+  showAddToCart = true,
 }: PdpPurchasePanelProps) {
   const defaultVariant =
     variants.find((v) => v.isDefault) ?? variants[0] ?? null;
@@ -153,9 +152,13 @@ export function PdpPurchasePanel({
         />
       </div>
 
-      {showAddToCart && addToCartSlot ? (
+      {showAddToCart ? (
         <div className="pt-1">
-          {addToCartSlot(activeVariant, clampedQty)}
+          <PdpCartActions
+            variant={activeVariant}
+            quantity={clampedQty}
+            productName={productName}
+          />
         </div>
       ) : null}
 

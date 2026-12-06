@@ -1,10 +1,12 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
 @theme inline {
   /* Brand Palette */
   --color-forest-900: #0B2A1E;
   --color-forest-800: #103727;
   --color-forest-700: #174C37;
+  --color-forest-600: #246348;
   --color-forest-500: #3F7A5F;
   --color-forest-100: #E3EEE7;
 
@@ -13,18 +15,26 @@
   --color-beige-200: #EFE8D9;
   --color-beige-300: #E2D8C3;
 
+  --color-terracotta-700: #93451E;
   --color-terracotta-600: #B85C2E;
   --color-terracotta-500: #D97745;
   --color-terracotta-100: #F8E3D6;
+  --color-terracotta-50: #FDF3EC;
 
   --color-ink-900: #252923;
+  --color-ink-800: #343831;
+  --color-ink-700: #464A42;
   --color-ink-600: #5C6057;
   --color-ink-500: #777A70;
+  --color-ink-300: #B6B5AA;
 
+  --color-danger: #B42318;
   --color-danger-600: #B42318;
   --color-danger-100: #FDECEB;
+  --color-warning: #B54708;
   --color-warning-600: #B54708;
   --color-warning-100: #FEF3E6;
+  --color-info: #1F5E8C;
   --color-info-600: #1F5E8C;
   --color-info-100: #E8F1F8;
 

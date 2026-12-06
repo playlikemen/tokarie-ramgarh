@@ -84,7 +84,7 @@ export function ProductGallery({ images, productName }: ProductGalleryProps) {
         onMouseLeave={() => {
           if (zoomed) setZoomed(false);
         }}
-        className="group relative aspect-square w-full overflow-hidden rounded-[var(--radius-lg)] border border-beige-300 bg-beige-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-700"
+        className="group relative mx-auto aspect-[4/5] w-full max-w-[520px] overflow-hidden rounded-[var(--radius-lg)] border border-beige-300 bg-beige-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-700"
       >
         <Image
           src={activeImage.url}
@@ -100,14 +100,14 @@ export function ProductGallery({ images, productName }: ProductGalleryProps) {
                 }
               : undefined
           }
-          className="object-cover transition-transform duration-200 ease-out"
+          className="object-contain transition-transform duration-200 ease-out"
         />
 
         <button
           type="button"
           onClick={() => setZoomed((z) => !z)}
           aria-label={zoomed ? "Zoom out image" : "Zoom in image"}
-          className="absolute right-3 bottom-3 inline-flex size-10 items-center justify-center rounded-full border border-beige-300 bg-cream-50/95 text-ink-900 shadow-xs transition-colors hover:bg-beige-200"
+          className="absolute top-3 right-3 inline-flex size-10 items-center justify-center rounded-full border border-beige-300 bg-cream-50/95 text-ink-900 shadow-xs transition-colors hover:bg-beige-200"
         >
           {zoomed ? (
             <ZoomOut className="size-4" aria-hidden="true" />

@@ -8,6 +8,7 @@ import { features } from "@/server/config";
 import { db } from "@/server/db/client";
 import { account, session, user, verification } from "@/server/db/schema/auth";
 import { log } from "@/server/log";
+import { GUEST_CART_COOKIE, mergeGuestCartToUser } from "@/server/services/cart";
 
 export const auth = betterAuth({
   appName: env.NEXT_PUBLIC_APP_NAME,
@@ -85,6 +86,24 @@ export const auth = betterAuth({
             .limit(1);
           if (found?.status === "suspended") {
             return false;
+          }
+        },
+        after: async (sess) => {
+          try {
+            const { cookies } = await import("next/headers");
+            const store = await cookies();
+            const guestToken = store.get(GUEST_CART_COOKIE)?.value;
+            if (guestToken && guestToken.length >= 16) {
+              const merged = await mergeGuestCartToUser(
+                sess.userId,
+                guestToken,
+              );
+              if (merged) {
+                store.delete(GUEST_CART_COOKIE);
+              }
+            }
+          } catch {
+            // Outside HTTP request context (seed/CLI/unit tests) — skip cookie merge
           }
         },
       },

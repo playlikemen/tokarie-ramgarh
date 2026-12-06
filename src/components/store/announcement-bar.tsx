@@ -64,10 +64,10 @@ export function AnnouncementBar({
           )}
         </div>
 
-        <p className="truncate text-center font-medium">
+        <p className="min-w-0 flex-1 truncate text-center font-medium">
           {current.href && current.href.startsWith("/") ? (
             <Link
-              href={current.href === "/sell-with-us" ? "/#newsletter" : current.href}
+              href={current.href}
               className="underline-offset-4 hover:underline"
             >
               {current.text}
