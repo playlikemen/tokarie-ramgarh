@@ -8,7 +8,7 @@
 
 <p align="center">
   An e-commerce marketplace for products made, grown and crafted in Ramgarh district, Jharkhand.<br/>
-  Live (planned): <a href="https://tokarie.campusloop.space">tokarie.campusloop.space</a>
+  Live: <a href="https://tokarie.campusloop.space">tokarie.campusloop.space</a> (demo data)
 </p>
 
 ---
@@ -69,7 +69,7 @@ checks and known issues are tracked in [`PROGRESS.md`](PROGRESS.md).
 | Payments | Razorpay |
 | Email | Resend |
 | Tests | Vitest (unit and integration on real Postgres), Playwright |
-| Hosting | Cloudflare Workers, custom domain `tokarie.campusloop.space` |
+| Hosting | Cloudflare Workers via OpenNext, Neon Postgres, custom domain `tokarie.campusloop.space` |
 
 ## Getting started
 
@@ -97,6 +97,7 @@ and `build` scripts use `--webpack`.
 | `pnpm db:generate` / `pnpm db:migrate` / `pnpm db:studio` | Drizzle migrations and studio |
 | `pnpm db:seed` | Seed demo data (`--rbac-only` for roles only, refuses production without `--force-demo`) |
 | `pnpm admin:create --email <email> --role super_admin` | Create or promote a staff account |
+| `pnpm cf:deploy` / `pnpm cf:tail` | Deploy committed HEAD to Cloudflare Workers, stream Worker logs |
 
 ## Environment variables
 
@@ -149,6 +150,12 @@ tests/            unit, integration, e2e
 | [`docs/08-seed-data.md`](docs/08-seed-data.md) | Demo data policy |
 | [`docs/09-deployment.md`](docs/09-deployment.md) | Setup and deployment |
 | [`docs/10-roadmap.md`](docs/10-roadmap.md) | Build phases |
+
+## Deployment
+
+Production runs on a Cloudflare Worker (`tokarie-ramgarh`) with Neon Postgres. Commit,
+then run `pnpm cf:deploy`. Setup, secrets and the Workers-specific notes (database driver,
+Cache Components off on Workers) are in [`docs/09-deployment.md`](docs/09-deployment.md).
 
 ## Known limitations
 

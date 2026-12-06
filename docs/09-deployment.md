@@ -49,3 +49,42 @@ Webhooks locally: expose with `ngrok http 3000` (or `cloudflared`) and register
 - [ ] Lighthouse ≥ 90 perf / 100 a11y / 100 SEO on home, listing, PDP (mobile)
 - [ ] Backups: Neon PITR enabled
 - [ ] Privacy policy covers data stored (addresses, phone, order history)
+
+## Live deployment: Cloudflare Workers + Neon (current)
+
+Production runs on a Cloudflare Worker via OpenNext, not Vercel.
+
+| Piece | Value |
+|---|---|
+| URL | https://tokarie.campusloop.space (custom domain on the `campusloop.space` zone) |
+| Worker | `tokarie-ramgarh` (also `tokarie-ramgarh.campusloop.workers.dev`) |
+| Adapter | `@opennextjs/cloudflare` 1.20.x, config in `wrangler.jsonc` + `open-next.config.ts` |
+| Database | Neon project `tokarie-ramgarh` (`fancy-water-18114570`), region `aws-ap-southeast-1`, Postgres 17, database `tokrie` |
+| Worker secrets | `DATABASE_URL` (pooled), `DATABASE_URL_UNPOOLED`, `BETTER_AUTH_SECRET`, `CRON_SECRET` |
+| Worker vars | `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_APP_NAME`, `BETTER_AUTH_URL`, `EMAIL_FROM` (in `wrangler.jsonc`) |
+
+**Deploy:** commit, then `pnpm cf:deploy`. The script builds the committed HEAD in a
+throwaway git worktree (uncommitted work never ships). It needs `CLOUDFLARE_API_TOKEN`,
+`CLOUDFLARE_ACCOUNT_ID` and `.env.production.local` (Neon URLs for the build).
+
+**Logs:** `pnpm cf:tail`.
+
+**Migrations on Neon:** load `.env.production.local` into the shell, then `pnpm db:migrate`
+(uses `DATABASE_URL_UNPOOLED`).
+
+### Workers-specific behaviour
+
+- **Database driver.** `src/server/db/client.ts` picks the driver by runtime. Node uses
+  `postgres`. On Workers it uses Neon's HTTP driver for queries, with an 8s timeout and
+  retries for read-only queries, plus a short-lived WebSocket `Pool` per `db.transaction()`.
+  Two things failed on Workers: the `postgres` driver's TLS upgrade (`Cannot call
+  releaseLock() on a reader with outstanding read promises`), and sockets shared
+  between requests.
+- **Cache Components are off on Workers.** OpenNext 1.20 can't render Cache
+  Components pages on workerd (renders hang; opennextjs-cloudflare PR #1318). The deploy
+  script runs `scripts/cf-strip-cache-components.mjs` on the throwaway copy only.
+  It turns off `cacheComponents`, removes `"use cache"` and stubs `cacheLife`/`cacheTag`,
+  so pages render dynamically. Local dev and tests keep Cache Components. Remove the step
+  once OpenNext supports them.
+- **Turbopack/glibc.** Builds use webpack (`next build --webpack`) because this build host
+  has glibc 2.28.

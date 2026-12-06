@@ -44,3 +44,8 @@ next-env.d.ts
 # agent logs
 .agy-logs/
 .data/
+
+# OpenNext / Wrangler
+.open-next/
+.wrangler/
+.dev.vars*
