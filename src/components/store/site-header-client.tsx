@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ChevronDown, Menu, User } from "lucide-react";
 import { Logo } from "@/components/shared/logo";
+import { SearchCommand } from "@/components/store/search-command";
 import { Button } from "@/components/ui/button";
 import {
   Popover,
@@ -84,18 +85,25 @@ export function SiteHeaderClient({
                   Home
                 </Link>
                 <Link
-                  href="/#featured"
+                  href="/shop"
                   onClick={() => setMobileMenuOpen(false)}
                   className="rounded-[var(--radius-sm)] px-3 py-2.5 text-ink-900 hover:bg-beige-200"
                 >
-                  Featured Products
+                  Shop
                 </Link>
                 <Link
-                  href="/#categories"
+                  href="/categories"
                   onClick={() => setMobileMenuOpen(false)}
                   className="rounded-[var(--radius-sm)] px-3 py-2.5 text-ink-900 hover:bg-beige-200"
                 >
                   Categories
+                </Link>
+                <Link
+                  href="/search"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="rounded-[var(--radius-sm)] px-3 py-2.5 text-ink-900 hover:bg-beige-200"
+                >
+                  Search
                 </Link>
                 <Link
                   href="/#sellers-spotlight"
@@ -132,7 +140,7 @@ export function SiteHeaderClient({
             Home
           </Link>
           <Link
-            href="/#featured"
+            href="/shop"
             className="transition-colors hover:text-forest-700"
           >
             Shop
@@ -157,18 +165,18 @@ export function SiteHeaderClient({
                   Browse Categories
                 </p>
                 <Link
-                  href="/#categories"
+                  href="/categories"
                   onClick={() => setCatOpen(false)}
                   className="text-xs font-semibold text-forest-700 hover:underline"
                 >
-                  View all sections
+                  All categories
                 </Link>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 {categories.map((cat) => (
                   <Link
                     key={cat.id}
-                    href="/#categories"
+                    href={`/categories/${cat.slug}`}
                     onClick={() => setCatOpen(false)}
                     className="group rounded-[var(--radius-sm)] border border-transparent p-2 transition-colors hover:border-beige-300 hover:bg-beige-200/50"
                   >
@@ -200,6 +208,7 @@ export function SiteHeaderClient({
         </nav>
 
         <div className="flex items-center gap-2">
+          <SearchCommand />
           {userName ? (
             <span className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-md)] border border-beige-300 bg-cream-50 px-3 text-sm font-medium text-ink-900">
               <User className="size-4 text-forest-700" aria-hidden="true" />

@@ -2,15 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Grid2x2, Home, Sparkles, Store, Mail } from "lucide-react";
+import { Grid2x2, Home, Search, Sparkles, Store } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const MOBILE_ITEMS = [
   { href: "/", label: "Home", icon: Home },
-  { href: "/#categories", label: "Categories", icon: Grid2x2 },
-  { href: "/#featured", label: "Featured", icon: Sparkles },
+  { href: "/categories", label: "Categories", icon: Grid2x2 },
+  { href: "/shop", label: "Shop", icon: Sparkles },
   { href: "/#sellers-spotlight", label: "Sellers", icon: Store },
-  { href: "/#newsletter", label: "Updates", icon: Mail },
+  { href: "/search", label: "Search", icon: Search },
 ] as const;
 
 export function MobileBottomNav() {

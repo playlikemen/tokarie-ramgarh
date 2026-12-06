@@ -1,0 +1,58 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { Breadcrumbs } from "@/components/shared/breadcrumbs";
+import { ProductGridSkeleton } from "@/components/shared/skeletons";
+import { CatalogListingView } from "@/components/store/catalog-listing-view";
+import { parseCatalogFilters } from "@/lib/catalog-filters";
+import { listProducts } from "@/server/services/catalog";
+
+export const metadata: Metadata = {
+  title: "Shop All Products",
+  description:
+    "Browse locally made foods, spices, handloom textiles, handicrafts, and forest goods on Tokrie Ramghar.",
+};
+
+async function ShopResults({
+  searchParamsPromise,
+}: {
+  searchParamsPromise: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const raw = await searchParamsPromise;
+  const filters = parseCatalogFilters(raw);
+  const result = await listProducts(filters);
+
+  return (
+    <CatalogListingView
+      basePath="/shop"
+      filters={filters}
+      result={result}
+    />
+  );
+}
+
+export default function ShopPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  return (
+    <div className="mx-auto max-w-[1280px] space-y-8 px-4 py-8 sm:px-6 lg:px-8">
+      <div className="space-y-3">
+        <Breadcrumbs
+          items={[{ label: "Home", href: "/" }, { label: "Shop" }]}
+        />
+        <div>
+          <h1 className="text-h1 text-ink-900">Shop All Products</h1>
+          <p className="mt-1.5 text-sm text-ink-600 sm:text-base">
+            Filter by category, availability, price, seller, and locality across
+            our active catalog.
+          </p>
+        </div>
+      </div>
+
+      <Suspense fallback={<ProductGridSkeleton count={8} />}>
+        <ShopResults searchParamsPromise={searchParams} />
+      </Suspense>
+    </div>
+  );
+}

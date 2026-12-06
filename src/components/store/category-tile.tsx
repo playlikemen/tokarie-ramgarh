@@ -12,12 +12,13 @@ interface CategoryTileProps {
 
 export function CategoryTile({
   category,
-  href = "/#featured",
+  href,
   className,
 }: CategoryTileProps) {
+  const targetHref = href ?? `/categories/${category.slug}`;
   return (
     <Link
-      href={href}
+      href={targetHref}
       className={cn(
         "group flex items-center gap-4 rounded-[var(--radius-md)] border border-beige-300 bg-cream-50 p-3.5 shadow-[var(--shadow-card)] transition-shadow duration-150 hover:border-forest-500/50 hover:shadow-[var(--shadow-card-hover)]",
         className,

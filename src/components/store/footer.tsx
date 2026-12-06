@@ -88,7 +88,7 @@ export async function Footer({ store, social, categories }: FooterProps) {
               {categories.slice(0, 6).map((cat) => (
                 <li key={cat.id}>
                   <Link
-                    href="/#categories"
+                    href={`/categories/${cat.slug}`}
                     className="hover:text-cream-50 hover:underline underline-offset-4"
                   >
                     {cat.name}

@@ -97,7 +97,7 @@ export default async function HomePage() {
             </p>
             <div className="flex flex-wrap gap-3 pt-2">
               <Button asChild variant="primary" size="lg">
-                <Link href="/#featured">
+                <Link href="/shop">
                   <span>{hero.primaryCtaLabel}</span>
                   <ArrowRight className="size-4" aria-hidden="true" />
                 </Link>
@@ -142,6 +142,8 @@ export default async function HomePage() {
                   eyebrow="Categories"
                   title={section.title}
                   subtitle={section.subtitle}
+                  href="/categories"
+                  linkLabel="All categories"
                 />
                 <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {categories.map((cat) => (
@@ -165,6 +167,8 @@ export default async function HomePage() {
                     eyebrow="Curated Picks"
                     title={section.title}
                     subtitle={section.subtitle}
+                    href="/shop"
+                    linkLabel="Shop all"
                   />
                   <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">
                     {featured.map((product) => (
@@ -188,6 +192,8 @@ export default async function HomePage() {
                   eyebrow="Favourites"
                   title={section.title}
                   subtitle={section.subtitle}
+                  href="/shop?sort=popular"
+                  linkLabel="View popular"
                 />
                 <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">
                   {bestsellers.map((product) => (
@@ -211,6 +217,8 @@ export default async function HomePage() {
                     eyebrow="Fresh Listings"
                     title={section.title}
                     subtitle={section.subtitle}
+                    href="/shop?sort=newest"
+                    linkLabel="View newest"
                   />
                   <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">
                     {newest.map((product) => (

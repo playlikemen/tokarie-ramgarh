@@ -67,7 +67,7 @@ export function AnnouncementBar({
         <p className="truncate text-center font-medium">
           {current.href && current.href.startsWith("/") ? (
             <Link
-              href={current.href === "/shop" || current.href === "/sell-with-us" ? "/#featured" : current.href}
+              href={current.href === "/sell-with-us" ? "/#newsletter" : current.href}
               className="underline-offset-4 hover:underline"
             >
               {current.text}

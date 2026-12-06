@@ -11,7 +11,7 @@ it. Record anything skipped or broken under "Notes" — never hide it.
 - [x] 02 Design system
 - [x] 03 Seed
 - [x] 04 Storefront home + nav
-- [ ] 05 Catalog + search
+- [x] 05 Catalog + search
 - [ ] 06 PDP, sellers, local discovery
 - [ ] 07 Cart, checkout, payments
 - [ ] 08 Account, tracking, notifications
@@ -26,8 +26,8 @@ it. Record anything skipped or broken under "Notes" — never hide it.
 ## Acceptance criteria (from brief §19)
 
 - [ ] 1 Customer can register and log in
-- [ ] 2 Browse products and categories
-- [ ] 3 Search and filters return real matches
+- [x] 2 Browse products and categories (`listProducts`, `/shop`, `/categories`, `/categories/[slug]` verified via `search-catalog.test.ts` + HTTP 200 checks)
+- [x] 3 Search and filters return real matches (`searchCatalog`, `getSearchSuggestions`, `/search`, `/api/search/suggest` verified via `catalog-filters.test.ts` + `search-catalog.test.ts` + HTTP 200 checks)
 - [ ] 4 Complete product details
 - [ ] 5 Add / update / remove cart items
 - [ ] 6 Checkout with an enabled payment method
@@ -79,3 +79,8 @@ it. Record anything skipped or broken under "Notes" — never hide it.
   - Replaced scaffold `src/app/page.tsx` with `src/app/(store)/page.tsx` rendering settings-driven sections (asymmetric hero, categories, featured, bestsellers, newest, Made in Ramgarh, seller spotlight, seasonal collection, why-tokrie, testimonials hidden in prod when demo-only, newsletter) + `loading.tsx`.
   - Unbuilt routes (`/shop`, `/categories`, `/sellers`, `/search`, `/cart`, `/wishlist`, `/account`) are not linked yet (in-page anchors used temporarily so zero dead links exist; `ProductCard` wishlist/add-to-cart props remain off until Phases 06/07).
   - Verified `pnpm lint && pnpm typecheck && pnpm test && pnpm build` (PPR `◐ /`) and live HTTP render check (`status: 200`). Browser Lighthouse/viewport screenshots deferred until Playwright/Chromium check.
+- **Phase 05 (2026-12-06):**
+  - Implemented `src/lib/catalog-filters.ts` (Zod URL filter parsing, sorting options, canonical href builder).
+  - Implemented `listProducts` and `getCategoryBySlug` in `src/server/services/catalog.ts` (category + descendants, price, inStock, seller, rating, discount, locality, FTS + `pg_trgm` fallback, sorting, pagination, facet counts) and `getSearchSuggestions` / `searchCatalog` (with `didYouMean`) in `src/server/services/search.ts`.
+  - Built `/api/search/suggest`, `SearchCommand` modal, `FilterSidebar` / `FilterDrawer` / `SortSelect` / `ActiveFilterChips`, `CatalogListingView`, `/shop`, `/categories`, `/categories/[slug]`, and `/search`, and wired live navigation links in header, mobile bottom nav, footer, announcement bar, category tiles, and home page.
+  - Verified `tests/unit/catalog-filters.test.ts` and `tests/integration/search-catalog.test.ts` (7 test files / 11 tests passed), `pnpm lint && pnpm typecheck && pnpm test && pnpm build`, and HTTP 200 checks on `/shop`, `/categories`, `/categories/food-and-groceries`, `/search?q=bamboo`, and `/api/search/suggest?q=man`.

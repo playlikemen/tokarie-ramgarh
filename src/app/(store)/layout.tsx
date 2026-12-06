@@ -45,7 +45,9 @@ export default async function StoreLayout({
 
       <Footer store={store} social={social} categories={categories} />
 
-      <MobileBottomNav />
+      <Suspense fallback={null}>
+        <MobileBottomNav />
+      </Suspense>
     </div>
   );
 }

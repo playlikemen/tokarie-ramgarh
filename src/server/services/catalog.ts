@@ -1,6 +1,7 @@
 import "server-only";
-import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, isNull, lte, or, sql, type SQL } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
+import { type CatalogFilters, type CatalogSort } from "@/lib/catalog-filters";
 import { db } from "@/server/db/client";
 import {
   categories,
@@ -50,6 +51,26 @@ export interface CategorySummary {
   sortOrder: number;
   productCount: number;
   children: CategorySummary[];
+}
+
+export interface CatalogFacetOption {
+  slug: string;
+  name: string;
+  count: number;
+}
+
+export interface ProductListingResult {
+  items: ProductCardItem[];
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+  facets: {
+    categories: CatalogFacetOption[];
+    sellers: CatalogFacetOption[];
+    localities: CatalogFacetOption[];
+  };
+  usedTrigramFallback: boolean;
 }
 
 export async function getCategoriesWithCounts(): Promise<CategorySummary[]> {
@@ -107,6 +128,18 @@ export async function getCategoriesWithCounts(): Promise<CategorySummary[]> {
   }
 
   return roots;
+}
+
+export async function getCategoryBySlug(
+  slug: string,
+): Promise<CategorySummary | null> {
+  const tree = await getCategoriesWithCounts();
+  for (const root of tree) {
+    if (root.slug === slug) return root;
+    const child = root.children.find((c) => c.slug === slug);
+    if (child) return child;
+  }
+  return null;
 }
 
 export async function hydrateProductCards(
@@ -356,4 +389,308 @@ export async function listProductsByVerifiedSellers(
     .limit(limit);
 
   return hydrateProductCards(rows.map((r) => r.id));
+}
+
+const IN_STOCK_EXISTS_SQL = sql<boolean>`EXISTS (
+  SELECT 1
+  FROM product_variants pv
+  INNER JOIN inventory inv ON inv.variant_id = pv.id
+  WHERE pv.product_id = ${products.id}
+    AND pv.is_active = true
+    AND (inv.on_hand - inv.reserved) > 0
+)`;
+
+async function resolveCategoryFilterIds(
+  categorySlug?: string,
+  subSlug?: string,
+): Promise<string[] | null> {
+  if (!categorySlug && !subSlug) return null;
+
+  if (subSlug) {
+    const [sub] = await db
+      .select({ id: categories.id })
+      .from(categories)
+      .where(and(eq(categories.slug, subSlug), eq(categories.isActive, true)))
+      .limit(1);
+    return sub ? [sub.id] : [];
+  }
+
+  if (categorySlug) {
+    const [cat] = await db
+      .select({ id: categories.id })
+      .from(categories)
+      .where(
+        and(eq(categories.slug, categorySlug), eq(categories.isActive, true)),
+      )
+      .limit(1);
+    if (!cat) return [];
+
+    const childRows = await db
+      .select({ id: categories.id })
+      .from(categories)
+      .where(and(eq(categories.parentId, cat.id), eq(categories.isActive, true)));
+
+    return [cat.id, ...childRows.map((c) => c.id)];
+  }
+
+  return null;
+}
+
+function buildFilterConditions(
+  filters: Partial<CatalogFilters>,
+  categoryIds: string[] | null,
+  queryMode: "none" | "fts" | "trigram",
+): SQL[] {
+  const conditions: SQL[] = [
+    eq(products.status, "active"),
+    isNull(products.archivedAt),
+    eq(sellers.status, "active"),
+    eq(categories.isActive, true),
+  ];
+
+  if (categoryIds !== null) {
+    if (categoryIds.length === 0) {
+      conditions.push(sql`false`);
+    } else {
+      conditions.push(inArray(products.categoryId, categoryIds));
+    }
+  }
+
+  if (filters.min !== undefined) {
+    conditions.push(gte(products.minPricePaise, filters.min * 100));
+  }
+
+  if (filters.max !== undefined) {
+    conditions.push(lte(products.minPricePaise, filters.max * 100));
+  }
+
+  if (filters.inStock) {
+    conditions.push(IN_STOCK_EXISTS_SQL);
+  }
+
+  if (filters.seller) {
+    conditions.push(eq(sellers.slug, filters.seller));
+  }
+
+  if (filters.rating !== undefined) {
+    conditions.push(gte(products.ratingAvg, String(filters.rating)));
+  }
+
+  if (filters.discount !== undefined) {
+    conditions.push(
+      sql`${products.maxMrpPaise} > ${products.minPricePaise} AND ((${products.maxMrpPaise} - ${products.minPricePaise}) * 100 / NULLIF(${products.maxMrpPaise}, 0)) >= ${filters.discount}`,
+    );
+  }
+
+  if (filters.locality) {
+    const locSlug = filters.locality;
+    conditions.push(
+      sql`(
+        EXISTS (
+          SELECT 1 FROM localities lo
+          WHERE lo.id = ${products.originLocalityId}
+            AND lo.slug = ${locSlug}
+            AND lo.is_active = true
+        )
+        OR EXISTS (
+          SELECT 1 FROM localities ls
+          WHERE ls.id = ${sellers.localityId}
+            AND ls.slug = ${locSlug}
+            AND ls.is_active = true
+        )
+      )`,
+    );
+  }
+
+  const q = filters.q?.trim();
+  if (q && queryMode === "fts") {
+    const likePattern = `%${q}%`;
+    const ftsOrMatch = or(
+      sql`${products.searchVector} @@ plainto_tsquery('simple', unaccent(${q}))`,
+      sql`unaccent(${categories.name}) ILIKE unaccent(${likePattern})`,
+      sql`unaccent(${sellers.businessName}) ILIKE unaccent(${likePattern})`,
+    );
+    if (ftsOrMatch) {
+      conditions.push(ftsOrMatch);
+    }
+  } else if (q && queryMode === "trigram") {
+    const likePattern = `%${q}%`;
+    const trgmOrMatch = or(
+      sql`similarity(unaccent(${products.name}), unaccent(${q})) > 0.2`,
+      sql`unaccent(${products.name}) ILIKE unaccent(${likePattern})`,
+      sql`unaccent(${categories.name}) ILIKE unaccent(${likePattern})`,
+      sql`unaccent(${sellers.businessName}) ILIKE unaccent(${likePattern})`,
+    );
+    if (trgmOrMatch) {
+      conditions.push(trgmOrMatch);
+    }
+  }
+
+  return conditions;
+}
+
+function buildOrderClause(sort: CatalogSort, q?: string): SQL[] {
+  const inStockOrder = sql`CASE WHEN ${IN_STOCK_EXISTS_SQL} THEN 0 ELSE 1 END ASC`;
+
+  switch (sort) {
+    case "price_asc":
+      return [asc(products.minPricePaise), desc(products.createdAt)];
+    case "price_desc":
+      return [desc(products.minPricePaise), desc(products.createdAt)];
+    case "popular":
+      return [
+        inStockOrder,
+        desc(products.soldCount),
+        desc(products.isFeatured),
+        desc(products.createdAt),
+      ];
+    case "relevance": {
+      if (q && q.trim() !== "") {
+        const cleanQ = q.trim();
+        const ftsRank = sql`ts_rank_cd(${products.searchVector}, plainto_tsquery('simple', unaccent(${cleanQ}))) DESC`;
+        const trgmSim = sql`similarity(unaccent(${products.name}), unaccent(${cleanQ})) DESC`;
+        const exactNameBoost = sql`CASE WHEN lower(${products.name}) LIKE lower(${`%${cleanQ}%`}) THEN 0 ELSE 1 END ASC`;
+        return [
+          inStockOrder,
+          exactNameBoost,
+          ftsRank,
+          trgmSim,
+          desc(products.soldCount),
+          desc(products.createdAt),
+        ];
+      }
+      return [
+        inStockOrder,
+        desc(products.isFeatured),
+        desc(products.soldCount),
+        desc(products.createdAt),
+      ];
+    }
+    case "newest":
+    default:
+      return [desc(products.createdAt)];
+  }
+}
+
+export async function listProducts(
+  filters: CatalogFilters,
+  opts?: { pageSize?: number },
+): Promise<ProductListingResult> {
+  const pageSize = opts?.pageSize ?? 24;
+  const page = Math.max(1, filters.page || 1);
+  const offset = (page - 1) * pageSize;
+  const q = filters.q?.trim();
+
+  const categoryIds = await resolveCategoryFilterIds(
+    filters.category,
+    filters.sub,
+  );
+
+  let queryMode: "none" | "fts" | "trigram" = q ? "fts" : "none";
+  let conditions = buildFilterConditions(filters, categoryIds, queryMode);
+
+  let [{ cnt: total }] = await db
+    .select({ cnt: sql<number>`count(*)::int` })
+    .from(products)
+    .innerJoin(categories, eq(products.categoryId, categories.id))
+    .innerJoin(sellers, eq(products.sellerId, sellers.id))
+    .where(and(...conditions));
+
+  let usedTrigramFallback = false;
+  if (q && total === 0) {
+    queryMode = "trigram";
+    const trigramConditions = buildFilterConditions(
+      filters,
+      categoryIds,
+      "trigram",
+    );
+    const [{ cnt: trigramCount }] = await db
+      .select({ cnt: sql<number>`count(*)::int` })
+      .from(products)
+      .innerJoin(categories, eq(products.categoryId, categories.id))
+      .innerJoin(sellers, eq(products.sellerId, sellers.id))
+      .where(and(...trigramConditions));
+
+    if (trigramCount > 0) {
+      total = trigramCount;
+      conditions = trigramConditions;
+      usedTrigramFallback = true;
+    }
+  }
+
+  const orderBy = buildOrderClause(filters.sort, q);
+
+  const idRows = await db
+    .select({ id: products.id })
+    .from(products)
+    .innerJoin(categories, eq(products.categoryId, categories.id))
+    .innerJoin(sellers, eq(products.sellerId, sellers.id))
+    .where(and(...conditions))
+    .orderBy(...orderBy)
+    .limit(pageSize)
+    .offset(offset);
+
+  const items = await hydrateProductCards(idRows.map((r) => r.id));
+
+  // Facet counts for categories, sellers, and localities in the active catalog
+  const [catFacets, sellerFacets, localityFacets] = await Promise.all([
+    db
+      .select({
+        slug: categories.slug,
+        name: categories.name,
+        count: sql<number>`count(*)::int`,
+      })
+      .from(products)
+      .innerJoin(categories, eq(products.categoryId, categories.id))
+      .innerJoin(sellers, eq(products.sellerId, sellers.id))
+      .where(and(...conditions))
+      .groupBy(categories.slug, categories.name)
+      .orderBy(desc(sql`count(*)`), asc(categories.name)),
+    db
+      .select({
+        slug: sellers.slug,
+        name: sellers.businessName,
+        count: sql<number>`count(*)::int`,
+      })
+      .from(products)
+      .innerJoin(categories, eq(products.categoryId, categories.id))
+      .innerJoin(sellers, eq(products.sellerId, sellers.id))
+      .where(and(...conditions))
+      .groupBy(sellers.slug, sellers.businessName)
+      .orderBy(desc(sql`count(*)`), asc(sellers.businessName)),
+    db
+      .select({
+        slug: localities.slug,
+        name: localities.name,
+        count: sql<number>`count(distinct ${products.id})::int`,
+      })
+      .from(localities)
+      .leftJoin(sellers, eq(sellers.localityId, localities.id))
+      .innerJoin(
+        products,
+        and(
+          eq(products.status, "active"),
+          isNull(products.archivedAt),
+          sql`(${products.originLocalityId} = ${localities.id} OR ${products.sellerId} = ${sellers.id})`,
+        ),
+      )
+      .where(eq(localities.isActive, true))
+      .groupBy(localities.slug, localities.name)
+      .having(sql`count(distinct ${products.id}) > 0`)
+      .orderBy(desc(sql`count(distinct ${products.id})`), asc(localities.name)),
+  ]);
+
+  return {
+    items,
+    total,
+    page,
+    pageSize,
+    totalPages: Math.max(1, Math.ceil(total / pageSize)),
+    facets: {
+      categories: catFacets,
+      sellers: sellerFacets,
+      localities: localityFacets,
+    },
+    usedTrigramFallback,
+  };
 }

@@ -1,0 +1,148 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { Breadcrumbs } from "@/components/shared/breadcrumbs";
+import { ProductGridSkeleton } from "@/components/shared/skeletons";
+import { CatalogListingView } from "@/components/store/catalog-listing-view";
+import { buildCatalogHref, parseCatalogFilters } from "@/lib/catalog-filters";
+import { cn } from "@/lib/utils";
+import {
+  getCategoryBySlug,
+  listProducts,
+} from "@/server/services/catalog";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const category = await getCategoryBySlug(slug);
+  if (!category) {
+    return { title: "Category Not Found" };
+  }
+  return {
+    title: category.name,
+    description:
+      category.description ??
+      `Browse ${category.name} products on Tokrie Ramghar.`,
+  };
+}
+
+async function CategoryContent({
+  paramsPromise,
+  searchParamsPromise,
+}: {
+  paramsPromise: Promise<{ slug: string }>;
+  searchParamsPromise: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const [{ slug }, rawSearch] = await Promise.all([
+    paramsPromise,
+    searchParamsPromise,
+  ]);
+  const category = await getCategoryBySlug(slug);
+  if (!category) {
+    notFound();
+  }
+
+  const parsed = parseCatalogFilters(rawSearch);
+  const filters = {
+    ...parsed,
+    category: slug,
+  };
+  const result = await listProducts(filters);
+  const basePath = `/categories/${slug}`;
+
+  return (
+    <div className="space-y-8">
+      <div className="space-y-3">
+        <Breadcrumbs
+          items={[
+            { label: "Home", href: "/" },
+            { label: "Categories", href: "/categories" },
+            { label: category.name },
+          ]}
+        />
+        <div>
+          <h1 className="text-h1 text-ink-900">{category.name}</h1>
+          {category.description ? (
+            <p className="mt-1.5 max-w-2xl text-sm text-ink-600 sm:text-base">
+              {category.description}
+            </p>
+          ) : null}
+        </div>
+
+        {category.children.length > 0 ? (
+          <div className="flex flex-wrap gap-2 pt-1">
+            <Link
+              href={buildCatalogHref(basePath, {
+                ...filters,
+                sub: undefined,
+                page: 1,
+              })}
+              className={cn(
+                "inline-flex min-h-9 items-center rounded-full border px-3.5 py-1 text-xs font-medium transition-colors",
+                !filters.sub
+                  ? "border-forest-700 bg-forest-700 text-cream-50"
+                  : "border-beige-300 bg-cream-50 text-ink-900 hover:bg-beige-200",
+              )}
+            >
+              All in {category.name}
+            </Link>
+            {category.children.map((sub) => {
+              const active = filters.sub === sub.slug;
+              return (
+                <Link
+                  key={sub.id}
+                  href={buildCatalogHref(basePath, {
+                    ...filters,
+                    sub: sub.slug,
+                    page: 1,
+                  })}
+                  className={cn(
+                    "inline-flex min-h-9 items-center gap-1 rounded-full border px-3.5 py-1 text-xs font-medium transition-colors",
+                    active
+                      ? "border-forest-700 bg-forest-700 text-cream-50"
+                      : "border-beige-300 bg-cream-50 text-ink-900 hover:bg-beige-200",
+                  )}
+                >
+                  <span>{sub.name}</span>
+                  <span className="tabular-nums opacity-80">
+                    ({sub.productCount})
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+        ) : null}
+      </div>
+
+      <CatalogListingView
+        basePath={basePath}
+        filters={filters}
+        result={result}
+        lockedCategorySlug={slug}
+      />
+    </div>
+  );
+}
+
+export default function CategorySlugPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  return (
+    <div className="mx-auto max-w-[1280px] px-4 py-8 sm:px-6 lg:px-8">
+      <Suspense fallback={<ProductGridSkeleton count={8} />}>
+        <CategoryContent
+          paramsPromise={params}
+          searchParamsPromise={searchParams}
+        />
+      </Suspense>
+    </div>
+  );
+}
