@@ -7,7 +7,7 @@ it. Record anything skipped or broken under "Notes" — never hide it.
 
 - [x] Scaffold — Next.js 16.5, TS, Tailwind v4, deps installed, folder skeleton, docs, prompts
 - [x] 00 Kickoff
-- [ ] 01 Foundation
+- [x] 01 Foundation
 - [ ] 02 Design system
 - [ ] 03 Seed
 - [ ] 04 Storefront home + nav
@@ -55,3 +55,9 @@ it. Record anything skipped or broken under "Notes" — never hide it.
   - Added `docker-compose.yml` and `scripts/db-init/01-create-test-db.sql`. Note: `docker compose` / `podman` fails in this sandbox (`/run/user/1232` read-only), so initialized local PostgreSQL `10.23` in `.data/pg` (port 5432, `/tmp` socket) with `tokrie` and `tokrie_test` DBs verified via `psql` and `postgres-js`. Note PG 10.23 lacks `GENERATED ALWAYS AS` (PG 12+) and `websearch_to_tsquery` (PG 11+) — Phase 01/05 will use trigger-maintained `search_vector` + `plainto_tsquery` so migrations & search work on both PG 10 and PG 16.
   - Created `.env.local` (gitignored) with generated `BETTER_AUTH_SECRET`, `CRON_SECRET`, and local Unix-socket DB URLs.
   - Wrote kickoff plan artifact (`phase-00-plan.md`) with skeleton gaps, risks, doc conflicts, and client questions.
+- **Phase 01 (2026-12-06):**
+  - Added `@t3-oss/env-nextjs` validation (`src/env.ts`) and derived integration feature flags (`src/server/config.ts`). Installed `server-only` (`0.0.1`).
+  - Added typed error/result layer (`src/lib/action-result.ts`, `src/server/errors.ts`, `src/server/action.ts`), redacting structured logger (`src/server/log.ts`), rate limiter with Upstash REST + dev memory fallback (`src/server/rate-limit.ts`), audit logger (`src/server/services/audit.ts`, `src/server/audit.ts`), and client utils (`src/lib/money.ts`, `src/lib/slug.ts`, `src/lib/utils.ts`).
+  - Configured Drizzle (`drizzle.config.ts`, `src/server/db/client.ts`) and full 42-table PostgreSQL schema across `src/server/db/schema/*.ts`. Generated and applied migrations `0000_extensions.sql`, `0001_initial_schema.sql`, and `0002_products_search_trigger.sql` cleanly on both `tokrie` and `tokrie_test`.
+  - Configured Better Auth (`src/server/auth/auth.ts`, `src/app/api/auth/[...all]/route.ts`, `src/lib/auth-client.ts`), RBAC permissions & `can()`/`assertCan()`/`syncRbacDefaults()` (`src/server/rbac/*`), request-cached guards (`src/server/auth/guards.ts`), and `src/proxy.ts`.
+  - Configured Vitest (`vitest.config.mts`, `tests/setup/env.ts`, `tests/setup/db.ts`) and verified 4 test files / 7 tests (`money`, `slug`, `rbac`, `auth-rbac` integration against `tokrie_test`), plus `pnpm lint`, `pnpm typecheck`, and `pnpm build` passing.

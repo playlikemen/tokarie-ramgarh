@@ -1,0 +1,90 @@
+import "server-only";
+import { betterAuth } from "better-auth/minimal";
+import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { nextCookies } from "better-auth/next-js";
+import { eq } from "drizzle-orm";
+import { env } from "@/env";
+import { features } from "@/server/config";
+import { db } from "@/server/db/client";
+import { account, session, user, verification } from "@/server/db/schema/auth";
+import { log } from "@/server/log";
+
+export const auth = betterAuth({
+  appName: env.NEXT_PUBLIC_APP_NAME,
+  secret: env.BETTER_AUTH_SECRET,
+  baseURL: env.BETTER_AUTH_URL,
+  database: drizzleAdapter(db, {
+    provider: "pg",
+    schema: {
+      user,
+      session,
+      account,
+      verification,
+    },
+  }),
+  emailAndPassword: {
+    enabled: true,
+    minPasswordLength: 8,
+    maxPasswordLength: 128,
+    resetPasswordTokenExpiresIn: 3600,
+    async sendResetPassword({ user: targetUser }) {
+      if (!features.email) {
+        log.warn("auth.reset_password_email_disabled", {
+          userId: targetUser.id,
+        });
+        return;
+      }
+      // Wired to Resend in Phase 08
+      log.info("auth.reset_password_requested", { userId: targetUser.id });
+    },
+  },
+  user: {
+    additionalFields: {
+      phone: {
+        type: "string",
+        required: false,
+        input: true,
+      },
+      status: {
+        type: "string",
+        required: false,
+        defaultValue: "active",
+        input: false,
+      },
+    },
+  },
+  session: {
+    expiresIn: 60 * 60 * 24 * 7,
+    updateAge: 60 * 60 * 24,
+  },
+  rateLimit: {
+    enabled: env.NODE_ENV !== "test",
+    window: 60,
+    max: 20,
+  },
+  advanced: {
+    cookiePrefix: "tr_auth",
+    database: {
+      generateId: "uuid",
+    },
+  },
+  databaseHooks: {
+    session: {
+      create: {
+        before: async (sess) => {
+          const [found] = await db
+            .select({ status: user.status })
+            .from(user)
+            .where(eq(user.id, sess.userId))
+            .limit(1);
+          if (found?.status === "suspended") {
+            return false;
+          }
+        },
+      },
+    },
+  },
+  plugins: [nextCookies()],
+});
+
+export type AuthInstance = typeof auth;
