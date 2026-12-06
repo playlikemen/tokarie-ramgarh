@@ -29,10 +29,30 @@ export const metadata: Metadata = {
   },
   description:
     "Discover products made, grown, and crafted by local businesses, artisans, and farmers in Ramgarh district, Jharkhand.",
+  applicationName: "Tokrie Ramghar",
+  keywords: [
+    "Ramgarh",
+    "Jharkhand",
+    "local products",
+    "online marketplace",
+    "handicrafts",
+    "local food",
+    "artisans",
+    "Tokrie",
+  ],
+  category: "shopping",
+  formatDetection: { telephone: false, email: false, address: false },
+  twitter: {
+    card: "summary_large_image",
+    title: "Tokrie Ramghar · Ramgarh ka apna local bazaar",
+    description:
+      "Discover products made, grown, and crafted by local businesses, artisans, and farmers in Ramgarh district, Jharkhand.",
+  },
   openGraph: {
     type: "website",
     locale: "en_IN",
     siteName: "Tokrie Ramghar",
+    url: "/",
     title: "Tokrie Ramghar · Ramgarh ka apna local bazaar",
     description:
       "Discover products made, grown, and crafted by local businesses, artisans, and farmers in Ramgarh district, Jharkhand.",

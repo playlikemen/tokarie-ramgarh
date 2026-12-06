@@ -1,6 +1,15 @@
 {
   "name": "tokrie-ramgarh",
   "version": "0.1.0",
+  "description": "Tokrie Ramghar: e-commerce marketplace for local products from Ramgarh district, Jharkhand.",
+  "homepage": "https://tokarie.campusloop.space",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/playlikemen/tokarie-ramgarh.git"
+  },
+  "bugs": {
+    "url": "https://github.com/playlikemen/tokarie-ramgarh/issues"
+  },
   "private": true,
   "scripts": {
     "dev": "next dev --webpack",
