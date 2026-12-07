@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import { ProductGridSkeleton } from "@/components/shared/skeletons";
 import { CatalogListingView } from "@/components/store/catalog-listing-view";
+import { env } from "@/env";
 import { buildCatalogHref, parseCatalogFilters } from "@/lib/catalog-filters";
 import { cn } from "@/lib/utils";
 import {
@@ -27,6 +28,9 @@ export async function generateMetadata({
     description:
       category.description ??
       `Browse ${category.name} products on Tokrie Ramghar.`,
+    alternates: {
+      canonical: `${env.NEXT_PUBLIC_APP_URL}/categories/${category.slug}`,
+    },
   };
 }
 
@@ -53,9 +57,23 @@ async function CategoryContent({
   };
   const result = await listProducts(filters);
   const basePath = `/categories/${slug}`;
+  const baseUrl = env.NEXT_PUBLIC_APP_URL;
+  const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: baseUrl },
+      { "@type": "ListItem", position: 2, name: "Categories", item: `${baseUrl}/categories` },
+      { "@type": "ListItem", position: 3, name: category.name, item: `${baseUrl}${basePath}` },
+    ],
+  };
 
   return (
     <div className="space-y-8">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema).replace(/</g, "\\u003c") }}
+      />
       <div className="space-y-3">
         <Breadcrumbs
           items={[

@@ -8,6 +8,7 @@ import { CatalogListingView } from "@/components/store/catalog-listing-view";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { parseCatalogFilters } from "@/lib/catalog-filters";
+import { env } from "@/env";
 import { getCategoriesWithCounts } from "@/server/services/catalog";
 import { searchCatalog } from "@/server/services/search";
 
@@ -15,6 +16,9 @@ export const metadata: Metadata = {
   title: "Search",
   description:
     "Search local products, categories, and sellers on Tokrie Ramghar.",
+  alternates: {
+    canonical: `${env.NEXT_PUBLIC_APP_URL}/search`,
+  },
 };
 
 async function SearchContent({

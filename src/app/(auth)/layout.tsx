@@ -11,8 +11,9 @@ export default function AuthLayout({
     <div className="grid min-h-screen lg:grid-cols-2">
       <aside className="hidden flex-col justify-between bg-forest-800 p-10 text-cream-100 lg:flex">
         <div>
-          <Link href="/" aria-label="Tokrie Ramghar home">
+          <Link href="/">
             <Logo tone="light" showTagline />
+            <span className="sr-only"> — Home</span>
           </Link>
         </div>
 
@@ -48,8 +49,9 @@ export default function AuthLayout({
       >
         <div className="mx-auto w-full max-w-md">
           <div className="mb-8 lg:hidden">
-            <Link href="/" aria-label="Tokrie Ramghar home">
+            <Link href="/">
               <Logo showTagline />
+              <span className="sr-only"> — Home</span>
             </Link>
           </div>
           <div className="rounded-[var(--radius-lg)] border border-beige-300 bg-cream-50 p-6 shadow-[var(--shadow-card)] sm:p-8">

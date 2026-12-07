@@ -33,6 +33,7 @@ import { clearCartLinesInTx } from "./cart";
 import { commitReservedStock, reserveStock } from "./inventory";
 import { transitionOrderStatus } from "./order-status";
 import { quote, type QuoteIssue, type QuoteResult } from "./pricing";
+import { dispatchPendingNotifications } from "./notifications";
 import { getDeliverySettings } from "./settings";
 
 export type PlaceOrderOutcome =
@@ -485,6 +486,12 @@ export async function placeOrder(
 
   if (txResult.outcome === "blocked") {
     return txResult;
+  }
+
+  try {
+    await dispatchPendingNotifications(5);
+  } catch {
+    // External delivery errors never fail an already placed order
   }
 
   if (txResult.paymentMethod === "razorpay") {

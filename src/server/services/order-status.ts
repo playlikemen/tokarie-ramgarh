@@ -19,6 +19,7 @@ import {
   restoreCommittedStock,
 } from "./inventory";
 import { getDeliverySettings } from "./settings";
+import { dispatchPendingNotifications } from "./notifications";
 
 export type OrderStatus = (typeof orders.$inferSelect)["status"];
 export type ActorType = "customer" | "staff" | "system" | "gateway";
@@ -391,5 +392,11 @@ export async function transitionOrderStatusInTx(
 }
 
 export async function transitionOrderStatus(input: TransitionOrderInput) {
-  return db.transaction((tx) => transitionOrderStatusInTx(tx, input));
+  const res = await db.transaction((tx) => transitionOrderStatusInTx(tx, input));
+  try {
+    await dispatchPendingNotifications(5);
+  } catch {
+    // Delivery failure never rolls back a committed status transition
+  }
+  return res;
 }

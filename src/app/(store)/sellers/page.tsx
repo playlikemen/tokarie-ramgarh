@@ -7,6 +7,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { SellerCard } from "@/components/store/seller-card";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { env } from "@/env";
 import { listAllActiveLocalities } from "@/server/services/localities";
 import { listActiveSellers } from "@/server/services/sellers";
 
@@ -14,6 +15,9 @@ export const metadata: Metadata = {
   title: "Local Sellers",
   description:
     "Discover verified local businesses, artisans, farmers, and self-help groups selling on Tokrie Ramghar.",
+  alternates: {
+    canonical: `${env.NEXT_PUBLIC_APP_URL}/sellers`,
+  },
 };
 
 async function SellersDirectoryContent({

@@ -156,12 +156,14 @@ export function SearchCommand() {
         variant="outline"
         size="sm"
         onClick={() => handleOpenChange(true)}
-        aria-label="Search products"
         className="min-h-11 gap-2 px-3 text-ink-600 hover:text-ink-900"
       >
         <Search className="size-4" aria-hidden="true" />
-        <span className="hidden md:inline">Search bazaar...</span>
-        <kbd className="hidden rounded-[4px] border border-beige-300 bg-beige-200 px-1.5 py-0.5 text-[10px] font-semibold text-ink-600 xl:inline">
+        <span className="sr-only md:not-sr-only">Search bazaar...</span>
+        <kbd
+          aria-hidden="true"
+          className="hidden rounded-[4px] border border-beige-300 bg-beige-200 px-1.5 py-0.5 text-[10px] font-semibold text-ink-600 xl:inline"
+        >
           Ctrl K
         </kbd>
       </Button>

@@ -1,0 +1,447 @@
+import { eq } from "drizzle-orm";
+import * as nextCache from "next/cache";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { parseCatalogFilters } from "@/lib/catalog-filters";
+import { auth } from "@/server/auth/auth";
+import {
+  loadStaffContextForUser,
+  type SessionUser,
+  type StaffContext,
+} from "@/server/auth/guards";
+import { db } from "@/server/db/client";
+import { user as userTable } from "@/server/db/schema/auth";
+import { sellers } from "@/server/db/schema/catalog";
+import { roles } from "@/server/db/schema/rbac";
+import { runSeed } from "@/server/db/seed";
+import { AppError } from "@/server/errors";
+import { assertCan, can } from "@/server/rbac/can";
+import {
+  updateContentPageAction,
+  updateHomepageSettingsAction,
+} from "@/server/actions/admin/content";
+import { listAdminAuditLogs } from "@/server/services/admin-audit";
+import {
+  getAdminContentOverview,
+  updateContentPage,
+} from "@/server/services/admin-content";
+import { bulkImportDeliveryZones } from "@/server/services/admin-localities";
+import {
+  createCustomRole,
+  promoteOrAddStaff,
+  updateRolePermissions,
+  updateStaffMember,
+} from "@/server/services/admin-rbac";
+import {
+  approveSellerSubmission,
+  createSeller,
+  toggleSellerStatus,
+  updateSeller,
+} from "@/server/services/admin-sellers";
+import { listProducts } from "@/server/services/catalog";
+import { getContentPageBySlug } from "@/server/services/content";
+import {
+  createSellerSubmission,
+  getSellerDetailBySlug,
+} from "@/server/services/sellers";
+import { getHomepageSettings } from "@/server/services/settings";
+import {
+  closeTestDb,
+  ensureTestDbMigrated,
+  truncateAllTables,
+} from "../setup/db";
+
+const mockedState = vi.hoisted(() => ({
+  headers: new Headers(),
+}));
+
+vi.mock("next/headers", () => ({
+  headers: async () => mockedState.headers,
+}));
+
+function extractCookieHeader(res: Response): string {
+  const setCookie = res.headers.getSetCookie?.() ?? [];
+  if (setCookie.length > 0) {
+    return setCookie.map((c) => c.split(";")[0]).join("; ");
+  }
+  const single = res.headers.get("set-cookie");
+  return single ? (single.split(";")[0] ?? "") : "";
+}
+
+async function getStaffContextByEmail(email: string): Promise<StaffContext> {
+  const [u] = await db
+    .select({
+      id: userTable.id,
+      name: userTable.name,
+      email: userTable.email,
+      emailVerified: userTable.emailVerified,
+      image: userTable.image,
+      phone: userTable.phone,
+      status: userTable.status,
+    })
+    .from(userTable)
+    .where(eq(userTable.email, email))
+    .limit(1);
+
+  if (!u) {
+    throw new Error(`Seeded user not found: ${email}`);
+  }
+  const sessionUser: SessionUser = u;
+  return loadStaffContextForUser(sessionUser);
+}
+
+describe("Phase 12 — Admin Sellers, Content, Settings, Staff, Roles & Audit", () => {
+  beforeAll(async () => {
+    await ensureTestDbMigrated();
+  });
+
+  beforeEach(async () => {
+    vi.restoreAllMocks();
+    mockedState.headers = new Headers();
+    await truncateAllTables();
+    await runSeed({ silent: true });
+  });
+
+  afterAll(async () => {
+    await closeTestDb();
+  });
+
+  it("blocks deactivating or demoting the last active super_admin and locks super_admin role", async () => {
+    const superCtx = await getStaffContextByEmail("superadmin@tokrie.local");
+
+    const [superRole] = await db
+      .select()
+      .from(roles)
+      .where(eq(roles.key, "super_admin"))
+      .limit(1);
+    const [adminRole] = await db
+      .select()
+      .from(roles)
+      .where(eq(roles.key, "admin"))
+      .limit(1);
+
+    expect(superRole).toBeDefined();
+    expect(adminRole).toBeDefined();
+
+    // Cannot deactivate last active super_admin
+    await expect(
+      updateStaffMember(superCtx, {
+        userId: superCtx.user.id,
+        roleId: superRole!.id,
+        isActive: false,
+      }),
+    ).rejects.toMatchObject({ code: "CONFLICT" });
+
+    // Cannot demote last active super_admin via updateStaffMember
+    await expect(
+      updateStaffMember(superCtx, {
+        userId: superCtx.user.id,
+        roleId: adminRole!.id,
+        isActive: true,
+      }),
+    ).rejects.toMatchObject({ code: "CONFLICT" });
+
+    // Cannot demote last active super_admin via promoteOrAddStaff
+    await expect(
+      promoteOrAddStaff(superCtx, {
+        email: "superadmin@tokrie.local",
+        roleId: adminRole!.id,
+      }),
+    ).rejects.toMatchObject({ code: "CONFLICT" });
+
+    // super_admin role itself is locked from modification
+    await expect(
+      updateRolePermissions(superCtx, {
+        id: superRole!.id,
+        name: "Super Admin Modified",
+        description: "Attempted change",
+        permissions: ["dashboard.view"],
+      }),
+    ).rejects.toMatchObject({ code: "FORBIDDEN" });
+
+    // Promoting a second super_admin enables deactivating the first, while keeping the second protected
+    await promoteOrAddStaff(superCtx, {
+      email: "admin@tokrie.local",
+      roleId: superRole!.id,
+    });
+
+    const deactivatedFirst = await updateStaffMember(superCtx, {
+      userId: superCtx.user.id,
+      roleId: superRole!.id,
+      isActive: false,
+    });
+    expect(deactivatedFirst.isActive).toBe(false);
+
+    const secondSuperCtx = await getStaffContextByEmail("admin@tokrie.local");
+    await expect(
+      updateStaffMember(secondSuperCtx, {
+        userId: secondSuperCtx.user.id,
+        roleId: superRole!.id,
+        isActive: false,
+      }),
+    ).rejects.toMatchObject({ code: "CONFLICT" });
+  });
+
+  it("enforces custom role permissions accurately via can(), assertCan(), and service guards", async () => {
+    const superCtx = await getStaffContextByEmail("superadmin@tokrie.local");
+
+    const createdRole = await createCustomRole(superCtx, {
+      key: "content_curator",
+      name: "Content Curator",
+      description: "Can only edit pages and homepage content.",
+      permissions: ["dashboard.view", "content.write"],
+    });
+
+    await promoteOrAddStaff(superCtx, {
+      email: "customer1@tokrie.local",
+      roleId: createdRole.id,
+    });
+
+    const curatorCtx = await getStaffContextByEmail("customer1@tokrie.local");
+    expect(curatorCtx.role.key).toBe("content_curator");
+    expect(can(curatorCtx, "content.write")).toBe(true);
+    expect(can(curatorCtx, "sellers.write")).toBe(false);
+    expect(can(curatorCtx, "settings.write")).toBe(false);
+    expect(() => assertCan(curatorCtx, "content.write")).not.toThrow();
+    expect(() => assertCan(curatorCtx, "sellers.write")).toThrow(AppError);
+
+    // Permitted service call succeeds
+    const updatedPage = await updateContentPage(curatorCtx, {
+      slug: "about",
+      title: "About Tokrie Ramghar",
+      body: "Verified custom copy written by Content Curator.",
+      seoTitle: "About",
+      seoDescription: "Verified marketplace about page.",
+    });
+    expect(updatedPage.body).toContain("Content Curator");
+
+    // Unauthorized service call is rejected with FORBIDDEN
+    await expect(
+      createSeller(curatorCtx, {
+        businessName: "Unauthorized Seller",
+        slug: "",
+        contactPerson: "Someone",
+        phone: "9876543210",
+        email: "",
+        description: "",
+        story: "",
+        addressLine: "",
+        localityId: null,
+        pincode: null,
+        profileImageUrl: null,
+        logoUrl: null,
+        status: "pending",
+        verification: "unverified",
+        isFeatured: false,
+        isDemo: false,
+      }),
+    ).rejects.toMatchObject({ code: "FORBIDDEN" });
+
+    // Updating custom role adds sellers.write
+    await updateRolePermissions(superCtx, {
+      id: createdRole.id,
+      name: "Content & Seller Curator",
+      description: "Expanded role",
+      permissions: ["dashboard.view", "content.write", "sellers.write"],
+    });
+    const refreshedCtx = await getStaffContextByEmail("customer1@tokrie.local");
+    expect(can(refreshedCtx, "sellers.write")).toBe(true);
+  });
+
+  it("hides seller profile and their products on deactivation, tracks slug redirects, and handles submissions", async () => {
+    const superCtx = await getStaffContextByEmail("superadmin@tokrie.local");
+
+    const beforeSeller = await getSellerDetailBySlug("demo-pickle-kitchen");
+    expect(beforeSeller.status).toBe("found");
+    if (beforeSeller.status !== "found") return;
+    expect(beforeSeller.seller.productCount).toBeGreaterThan(0);
+
+    const beforeCatalog = await listProducts(
+      parseCatalogFilters({ seller: "demo-pickle-kitchen" }),
+    );
+    expect(beforeCatalog.total).toBeGreaterThan(0);
+
+    // Deactivate seller
+    await toggleSellerStatus(superCtx, {
+      id: beforeSeller.seller.id,
+      status: "inactive",
+    });
+
+    const afterSeller = await getSellerDetailBySlug("demo-pickle-kitchen");
+    expect(afterSeller.status).toBe("not_found");
+
+    const afterCatalog = await listProducts(
+      parseCatalogFilters({ seller: "demo-pickle-kitchen" }),
+    );
+    expect(afterCatalog.total).toBe(0);
+    expect(afterCatalog.items).toHaveLength(0);
+
+    // Reactivate & rename slug -> old slug redirects
+    const [sellerRow] = await db
+      .select()
+      .from(sellers)
+      .where(eq(sellers.id, beforeSeller.seller.id))
+      .limit(1);
+
+    await updateSeller(superCtx, {
+      id: sellerRow!.id,
+      businessName: sellerRow!.businessName,
+      slug: "demo-pickle-kitchen-renamed",
+      contactPerson: sellerRow!.contactPerson,
+      phone: sellerRow!.phone,
+      email: sellerRow!.email,
+      description: sellerRow!.description,
+      story: sellerRow!.story,
+      addressLine: sellerRow!.addressLine,
+      localityId: sellerRow!.localityId,
+      pincode: sellerRow!.pincode,
+      profileImageUrl: sellerRow!.profileImageUrl,
+      logoUrl: sellerRow!.logoUrl,
+      status: "active",
+      verification: sellerRow!.verification,
+      isFeatured: sellerRow!.isFeatured,
+      isDemo: sellerRow!.isDemo,
+    });
+
+    const redirLookup = await getSellerDetailBySlug("demo-pickle-kitchen");
+    expect(redirLookup).toEqual({
+      status: "redirect",
+      slug: "demo-pickle-kitchen-renamed",
+    });
+
+    // Submission approval creates a pending/unverified seller not public until active
+    const submission = await createSellerSubmission(
+      {
+        businessName: "Test Bamboo Workshop",
+        contactPerson: "Test Maker",
+        phone: "9876501234",
+        email: "maker@example.com",
+        localityText: "Ramgarh Town",
+        localityId: "",
+        pincode: "829122",
+        productSummary: "Handcrafted woven bamboo baskets and trays.",
+        categoryHint: "Handicrafts",
+        message: "Looking forward to joining Tokrie.",
+        website: "",
+      },
+      "127.0.0.1",
+    );
+    expect(submission.id).toBeTruthy();
+
+    const approved = await approveSellerSubmission(superCtx, {
+      id: submission.id!,
+      reviewNotes: "Verified phone call.",
+    });
+
+    const pendingSellerPublic = await getSellerDetailBySlug(
+      approved.createdSellerSlug,
+    );
+    expect(pendingSellerPublic.status).toBe("not_found");
+  });
+
+  it("updates homepage settings and content pages via actions, persists changes, and calls cache tags", async () => {
+    const email = "ops-content@example.com";
+    const password = "StrongPassword123!";
+    const signUpRes = await auth.handler(
+      new Request("http://localhost:3000/api/auth/sign-up/email", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          name: "Content Super Admin",
+          email,
+          password,
+        }),
+      }),
+    );
+    expect(signUpRes.status).toBe(200);
+
+    const signInRes = await auth.handler(
+      new Request("http://localhost:3000/api/auth/sign-in/email", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      }),
+    );
+    const cookie = extractCookieHeader(signInRes);
+    const superCtx = await getStaffContextByEmail("superadmin@tokrie.local");
+    const [superRole] = await db
+      .select()
+      .from(roles)
+      .where(eq(roles.key, "super_admin"))
+      .limit(1);
+
+    await promoteOrAddStaff(superCtx, {
+      email,
+      roleId: superRole!.id,
+    });
+
+    mockedState.headers = new Headers({ cookie });
+    const updateTagSpy = vi.spyOn(nextCache, "updateTag");
+
+    const currentHome = await getHomepageSettings();
+    const reorderedSections = [...currentHome.sections].reverse();
+    const homeActionRes = await updateHomepageSettingsAction({
+      hero: {
+        ...currentHome.hero,
+        title: "Fresh From Ramgarh Makers",
+      },
+      sections: reorderedSections,
+    });
+
+    expect(homeActionRes.ok).toBe(true);
+    expect(updateTagSpy).toHaveBeenCalledWith("homepage");
+    expect(updateTagSpy).toHaveBeenCalledWith("settings");
+    expect(updateTagSpy).toHaveBeenCalledWith("settings:homepage");
+
+    const updatedHome = await getHomepageSettings();
+    expect(updatedHome.hero.title).toBe("Fresh From Ramgarh Makers");
+    expect(updatedHome.sections[0]?.key).toBe(reorderedSections[0]?.key);
+
+    const pageActionRes = await updateContentPageAction({
+      slug: "about",
+      title: "About Tokrie Ramghar",
+      body: "Updated launch-ready About story without placeholder markers.",
+      seoTitle: "About Tokrie Ramghar",
+      seoDescription: "Marketplace story.",
+    });
+
+    expect(pageActionRes.ok).toBe(true);
+    expect(updateTagSpy).toHaveBeenCalledWith("content");
+    expect(updateTagSpy).toHaveBeenCalledWith("content:about");
+
+    const aboutPage = await getContentPageBySlug("about");
+    expect(aboutPage?.body).toContain("Updated launch-ready About story");
+
+    const overview = await getAdminContentOverview();
+    expect(
+      overview.replaceWarnings.some((w) => w.keyOrSlug === "about"),
+    ).toBe(false);
+    expect(
+      overview.replaceWarnings.some((w) => w.keyOrSlug === "faq"),
+    ).toBe(true);
+  });
+
+  it("imports valid delivery zone CSV rows, reports row errors honestly, and records redacted audit logs", async () => {
+    const superCtx = await getStaffContextByEmail("superadmin@tokrie.local");
+
+    const csv = [
+      "pincode,isServiceable,codAvailable,etaMinDays,etaMaxDays,shippingFeePaise",
+      "829122,true,true,2,4,3900",
+      "invalidpin,true,true,2,4,3900",
+      "829117,true,false,5,3,4900",
+    ].join("\n");
+
+    const importRes = await bulkImportDeliveryZones(superCtx, csv);
+    expect(importRes.totalRows).toBe(3);
+    expect(importRes.importedCount).toBe(1);
+    expect(importRes.createdCount).toBe(1);
+    expect(importRes.errors).toHaveLength(2);
+    expect(importRes.errors[0]?.row).toBe(3);
+    expect(importRes.errors[1]?.row).toBe(4);
+
+    const auditResult = await listAdminAuditLogs({
+      entityType: "delivery_zone",
+    });
+    expect(auditResult.rows.length).toBeGreaterThanOrEqual(1);
+    expect(auditResult.rows[0]?.action).toBe("delivery_zone.bulk_import");
+  });
+});

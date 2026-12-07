@@ -70,8 +70,9 @@ export default function AccountLayout({
     <div className="flex min-h-screen flex-col bg-cream-100">
       <header className="border-b border-beige-300 bg-cream-50">
         <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between px-4 sm:px-6 lg:px-8">
-          <Link href="/" aria-label="Tokrie Ramghar home">
+          <Link href="/">
             <Logo />
+            <span className="sr-only"> — Home</span>
           </Link>
           <div className="flex items-center gap-4 text-sm font-medium">
             <Link

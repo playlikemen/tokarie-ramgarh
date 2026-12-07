@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import { ProductGridSkeleton } from "@/components/shared/skeletons";
 import { CatalogListingView } from "@/components/store/catalog-listing-view";
+import { env } from "@/env";
 import { parseCatalogFilters } from "@/lib/catalog-filters";
 import { listProducts } from "@/server/services/catalog";
 
@@ -10,6 +11,9 @@ export const metadata: Metadata = {
   title: "Shop All Products",
   description:
     "Browse locally made foods, spices, handloom textiles, handicrafts, and forest goods on Tokrie Ramghar.",
+  alternates: {
+    canonical: `${env.NEXT_PUBLIC_APP_URL}/shop`,
+  },
 };
 
 async function ShopResults({

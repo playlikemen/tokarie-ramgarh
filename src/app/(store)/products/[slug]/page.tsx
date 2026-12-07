@@ -51,6 +51,10 @@ export async function generateMetadata({
   return {
     title,
     description,
+    robots:
+      product.isDemo && env.NODE_ENV === "production"
+        ? { index: false, follow: true }
+        : undefined,
     alternates: {
       canonical: `${env.NEXT_PUBLIC_APP_URL}/products/${product.slug}`,
     },
@@ -205,7 +209,7 @@ async function ProductDetailContent({
     <div className="mx-auto max-w-[1280px] space-y-12 px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
 
       <Breadcrumbs items={crumbs} />

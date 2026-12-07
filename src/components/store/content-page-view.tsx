@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import { SafeMarkdown } from "@/components/shared/safe-markdown";
 import { Badge } from "@/components/ui/badge";
+import { env } from "@/env";
 import { getContentPageBySlug } from "@/server/services/content";
 
 export async function getContentMetadata(slug: string): Promise<Metadata> {
@@ -13,6 +14,9 @@ export async function getContentMetadata(slug: string): Promise<Metadata> {
   return {
     title: page.seoTitle || page.title,
     description: page.seoDescription ?? undefined,
+    alternates: {
+      canonical: `${env.NEXT_PUBLIC_APP_URL}/${slug}`,
+    },
   };
 }
 

@@ -1,5 +1,7 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { env } from "@/env";
 import {
   ArrowRight,
   BadgeCheck,
@@ -56,6 +58,12 @@ const WHY_TOKRE_POINTS = [
 
 const showDemoBadges = process.env.NEXT_PUBLIC_SHOW_DEMO_BADGES !== "false";
 
+export const metadata: Metadata = {
+  alternates: {
+    canonical: `${env.NEXT_PUBLIC_APP_URL}/`,
+  },
+};
+
 export default async function HomePage() {
   const [
     homepage,
@@ -84,8 +92,21 @@ export default async function HomePage() {
   const { hero, sections } = homepage;
   const spotlightSeller = featuredSellers[0] ?? null;
 
+  const orgSchema = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: env.NEXT_PUBLIC_APP_NAME,
+    url: env.NEXT_PUBLIC_APP_URL,
+    description:
+      "Marketplace for products made, grown, and crafted by local businesses, artisans, and communities in Ramgarh district, Jharkhand.",
+  };
+
   return (
     <div>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(orgSchema).replace(/</g, "\\u003c") }}
+      />
       {/* Editorial Asymmetric Hero */}
       <section className="border-b border-beige-300 bg-cream-100 py-10 sm:py-14 lg:py-20">
         <div className="mx-auto grid max-w-[1280px] items-center gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">

@@ -3,12 +3,16 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
+import { env } from "@/env";
 import { getCategoriesWithCounts } from "@/server/services/catalog";
 
 export const metadata: Metadata = {
   title: "Categories",
   description:
     "Explore all product categories and subcategories on Tokrie Ramghar.",
+  alternates: {
+    canonical: `${env.NEXT_PUBLIC_APP_URL}/categories`,
+  },
 };
 
 export default async function CategoriesPage() {

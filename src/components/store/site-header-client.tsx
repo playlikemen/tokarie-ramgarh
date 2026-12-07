@@ -2,7 +2,14 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ChevronDown, Heart, Menu, ShoppingBag, User } from "lucide-react";
+import {
+  Bell,
+  ChevronDown,
+  Heart,
+  Menu,
+  ShoppingBag,
+  User,
+} from "lucide-react";
 import { Logo } from "@/components/shared/logo";
 import { useCartCount } from "@/components/store/cart-store";
 import { SearchCommand } from "@/components/store/search-command";
@@ -25,11 +32,13 @@ import type { CategorySummary } from "@/server/services/catalog";
 interface SiteHeaderClientProps {
   categories: CategorySummary[];
   userName: string | null;
+  unreadNotifications?: number;
 }
 
 export function SiteHeaderClient({
   categories,
   userName,
+  unreadNotifications = 0,
 }: SiteHeaderClientProps) {
   const [condensed, setCondensed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -135,15 +144,55 @@ export function SiteHeaderClient({
                 >
                   About Us
                 </Link>
-                {!userName ? (
-                  <Link
-                    href="/#newsletter"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="rounded-[var(--radius-sm)] px-3 py-2.5 text-ink-900 hover:bg-beige-200"
-                  >
-                    Updates &amp; Newsletter
-                  </Link>
-                ) : null}
+                {userName ? (
+                  <>
+                    <Link
+                      href="/account"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="rounded-[var(--radius-sm)] px-3 py-2.5 text-ink-900 hover:bg-beige-200"
+                    >
+                      My Account ({userName})
+                    </Link>
+                    <Link
+                      href="/account/orders"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="rounded-[var(--radius-sm)] px-3 py-2.5 text-ink-900 hover:bg-beige-200"
+                    >
+                      My Orders
+                    </Link>
+                    <Link
+                      href="/account/notifications"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="rounded-[var(--radius-sm)] px-3 py-2.5 text-ink-900 hover:bg-beige-200"
+                    >
+                      Notifications{unreadNotifications > 0 ? ` (${unreadNotifications})` : ""}
+                    </Link>
+                  </>
+                ) : (
+                  <>
+                    <Link
+                      href="/login"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="rounded-[var(--radius-sm)] px-3 py-2.5 font-semibold text-forest-700 hover:bg-beige-200"
+                    >
+                      Sign In
+                    </Link>
+                    <Link
+                      href="/register"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="rounded-[var(--radius-sm)] px-3 py-2.5 text-ink-900 hover:bg-beige-200"
+                    >
+                      Create Account
+                    </Link>
+                    <Link
+                      href="/#newsletter"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="rounded-[var(--radius-sm)] px-3 py-2.5 text-ink-900 hover:bg-beige-200"
+                    >
+                      Updates &amp; Newsletter
+                    </Link>
+                  </>
+                )}
               </nav>
             </SheetContent>
           </Sheet>
@@ -151,9 +200,9 @@ export function SiteHeaderClient({
           <Link
             href="/"
             className="shrink-0 rounded-[var(--radius-sm)] py-1"
-            aria-label="Tokrie Ramghar home"
           >
             <Logo showTagline={!condensed} />
+            <span className="sr-only"> — Home</span>
           </Link>
         </div>
 
@@ -249,27 +298,51 @@ export function SiteHeaderClient({
           </Link>
           <Link
             href="/cart"
-            aria-label={`Shopping cart (${cartState.count} items)`}
             className="relative inline-flex size-10 items-center justify-center rounded-[var(--radius-md)] border border-beige-300 bg-cream-50 text-ink-900 transition-colors hover:bg-beige-200 sm:size-11"
           >
             <ShoppingBag className="size-4" aria-hidden="true" />
+            <span className="sr-only">Shopping cart (</span>
             {cartState.count > 0 ? (
               <span className="absolute -top-1.5 -right-1.5 inline-flex min-w-5 items-center justify-center rounded-full bg-forest-700 px-1.5 py-0.5 text-[11px] leading-none font-bold text-cream-50 tabular-nums">
                 {cartState.count > 99 ? "99+" : cartState.count}
               </span>
-            ) : null}
+            ) : (
+              <span className="sr-only">0</span>
+            )}
+            <span className="sr-only"> items)</span>
           </Link>
           {userName ? (
-            <span className="hidden min-h-11 items-center gap-2 rounded-[var(--radius-md)] border border-beige-300 bg-cream-50 px-3 text-sm font-medium text-ink-900 sm:inline-flex">
-              <User className="size-4 text-forest-700" aria-hidden="true" />
-              <span className="max-w-28 truncate">{userName}</span>
-            </span>
+            <>
+              <Link
+                href="/account/notifications"
+                className="relative hidden size-11 items-center justify-center rounded-[var(--radius-md)] border border-beige-300 bg-cream-50 text-ink-900 transition-colors hover:bg-beige-200 sm:inline-flex"
+              >
+                <Bell className="size-4" aria-hidden="true" />
+                <span className="sr-only">Notifications (</span>
+                {unreadNotifications > 0 ? (
+                  <span className="absolute -top-1.5 -right-1.5 inline-flex min-w-5 items-center justify-center rounded-full bg-terracotta-600 px-1.5 py-0.5 text-[11px] leading-none font-bold text-cream-50 tabular-nums">
+                    {unreadNotifications > 99 ? "99+" : unreadNotifications}
+                  </span>
+                ) : (
+                  <span className="sr-only">0</span>
+                )}
+                <span className="sr-only"> unread)</span>
+              </Link>
+              <Link
+                href="/account"
+                className="hidden min-h-11 items-center gap-2 rounded-[var(--radius-md)] border border-beige-300 bg-cream-50 px-3 text-sm font-medium text-ink-900 transition-colors hover:bg-beige-200 sm:inline-flex"
+              >
+                <User className="size-4 text-forest-700" aria-hidden="true" />
+                <span className="sr-only">Account for </span>
+                <span className="max-w-28 truncate">{userName}</span>
+              </Link>
+            </>
           ) : (
             <Link
-              href="/#newsletter"
+              href="/login"
               className="hidden min-h-11 items-center rounded-[var(--radius-md)] border border-beige-300 bg-cream-50 px-3.5 text-sm font-medium text-ink-900 transition-colors hover:bg-beige-200 sm:inline-flex"
             >
-              Updates
+              Sign in
             </Link>
           )}
         </div>

@@ -8,7 +8,12 @@ import { features } from "@/server/config";
 import { db } from "@/server/db/client";
 import { account, session, user, verification } from "@/server/db/schema/auth";
 import { log } from "@/server/log";
+import {
+  defaultEmailProvider,
+  renderBrandedEmailHtml,
+} from "@/server/notifications/email";
 import { GUEST_CART_COOKIE, mergeGuestCartToUser } from "@/server/services/cart";
+import { createAccountCreatedNotification } from "@/server/services/notifications";
 
 export const auth = betterAuth({
   appName: env.NEXT_PUBLIC_APP_NAME,
@@ -28,15 +33,27 @@ export const auth = betterAuth({
     minPasswordLength: 8,
     maxPasswordLength: 128,
     resetPasswordTokenExpiresIn: 3600,
-    async sendResetPassword({ user: targetUser }) {
+    async sendResetPassword({ user: targetUser, url }) {
       if (!features.email) {
         log.warn("auth.reset_password_email_disabled", {
           userId: targetUser.id,
         });
         return;
       }
-      // Wired to Resend in Phase 08
-      log.info("auth.reset_password_requested", { userId: targetUser.id });
+      const html = renderBrandedEmailHtml({
+        title: "Reset your password",
+        greeting: `Hello ${targetUser.name},`,
+        body: "We received a request to reset your Tokrie Ramghar password. This link expires in 1 hour.",
+        ctaLabel: "Reset Password",
+        ctaUrl: url,
+      });
+      await defaultEmailProvider.send({
+        to: targetUser.email,
+        subject: "Reset your Tokrie Ramghar password",
+        html,
+        text: `Reset your Tokrie Ramghar password using this link (expires in 1 hour): ${url}`,
+      });
+      log.info("auth.reset_password_email_dispatched", { userId: targetUser.id });
     },
   },
   user: {
@@ -76,6 +93,20 @@ export const auth = betterAuth({
     },
   },
   databaseHooks: {
+    user: {
+      create: {
+        after: async (newUser) => {
+          try {
+            await createAccountCreatedNotification(newUser.id);
+          } catch (error) {
+            log.warn("auth.welcome_notification_failed", {
+              userId: newUser.id,
+              error: error instanceof Error ? error.message : String(error),
+            });
+          }
+        },
+      },
+    },
     session: {
       create: {
         before: async (sess) => {

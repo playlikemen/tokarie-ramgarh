@@ -52,9 +52,37 @@ async function SellerProfileContent({
   }
 
   const { seller } = lookup;
+  const isVerifiedReal =
+    seller.verification === "verified" && !seller.isDemo;
+
+  const localBusinessSchema = isVerifiedReal
+    ? {
+        "@context": "https://schema.org",
+        "@type": "LocalBusiness",
+        name: seller.businessName,
+        url: `${env.NEXT_PUBLIC_APP_URL}/sellers/${seller.slug}`,
+        description: seller.description ?? undefined,
+        address: seller.localityName
+          ? {
+              "@type": "PostalAddress",
+              addressLocality: seller.localityName,
+              addressRegion: "Jharkhand",
+              addressCountry: "IN",
+            }
+          : undefined,
+      }
+    : null;
 
   return (
     <div className="mx-auto max-w-[1280px] space-y-10 px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
+      {localBusinessSchema ? (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(localBusinessSchema).replace(/</g, "\\u003c"),
+          }}
+        />
+      ) : null}
       <Breadcrumbs
         items={[
           { label: "Home", href: "/" },
@@ -73,7 +101,7 @@ async function SellerProfileContent({
             fill
             priority
             sizes="(max-width: 1024px) 100vw, 33vw"
-            className="object-cover"
+            className="object-contain"
           />
         </div>
 

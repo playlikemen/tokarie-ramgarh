@@ -15,8 +15,8 @@
   --color-beige-200: #EFE8D9;
   --color-beige-300: #E2D8C3;
 
-  --color-terracotta-700: #93451E;
-  --color-terracotta-600: #B85C2E;
+  --color-terracotta-700: #7D3916;
+  --color-terracotta-600: #9C4B21;
   --color-terracotta-500: #D97745;
   --color-terracotta-100: #F8E3D6;
   --color-terracotta-50: #FDF3EC;
@@ -25,7 +25,7 @@
   --color-ink-800: #343831;
   --color-ink-700: #464A42;
   --color-ink-600: #5C6057;
-  --color-ink-500: #777A70;
+  --color-ink-500: #61645B;
   --color-ink-300: #B6B5AA;
 
   --color-danger: #B42318;
@@ -84,6 +84,8 @@
     background-color: var(--color-cream-100);
     color: var(--color-ink-900);
     scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+    scroll-padding-bottom: 6rem;
   }
 
   body {

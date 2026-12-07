@@ -14,37 +14,37 @@ it. Record anything skipped or broken under "Notes" — never hide it.
 - [x] 05 Catalog + search
 - [x] 06 PDP, sellers, local discovery
 - [x] 07 Cart, checkout, payments
-- [ ] 08 Account, tracking, notifications
-- [ ] 09 Admin shell + dashboard
-- [ ] 10 Admin catalog + inventory
-- [ ] 11 Admin orders, customers, coupons, reviews
-- [ ] 12 Admin sellers, content, settings, staff, roles, audit
-- [ ] 13 SEO, performance, accessibility
-- [ ] 14 Tests + security review
-- [ ] 15 Docs + launch prep
+- [x] 08 Account, tracking, notifications
+- [x] 09 Admin shell + dashboard
+- [x] 10 Admin catalog + inventory
+- [x] 11 Admin orders, customers, coupons, reviews
+- [x] 12 Admin sellers, content, settings, staff, roles, audit
+- [x] 13 SEO, performance, accessibility
+- [x] 14 Tests + security review
+- [x] 15 Docs + launch prep
 
 ## Acceptance criteria (from brief §19)
 
-- [ ] 1 Customer can register and log in
-- [x] 2 Browse products and categories (`listProducts`, `/shop`, `/categories`, `/categories/[slug]` verified via `search-catalog.test.ts` + HTTP 200 checks)
-- [x] 3 Search and filters return real matches (`searchCatalog`, `getSearchSuggestions`, `/search`, `/api/search/suggest` verified via `catalog-filters.test.ts` + `search-catalog.test.ts` + HTTP 200 checks)
-- [x] 4 Complete product details (`getProductDetailBySlug`, `/products/[slug]`, variants, PIN checker, reviews, Add to Cart & Buy Now verified via `pdp-discovery.test.ts` + Chromium inspection)
-- [x] 5 Add / update / remove cart items (`cart.ts`, guest `tr_cart` merge, `/cart`, live badge verified via `checkout-orders.test.ts` + HTTP 200)
-- [x] 6 Checkout with an enabled payment method (`/checkout`, COD + gated Razorpay Checkout verified via `checkout-orders.test.ts`)
-- [x] 7 Order created correctly (`placeOrder`, idempotency, snapshots, history verified via `checkout-orders.test.ts` & 7 seeded orders)
-- [x] 8 Payment status recorded and verified (Razorpay timing-safe HMAC, webhook dedupe, amount mismatch guard, COD paid-on-delivery verified via `checkout-orders.test.ts`)
+- [x] 1 Customer can register and log in (`/register`, `/login`, `/forgot-password`, `/reset-password` verified via `auth-rbac.test.ts` + Playwright `storefront-checkout.spec.ts` Desktop & Mobile)
+- [x] 2 Browse products and categories (`listProducts`, `/shop`, `/categories`, `/categories/[slug]` verified via `search-catalog.test.ts` + `a11y-seo.spec.ts` + live `agent-browser` screenshots)
+- [x] 3 Search and filters return real matches (`searchCatalog`, `getSearchSuggestions`, `/search`, `/api/search/suggest` verified via `catalog-filters.test.ts`, `search-catalog.test.ts`, and `storefront-checkout.spec.ts`)
+- [x] 4 Complete product details (`getProductDetailBySlug`, `/products/[slug]`, variants, PIN checker, reviews, Add to Cart & Buy Now verified via `pdp-discovery.test.ts`, `storefront-checkout.spec.ts`, and `a11y-seo.spec.ts`)
+- [x] 5 Add / update / remove cart items (`cart.ts`, guest `tr_cart` merge, `/cart`, live badge verified via `checkout-orders.test.ts` + `storefront-checkout.spec.ts`)
+- [x] 6 Checkout with an enabled payment method (`/checkout`, COD + gated Razorpay Checkout verified via `checkout-orders.test.ts` + `storefront-checkout.spec.ts`)
+- [x] 7 Order created correctly (`placeOrder`, idempotency, snapshots, history verified via `checkout-orders.test.ts`, `storefront-checkout.spec.ts`, and `tokrie_smoke` fresh-DB lifecycle)
+- [x] 8 Payment status recorded and verified (Razorpay timing-safe HMAC, webhook dedupe, amount mismatch guard, COD paid-on-delivery verified via `checkout-orders.test.ts` + `tokrie_smoke`)
 - [x] 9 Stock updated safely (concurrency test passes) (10 parallel orders for last unit -> 1 succeeds, 9 rejected via `checkout-orders.test.ts`)
-- [ ] 10 Order history
-- [ ] 11 Tracking from real status history
-- [ ] 12 Admin secure login
-- [ ] 13 Admin create / edit / archive products
-- [ ] 14 Admin manage categories and sellers
-- [ ] 15 Admin manage orders + tracking status
-- [ ] 16 Inventory changes reflected in storefront
-- [ ] 17 Analytics from real DB records
-- [ ] 18 Permissions enforced server-side (tests)
-- [ ] 19 Mobile + desktop verified
-- [ ] 20 No decorative / dead primary buttons
+- [x] 10 Order history (`/account/orders`, `/account/orders/[id]`, `/account/orders/[id]/invoice` verified via `phase08-account-notifications.test.ts` + `storefront-checkout.spec.ts`)
+- [x] 11 Tracking from real status history (`OrderTimeline`, `order_status_history` synced live from staff transitions verified via `phase08-account-notifications.test.ts` + `admin-workflows.spec.ts`)
+- [x] 12 Admin secure login (`/login?next=/admin`, server-side `requireStaffPage` + Better Auth session verified via `auth-rbac.test.ts`, `admin-workflows.spec.ts`, and live `agent-browser` inspection)
+- [x] 13 Admin create / edit / archive products (`/admin/products`, `/admin/products/new`, `/admin/products/[id]` verified via `phase09-10-admin-catalog.test.ts` + `admin-workflows.spec.ts` storefront visibility)
+- [x] 14 Admin manage categories and sellers (`/admin/categories`, `/admin/sellers`, `/admin/sellers/[id]`, `/admin/submissions` verified via `phase09-10-admin-catalog.test.ts` + `phase12-admin-ops.test.ts`)
+- [x] 15 Admin manage orders + tracking status (`/admin/orders`, `/admin/orders/[id]`, `/admin/orders/[id]/invoice`, CSV export verified via `phase11-admin-sales.test.ts` + `admin-workflows.spec.ts`)
+- [x] 16 Inventory changes reflected in storefront (`inventory` reservation, adjust, movement ledger, low/OOS stock verified via `checkout-orders.test.ts` + `phase09-10-admin-catalog.test.ts`)
+- [x] 17 Analytics from real DB records (`src/server/services/analytics.ts`, `/admin` Recharts + accessible table toggles verified via non-demo DB aggregates + live `/admin` Chromium check)
+- [x] 18 Permissions enforced server-side (tests) (`assertCan`, `requireStaff`, customer ownership isolation, masked PII, Zod `.strict()` verified via `security.test.ts`, `security-validators.test.ts`, `phase11-admin-sales.test.ts`, `phase12-admin-ops.test.ts`)
+- [x] 19 Mobile + desktop verified (Playwright `desktop-chrome` 1280x800 + `mobile-pixel-7`, `@axe-core/playwright` WCAG AA checks across 7 routes, plus `npx agent-browser` 1440px/390px visual & overflow checks)
+- [x] 20 No decorative / dead primary buttons (verified across storefront, account, checkout, and admin routes during Phases 07–14 E2E + Chromium UI review)
 
 ## Notes
 
@@ -93,4 +93,45 @@ it. Record anything skipped or broken under "Notes" — never hide it.
   - Built Phase 07 pricing & coupons engine (`src/server/services/coupons.ts`, `pricing.ts`), deadlock-safe atomic inventory (`src/server/services/inventory.ts`), cart & guest-merge (`src/server/services/cart.ts`, hooked into `src/server/auth/auth.ts`), addresses (`src/server/services/addresses.ts`), Razorpay signature/webhook/capture (`src/server/payments/razorpay.ts`), order status transitions (`src/server/services/order-status.ts`), checkout (`src/server/services/checkout.ts`), webhook/cron routes (`/api/payments/razorpay/webhook`, `/api/cron/expire-reservations`, `vercel.json`), and `seedOrders()`. Note: removed unused `next/navigation` import from `src/server/errors.ts` so CLI `pnpm db:seed` runs cleanly under `--conditions=react-server`, and passed `dbOrTx` into `getDeliverySettings` to prevent connection pool starvation during concurrent transactions.
   - Enabled `ProductCard` + PDP `Add to Cart` & `Buy Now`, live header cart count, `/cart`, `/checkout`, and `/checkout/success`.
   - Diagnosed and fixed root-cause broken CSS: `@tailwindcss/postcss@4.3.3` + `postcss.config.mjs` was missing (so `--webpack` previously ignored `@import "tailwindcss"` and emitted zero utility classes). Also added missing `@theme inline` tokens in `src/app/globals.css` (`forest-600`, `ink-300/700/800`, `terracotta-50/700`, `danger`, `warning`, `info`), fixed mobile header horizontal overflow (`421px` -> `390px`/`360px` `scrollW === innerW`), replaced blank Radix `SortSelect` with a styled native `<select>` on `/shop`, fixed PDP 4:5 SVG gallery framing + zoom icon overlap, aligned Spotlight seller grid columns dynamically, fixed `ProductCard` `relative` `<Link>` parent for `next/image` `fill`, and added `allowedDevOrigins` in `next.config.ts`.
-  - Verified `pnpm db:seed`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (10 files / 23 tests passed), `DATABASE_URL="postgres://postgres@/tokrie?host=/tmp" pnpm build` (offline sandbox note: `.env.production.local` points to external Neon DB which cannot be reached inside sandbox without bypass; local PG socket override succeeds cleanly), and live headless Chromium desktop (`1440px`) + mobile (`390px`, `360px`) layout/CSS checks across storefront routes. Only prefetch 404 observed is `/login?next=%2Fwishlist` (auth pages come in Phase 08).
+- **2026-12-07 — Phase 08 (Customer Account, Order Tracking & Notifications)**:
+  - Implemented `/login`, `/register`, `/forgot-password`, `/reset-password` (using Better Auth email+password, relative `?next=` sanitization via `sanitizeNextPath`, honest Resend degradation), and `/account` routes (`overview`, `profile`, `addresses`, `orders`, `orders/[id]`, printable `orders/[id]/invoice`, `notifications`).
+  - Added `src/server/services/{account-orders,notifications}.ts`, `src/server/notifications/{email,messaging}.ts`, and in-app unread notification counter in the storefront header.
+  - Verified in `tests/integration/phase08-account-notifications.test.ts` (4/4 passing): customer isolation (`notFound()` on other user's order), cancel request flow, saved addresses default switching, and notification queue/read state.
+- **2026-12-07 — Phases 09 & 10 (Admin Shell, Analytics Dashboard, Catalog, Categories & Inventory)**:
+  - Implemented permission-filtered `AdminShell` (`src/components/admin/admin-shell.tsx`), shared admin primitives (`StatCard`, `ChartCard`, `DataTable`, `FormSection`, `ConfirmDialog`, `ImageUploader`), magic-byte upload API (`POST /api/uploads` using `@vercel/blob` when configured + `public/uploads` dev fallback), and Recharts revenue/orders dashboard backed exclusively by real non-demo DB aggregates (`src/server/services/analytics.ts`).
+  - Implemented `/admin/products` (+ `/new`, `/[id]`, bulk actions, variants, archive/restore/delete, `slug_redirects`), `/admin/categories`, and `/admin/inventory` (atomic `set`/`delta` stock adjustment + immutable movement ledger).
+  - Verified in `tests/integration/phase09-10-admin-catalog.test.ts` (5/5 passing) and `admin-workflows.spec.ts` (creating active product visible in `/shop`).
+- **2026-12-07 — Phase 11 (Admin Orders, CSV Export, Customers, Coupons & Reviews)**:
+  - Implemented `/admin/orders`, `/admin/orders/[id]` (staff status transition machine, courier tracking, refunds, internal/delivery notes, `OrderTimeline`), printable `/admin/orders/[id]/invoice`, formula-injection-safe `GET /api/admin/orders/export` (`toSafeCsvCell`), `/admin/customers` (conditional PII masking gated by `customers.read_pii`, status suspend/reactivate with session revocation, admin password reset link generation), `/admin/coupons`, and `/admin/reviews` moderation updating product ratings.
+  - Verified in `tests/integration/phase11-admin-sales.test.ts` (5/5 passing).
+- **2026-12-07 — Phase 12 (Admin Sellers, Submissions, Localities & PINs, Content, Banners, Settings, Staff, Roles & Audit Logs)**:
+  - Implemented `/admin/sellers`, `/admin/sellers/[id]`, `/admin/submissions` (atomic approval creating Seller + user notification), `/admin/localities` (hierarchy + `delivery_zones` CRUD + bulk PIN CSV import), `/admin/content` (CMS pages, homepage sections/announcements, seasonal collections, testimonials), `/admin/banners`, `/admin/settings`, `/admin/users`, `/admin/roles` (custom permission matrix preventing self-demotion), and `/admin/audit-logs`.
+  - Verified in `tests/integration/phase12-admin-ops.test.ts` (5/5 passing).
+- **2026-12-07 — Phase 13 (SEO, OpenGraph, Sitemap, Robots, CSP & WCAG AA Accessibility)**:
+  - Added security headers + CSP in `next.config.ts`, static `src/app/opengraph-image.png` (1200×630 PNG — generated statically to avoid Next 16 webpack `next/og` `ImageResponse` export errors under `cacheComponents` and ensure full Cloudflare Workers compatibility), dynamic `src/app/sitemap.ts` (excluding `is_demo` records in production), `src/app/robots.ts`, `alternates.canonical` across public routes, and `<`-escaped JSON-LD (`Organization`, `Product`, `BreadcrumbList`, plus `LocalBusiness` restricted to `verified && !isDemo` sellers).
+  - Ran `@axe-core/playwright` across 7 key routes (`/`, `/shop`, `/products/[slug]`, `/cart`, `/checkout`, `/account/orders`, `/admin/products`): caught & fixed terracotta/ink contrast ratios in `src/app/globals.css` (`--color-terracotta-600: #9C4B21`, `--color-ink-500: #61645B`, bringing every surface contrast ≥ 4.92:1), resolved `label-content-name-mismatch` ARIA labels in `site-header-client.tsx`, `search-command.tsx`, `(auth)/layout.tsx`, `account/layout.tsx`, and `admin-shell.tsx`, and fixed sticky footer overlap on mobile `ProductForm` (`md:sticky`). After fixes, `a11y-seo.spec.ts` reports zero serious/critical violations on Desktop Chrome and Mobile Pixel 7.
+- **2026-12-07 — Phase 14 (Tests, Playwright E2E, CI & Security Review)**:
+  - Added `.github/workflows/ci.yml`, `playwright.config.ts`, `tests/unit/security-validators.test.ts` (5 tests), `tests/integration/security.test.ts` (4 tests), and Playwright specs `tests/e2e/{a11y-seo,storefront-checkout,admin-workflows}.spec.ts`.
+  - Fixed local proxy interference (`http_proxy`) in `playwright.config.ts` so Chromium + `next start -H 127.0.0.1 -p 3030` run cleanly offline.
+  - Completed `docs/security-review.md` verifying every checklist item from `docs/07-security-quality.md`.
+- **2026-12-07 — Phase 15 (Demo Purge, Docs & Fresh-DB Verification)**:
+  - Created `scripts/purge-demo.ts` (`pnpm demo:purge`, dry-run default + `--apply` transaction archiving demo products with historical orders and deleting unused demo products/sellers/localities/testimonials; tested dry-run cleanly).
+  - Updated `README.md` with complete status, `--webpack` / `postcss.config.mjs` glibc 2.28 compatibility notes, script table, and launch checklist; wrote plain-language `docs/admin-guide.md`.
+  - Completed fresh-database smoke test on temporary DB `tokrie_smoke`: `drizzle-kit migrate` → `pnpm db:seed -- --rbac-only` → `pnpm admin:create` → category/locality/PIN zone/seller/product creation → customer sign-up + cart + COD `placeOrder` → full 6-step delivery lifecycle to `delivered` (`SMOKE_OK` verified, then dropped `tokrie_smoke`).
+
+## Final Verification Snapshot (2026-12-07)
+
+- **Lint**: `pnpm lint` passed (0 errors).
+- **Typecheck**: `npx next typegen && pnpm typecheck` (`tsc --noEmit`) passed (0 errors).
+- **Unit + Integration Suite**: `pnpm test` (`vitest run` against real Postgres) — **16/16 test files passed, 51/51 tests passed**.
+- **Production Build**: `DATABASE_URL="postgres://postgres@/tokrie?host=/tmp" pnpm build` (`next build --webpack`) succeeded across all **68 routes** (including `/opengraph-image.png`, `/sitemap.xml`, `/robots.txt`).
+- **Playwright E2E + Accessibility**: `pnpm test:e2e` against built production server (`127.0.0.1:3030`) — **8 passed, 2 skipped** across `desktop-chrome` (1280×800) and `mobile-pixel-7` (zero critical/serious axe violations across all 7 audited routes; Razorpay tests skipped cleanly unless `E2E_RAZORPAY=1`).
+- **Live Browser CSS & Visual Check**: Inspected rebuilt local server (`127.0.0.1:3031`) via `npx agent-browser` across `/`, `/shop`, and authenticated `/admin` (`bg: rgb(250, 247, 239)`, `212` CSS rules loaded, `Young Serif` display font active, `scrollW === innerW` on `1440px` desktop and `390px` mobile, zero console errors). Live `https://tokarie.campusloop.space` currently serves an older commit (`5b7984949c7c24cb.css`) predating commit `8319e85` (`postcss.config.mjs` + Tailwind v4 fixes) and will update once `pnpm cf:deploy` is run from a clean commit.
+- **Checks not run here**: `pnpm cf:deploy` (no user authorization/network push requested) and `pnpm audit` / live Lighthouse (offline sandbox without external npm registry / PSI network access).
+
+## Final Summary
+
+- **What is built**: Full end-to-end **Tokrie Ramghar** storefront, checkout/order engine, customer account portal, RBAC-enforced admin control panel, automated test suite (Vitest + Playwright + axe-core), demo cleanup CLI, security review, and store owner handbook (`docs/admin-guide.md`).
+- **What needs credentials before launch**: `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` / `RAZORPAY_WEBHOOK_SECRET` / `NEXT_PUBLIC_RAZORPAY_KEY_ID` (for UPI/cards; COD works out of the box), `RESEND_API_KEY` + `EMAIL_FROM` (for transactional emails; in-app notifications & admin reset links work without it), `BLOB_READ_WRITE_TOKEN` (for production image uploads), `UPSTASH_REDIS_REST_*` (optional distributed rate limit), and `CRON_SECRET` (for `/api/cron/expire-reservations`).
+- **Known limitations**: Invoices are printable HTML (no PDF generation); pricing is inclusive of tax without separate GST line calculation; SMS/WhatsApp provider integration stays a clean no-op seam until provider keys are supplied; host builds on glibc < 2.29 require `next dev --webpack` / `next build --webpack`.
+- **Remaining launch tasks**: Run `pnpm demo:purge -- --apply`, replace all `[[REPLACE BEFORE LAUNCH]]` policy pages in `/admin/content`, enter verified Ramgarh localities & PIN codes in `/admin/localities`, configure production secrets, verify `pnpm audit --prod`, and redeploy via `pnpm cf:deploy`.

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ShieldCheck, Store, Truck } from "lucide-react";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
+import { env } from "@/env";
 import { SellWithUsForm } from "@/components/store/sell-with-us-form";
 import { listAllActiveLocalities } from "@/server/services/localities";
 
@@ -8,6 +9,9 @@ export const metadata: Metadata = {
   title: "Sell With Us",
   description:
     "Join Tokrie Ramghar as a verified local seller, artisan, farmer, or self-help group.",
+  alternates: {
+    canonical: `${env.NEXT_PUBLIC_APP_URL}/sell-with-us`,
+  },
 };
 
 export default async function SellWithUsPage() {
