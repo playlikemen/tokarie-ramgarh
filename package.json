@@ -27,7 +27,9 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "cf:deploy": "bash scripts/deploy-cloudflare.sh",
-    "cf:tail": "wrangler tail tokarie-ramgarh --format pretty"
+    "cf:tail": "wrangler tail tokarie-ramgarh --format pretty",
+    "host:start": "bash scripts/host-start.sh",
+    "host:stop": "bash scripts/host-stop.sh"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",
