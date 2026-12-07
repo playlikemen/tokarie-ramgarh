@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="src/app/icon.svg" width="72" height="72" alt="Tokrie basket mark" />
+  <img src="public/images/tokrie-logo.png" width="72" height="72" alt="Ramgarh Tokrie brand logo" />
 </p>
 
 <h1 align="center">Ramgarh Tokrie (Tokrie Ramghar)</h1>

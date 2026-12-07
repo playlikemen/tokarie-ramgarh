@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Tokrie Ramghar",
+    name: "Ramgarh Tokrie",
     short_name: "Tokrie",
     description:
       "Ramgarh ka apna local bazaar. Products made, grown, and crafted by local businesses, artisans, and farmers in Ramgarh district, Jharkhand.",
@@ -12,6 +12,6 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: "#174C37",
     lang: "en-IN",
     categories: ["shopping", "food", "lifestyle"],
-    icons: [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml" }],
+    icons: [{ src: "/images/tokrie-logo.png", sizes: "256x256", type: "image/png" }],
   };
 }

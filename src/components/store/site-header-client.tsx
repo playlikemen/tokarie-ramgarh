@@ -82,7 +82,7 @@ export function SiteHeaderClient({
             </SheetTrigger>
             <SheetContent side="left" className="w-80">
               <SheetHeader>
-                <SheetTitle>Browse Tokrie Ramghar</SheetTitle>
+                <SheetTitle>Browse Ramgarh Tokrie</SheetTitle>
               </SheetHeader>
               <nav
                 aria-label="Mobile drawer navigation"

@@ -6,7 +6,7 @@ export const DEFAULT_SETTINGS: Record<string, Record<string, unknown>> = {
   store: {
     name: "Tokrie Ramghar",
     tagline: "Ramgarh ka apna local bazaar.",
-    logoUrl: null,
+    logoUrl: "/images/tokrie-logo.png",
     supportEmail: "support@example.com",
     supportPhone: "+91 00000 00000",
     address: "[[REPLACE BEFORE LAUNCH]] Market Office, Ramgarh, Jharkhand",
@@ -35,7 +35,7 @@ export const DEFAULT_SETTINGS: Record<string, Record<string, unknown>> = {
       primaryCtaHref: "/shop",
       secondaryCtaLabel: "Discover Local Sellers",
       secondaryCtaHref: "/sellers",
-      imageUrl: "/images/placeholders/hero-bazaar.svg",
+      imageUrl: "/images/products/hero-bazaar.jpg",
     },
     sections: [
       {
@@ -110,8 +110,8 @@ export const DEFAULT_SETTINGS: Record<string, Record<string, unknown>> = {
     allowAllPincodesInDev: true,
   },
   social: {
-    instagram: "",
-    facebook: "",
+    instagram: "https://www.instagram.com/officialtokrie",
+    facebook: "https://www.facebook.com/profile.php?id=61588277551223",
     youtube: "",
     whatsapp: "",
   },

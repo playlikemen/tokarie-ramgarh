@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { cn } from "@/lib/utils";
 
 interface LogoProps {
@@ -13,48 +14,26 @@ export function Logo({
 }: LogoProps) {
   const textColor = tone === "light" ? "text-cream-50" : "text-forest-800";
   const subColor = tone === "light" ? "text-cream-100/80" : "text-ink-600";
-  const strokeColor = tone === "light" ? "#FDFBF6" : "#174C37";
 
   return (
-    <span className={cn("inline-flex items-center gap-1.5 sm:gap-2.5", className)}>
-      <svg
-        width="32"
-        height="32"
-        viewBox="0 0 32 32"
-        fill="none"
-        aria-hidden="true"
-        className="size-6 shrink-0 sm:size-8"
+    <span className={cn("inline-flex items-center gap-2 sm:gap-2.5", className)}>
+      <span
+        className={cn(
+          "relative inline-flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-sm)] bg-cream-50 p-0.5 sm:size-9",
+          tone === "light"
+            ? "shadow-xs"
+            : "ring-1 ring-beige-300/80",
+        )}
       >
-        <path
-          d="M5 14C5 22 9.5 27 16 27C22.5 27 27 22 27 14H5Z"
-          fill="#D97745"
-          fillOpacity="0.18"
-          stroke="#D97745"
-          strokeWidth="2"
-          strokeLinejoin="round"
+        <Image
+          src="/images/tokrie-logo.png"
+          alt=""
+          width={36}
+          height={36}
+          className="size-full object-contain"
+          priority
         />
-        <ellipse
-          cx="16"
-          cy="14"
-          rx="11"
-          ry="2.6"
-          fill="none"
-          stroke={strokeColor}
-          strokeWidth="1.8"
-        />
-        <path
-          d="M9.5 13C10.8 6.5 21.2 6.5 22.5 13"
-          stroke="#D97745"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-        />
-        <path
-          d="M7.5 18.5C12.5 20.5 19.5 20.5 24.5 18.5"
-          stroke={strokeColor}
-          strokeWidth="1.5"
-          strokeLinecap="round"
-        />
-      </svg>
+      </span>
       <span className="flex flex-col leading-none">
         <span
           className={cn(

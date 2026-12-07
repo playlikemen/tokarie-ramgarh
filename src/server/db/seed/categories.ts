@@ -21,7 +21,7 @@ const CATEGORY_TREE: CategorySeed[] = [
     name: "Food and Groceries",
     slug: "food-and-groceries",
     description: "Everyday pantry staples, spices, pickles, and sweeteners.",
-    imageUrl: "/images/placeholders/spice-jar.svg",
+    imageUrl: "/images/products/mango-pickle.jpg",
     sortOrder: 1,
     children: [
       {
@@ -50,7 +50,7 @@ const CATEGORY_TREE: CategorySeed[] = [
     name: "Local Produce and Agriculture",
     slug: "local-produce-and-agriculture",
     description: "Farm-grown grains, millets, oilseeds, and seasonal produce.",
-    imageUrl: "/images/placeholders/grain-harvest.svg",
+    imageUrl: "/images/products/ragi-flour.jpg",
     sortOrder: 2,
     children: [
       {
@@ -74,7 +74,7 @@ const CATEGORY_TREE: CategorySeed[] = [
     name: "Traditional Foods and Snacks",
     slug: "traditional-foods-and-snacks",
     description: "Regional sweets, festive savouries, and roasted snacks.",
-    imageUrl: "/images/placeholders/spice-jar.svg",
+    imageUrl: "/images/products/thekua.jpg",
     sortOrder: 3,
     children: [
       {
@@ -98,7 +98,7 @@ const CATEGORY_TREE: CategorySeed[] = [
     name: "Handicrafts and Handmade Products",
     slug: "handicrafts-and-handmade-products",
     description: "Bamboo baskets, pottery, metal craft, and woodware.",
-    imageUrl: "/images/placeholders/basket-weave.svg",
+    imageUrl: "/images/products/bamboo-tray.jpg",
     sortOrder: 4,
     children: [
       {
@@ -122,7 +122,7 @@ const CATEGORY_TREE: CategorySeed[] = [
     name: "Clothing and Textiles",
     slug: "clothing-and-textiles",
     description: "Handloom cottons, tussar weaves, stoles, and gamchas.",
-    imageUrl: "/images/placeholders/handloom-cloth.svg",
+    imageUrl: "/images/products/cotton-gamcha.jpg",
     sortOrder: 5,
     children: [
       {
@@ -146,7 +146,7 @@ const CATEGORY_TREE: CategorySeed[] = [
     name: "Home and Lifestyle",
     slug: "home-and-lifestyle",
     description: "Utilitarian craft pieces, brassware, and natural home care.",
-    imageUrl: "/images/placeholders/brass-craft.svg",
+    imageUrl: "/images/products/brass-diya.jpg",
     sortOrder: 6,
     children: [
       {
@@ -170,7 +170,7 @@ const CATEGORY_TREE: CategorySeed[] = [
     name: "Forest and Natural Products",
     slug: "forest-and-natural-products",
     description: "Beeswax, herbal infusions, mahua-free botanical goods, and sal-leafware.",
-    imageUrl: "/images/placeholders/sal-leaf.svg",
+    imageUrl: "/images/products/forest-honey.jpg",
     sortOrder: 7,
     children: [
       {
@@ -194,7 +194,7 @@ const CATEGORY_TREE: CategorySeed[] = [
     name: "Gifts and Special Collections",
     slug: "gifts-and-special-collections",
     description: "Curated festival hampers, corporate baskets, and gift boxes.",
-    imageUrl: "/images/placeholders/gift-hamper.svg",
+    imageUrl: "/images/products/pantry-gift-tokri.jpg",
     sortOrder: 8,
     children: [
       {
@@ -213,7 +213,7 @@ const CATEGORY_TREE: CategorySeed[] = [
     name: "Other Local Products",
     slug: "other-local-products",
     description: "Small-batch stationery, utility goods, and community finds.",
-    imageUrl: "/images/placeholders/basket-weave.svg",
+    imageUrl: "/images/products/cotton-journal.jpg",
     sortOrder: 9,
     children: [
       {

@@ -29,7 +29,7 @@ const DEMO_SELLERS: DemoSellerSeed[] = [
     story:
       "Sample seller profile for testing storefront and admin workflows. Replace with verified local business story before launch.",
     localitySlug: "demo-block-a",
-    profileImageUrl: "/images/placeholders/spice-jar.svg",
+    profileImageUrl: "/images/products/mango-pickle.jpg",
     status: "active",
     verification: "verified",
     isFeatured: true,
@@ -44,7 +44,7 @@ const DEMO_SELLERS: DemoSellerSeed[] = [
     story:
       "Sample seller profile representing agricultural listings. Replace with real producer records before launch.",
     localitySlug: "demo-block-b",
-    profileImageUrl: "/images/placeholders/grain-harvest.svg",
+    profileImageUrl: "/images/products/grain-taster-pack.jpg",
     status: "active",
     verification: "verified",
     isFeatured: true,
@@ -59,7 +59,7 @@ const DEMO_SELLERS: DemoSellerSeed[] = [
     story:
       "Sample seller profile showcasing handicraft categories. Replace with verified artisan records before launch.",
     localitySlug: "demo-town",
-    profileImageUrl: "/images/placeholders/basket-weave.svg",
+    profileImageUrl: "/images/products/bamboo-tray.jpg",
     status: "active",
     verification: "verified",
     isFeatured: true,
@@ -74,7 +74,7 @@ const DEMO_SELLERS: DemoSellerSeed[] = [
     story:
       "Sample seller profile for textiles and clothing listings. Replace with real weaver records before launch.",
     localitySlug: "demo-town",
-    profileImageUrl: "/images/placeholders/handloom-cloth.svg",
+    profileImageUrl: "/images/products/cotton-gamcha.jpg",
     status: "active",
     verification: "verified",
     isFeatured: false,
@@ -89,7 +89,7 @@ const DEMO_SELLERS: DemoSellerSeed[] = [
     story:
       "Sample unverified seller profile to exercise verification states in admin.",
     localitySlug: "demo-block-a",
-    profileImageUrl: "/images/placeholders/sal-leaf.svg",
+    profileImageUrl: "/images/products/forest-honey.jpg",
     status: "active",
     verification: "unverified",
     isFeatured: false,
@@ -104,7 +104,7 @@ const DEMO_SELLERS: DemoSellerSeed[] = [
     story:
       "Sample inactive seller record for admin filtering and status testing.",
     localitySlug: "demo-block-b",
-    profileImageUrl: "/images/placeholders/gift-hamper.svg",
+    profileImageUrl: "/images/products/pantry-gift-tokri.jpg",
     status: "inactive",
     verification: "unverified",
     isFeatured: false,

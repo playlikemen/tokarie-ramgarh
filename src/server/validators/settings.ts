@@ -57,7 +57,7 @@ export const homepageSettingsValueSchema = z
         secondaryCtaHref: z.string().default("/sellers"),
         imageUrl: z
           .string()
-          .default("/images/placeholders/hero-bazaar.svg"),
+          .default("/images/products/hero-bazaar.jpg"),
       })
       .strict(),
     sections: z.array(homepageSectionConfigSchema).default([]),
