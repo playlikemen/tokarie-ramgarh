@@ -2,13 +2,13 @@
   <img src="src/app/icon.svg" width="72" height="72" alt="Tokrie basket mark" />
 </p>
 
-<h1 align="center">Tokrie Ramghar</h1>
+<h1 align="center">Ramgarh Tokrie (Tokrie Ramghar)</h1>
 
 <p align="center"><em>Ramgarh ka apna local bazaar.</em></p>
 
 <p align="center">
   An e-commerce marketplace for products made, grown and crafted in Ramgarh district, Jharkhand.<br/>
-  Live preview: <a href="https://tokarie.campusloop.space">tokarie.campusloop.space</a>
+  Header brand: <strong>Ramgarh Tokrie</strong> · Domains: <a href="https://tokrie.in">tokrie.in</a> &amp; <a href="https://ramgarh.tokrie.in">ramgarh.tokrie.in</a>
 </p>
 
 ---
@@ -68,7 +68,7 @@ Phases `00`–`15` are implemented and verified. Detailed verification logs, acc
 | Validation | Zod v4 (`.strict()` inputs), `@t3-oss/env-nextjs` |
 | Payments & Email | Razorpay, Resend, Vercel Blob (optional; degrades cleanly when keys are absent) |
 | Testing | Vitest (unit + integration against real Postgres), Playwright + `@axe-core/playwright` |
-| Hosting | Cloudflare Workers (`@opennextjs/cloudflare` + Wrangler) + Neon Postgres (`tokarie.campusloop.space`) |
+| Hosting | Cloudflare Workers (`@opennextjs/cloudflare` + Wrangler) + Neon Postgres (`tokrie.in`, `ramgarh.tokrie.in`) |
 
 ---
 
@@ -112,7 +112,7 @@ See [`docs/admin-guide.md`](docs/admin-guide.md) for daily store operations.
 | `pnpm db:seed` | Seed demo data (`--rbac-only` seeds roles/permissions without demo catalog/users) |
 | `pnpm admin:create` | Create or promote a staff user (`--email`, `--role`, `--name`, `--password`) |
 | `pnpm demo:purge` | Dry-run preview of demo cleanup; pass `-- --apply` to remove/archive demo data before launch |
-| `pnpm cf:deploy` / `pnpm cf:tail` | Deploy committed `HEAD` to Cloudflare Workers (`tokarie.campusloop.space`), tail Worker logs |
+| `pnpm cf:deploy` / `pnpm cf:tail` | Deploy committed `HEAD` to Cloudflare Workers (`tokrie.in`, `ramgarh.tokrie.in`), tail Worker logs |
 
 ---
 

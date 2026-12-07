@@ -56,15 +56,15 @@ Production runs on a Cloudflare Worker via OpenNext, not Vercel.
 
 | Piece | Value |
 |---|---|
-| URL | https://tokarie.campusloop.space (custom domain on the `campusloop.space` zone) |
-| Worker | `tokarie-ramgarh` (also `tokarie-ramgarh.campusloop.workers.dev`) |
+| URL | `https://tokrie.in` &amp; `https://ramgarh.tokrie.in` (custom domains on the `tokrie.in` zone) |
+| Worker | `tokarie-ramgarh` |
 | Adapter | `@opennextjs/cloudflare` 1.20.x, config in `wrangler.jsonc` + `open-next.config.ts` |
 | Database | Neon project `tokarie-ramgarh` (`fancy-water-18114570`), region `aws-ap-southeast-1`, Postgres 17, database `tokrie` |
 | Worker secrets | `DATABASE_URL` (pooled), `DATABASE_URL_UNPOOLED`, `BETTER_AUTH_SECRET`, `CRON_SECRET` |
 | Worker vars | `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_APP_NAME`, `BETTER_AUTH_URL`, `EMAIL_FROM` (in `wrangler.jsonc`) |
 
 **Deploy:** commit, then `pnpm cf:deploy`. The script builds the committed HEAD in a
-throwaway git worktree (uncommitted work never ships). It needs `CLOUDFLARE_API_TOKEN`,
+throwaway git worktree (uncommitted work never ships). It needs `CLOUDFLARE_API_TOKEN` (or `CLOUDFLARE_API_KEY` + `CLOUDFLARE_EMAIL`),
 `CLOUDFLARE_ACCOUNT_ID` and `.env.production.local` (Neon URLs for the build).
 
 **Logs:** `pnpm cf:tail`.

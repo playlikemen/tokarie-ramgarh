@@ -56,4 +56,4 @@ All automated security controls (auth/session hardening, server-side RBAC, Zod `
 1. **Production CSP / Origin Check**: Before enabling `serverActions.allowedOrigins` in production, configure `NEXT_PUBLIC_APP_URL` to the canonical HTTPS origin and tighten `script-src` only if transitioning to nonce-based CSP (note Next.js 16 + Cloudflare Workers compatibility).
 2. **External Credentials**: Supply real `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` / `RAZORPAY_WEBHOOK_SECRET`, `RESEND_API_KEY` + `EMAIL_FROM`, `BLOB_READ_WRITE_TOKEN`, and `CRON_SECRET` before flipping live traffic.
 3. **Production Dependency Audit (`pnpm audit`)**: Not run offline due to sandbox network restriction; run `pnpm audit --prod` in CI / online shell before launch cutover.
-4. **Cloudflare Header Check**: Ensure Cloudflare SSL/TLS is set to **Full (Strict)** and HSTS is enabled at Cloudflare edge when serving `tokarie.campusloop.space`.
+4. **Cloudflare Header Check**: Ensure Cloudflare SSL/TLS is set to **Full (Strict)** and HSTS is enabled at Cloudflare edge when serving `tokrie.in` and `ramgarh.tokrie.in`.
