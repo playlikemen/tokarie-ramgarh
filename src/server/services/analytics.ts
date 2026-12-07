@@ -1,14 +1,17 @@
 import "server-only";
 import { and, asc, desc, eq, gte, ilike, inArray, isNull, lte, ne, sql } from "drizzle-orm";
+import { features } from "@/server/config";
 import { db } from "@/server/db/client";
 import { user } from "@/server/db/schema/auth";
 import {
   categories,
   productVariants,
   products,
+  sellerSubmissions,
   sellers,
 } from "@/server/db/schema/catalog";
-import { contentPages } from "@/server/db/schema/content";
+import { contentPages, newsletterSubscribers } from "@/server/db/schema/content";
+import { reviews } from "@/server/db/schema/engagement";
 import { inventory } from "@/server/db/schema/inventory";
 import { orderItems, orders } from "@/server/db/schema/orders";
 import { staffMembers } from "@/server/db/schema/rbac";
@@ -107,6 +110,16 @@ export interface DashboardAnalyticsResult {
   lowStockVariantsCount: number;
   outOfStockVariantsCount: number;
   placeholderContentCount: number;
+  pendingSubmissionsCount: number;
+  pendingReviewsCount: number;
+  newsletterSubscribersCount: number;
+  demoProductsCount: number;
+  integrations: {
+    onlinePayments: boolean;
+    email: boolean;
+    blobStorage: boolean;
+    cron: boolean;
+  };
   revenueByDay: RevenueByDayPoint[];
   ordersByDay: OrdersByDayPoint[];
   revenueByCategory: RevenueByCategoryItem[];
@@ -263,6 +276,10 @@ export async function getDashboardAnalytics(
     activeProductsRows,
     stockHealthRows,
     placeholderContentRows,
+    pendingSubmissionsRows,
+    pendingReviewsRows,
+    newsletterRows,
+    demoProductsRows,
     revenueByDayRows,
     ordersByDayRows,
     revenueByCategoryRows,
@@ -398,6 +415,26 @@ export async function getDashboardAnalytics(
       })
       .from(contentPages)
       .where(ilike(contentPages.body, "%[[REPLACE BEFORE LAUNCH]]%")),
+
+    db
+      .select({ cnt: sql<number>`count(*)::int` })
+      .from(sellerSubmissions)
+      .where(eq(sellerSubmissions.status, "pending")),
+
+    db
+      .select({ cnt: sql<number>`count(*)::int` })
+      .from(reviews)
+      .where(eq(reviews.status, "pending")),
+
+    db
+      .select({ cnt: sql<number>`count(*)::int` })
+      .from(newsletterSubscribers)
+      .where(isNull(newsletterSubscribers.unsubscribedAt)),
+
+    db
+      .select({ cnt: sql<number>`count(*)::int` })
+      .from(products)
+      .where(and(eq(products.isDemo, true), isNull(products.archivedAt))),
 
     db
       .select({
@@ -595,6 +632,16 @@ export async function getDashboardAnalytics(
     lowStockVariantsCount: stockHealthRows[0]?.lowStockCount ?? 0,
     outOfStockVariantsCount: stockHealthRows[0]?.outOfStockCount ?? 0,
     placeholderContentCount: placeholderContentRows[0]?.cnt ?? 0,
+    pendingSubmissionsCount: pendingSubmissionsRows[0]?.cnt ?? 0,
+    pendingReviewsCount: pendingReviewsRows[0]?.cnt ?? 0,
+    newsletterSubscribersCount: newsletterRows[0]?.cnt ?? 0,
+    demoProductsCount: demoProductsRows[0]?.cnt ?? 0,
+    integrations: {
+      onlinePayments: features.onlinePayments,
+      email: features.email,
+      blobStorage: features.blobStorage,
+      cron: features.cron,
+    },
     revenueByDay: revenueByDayRows.map((r) => ({
       date: r.date,
       revenuePaise: Number(r.revenuePaise),

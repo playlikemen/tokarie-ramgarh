@@ -6,9 +6,16 @@ import {
   Boxes,
   CheckCircle2,
   Clock,
+  Download,
+  ExternalLink,
   IndianRupee,
+  Mail,
+  MessageSquare,
   Package,
+  Plus,
+  Settings,
   ShoppingBag,
+  Store,
   Users,
 } from "lucide-react";
 import {
@@ -85,10 +92,15 @@ async function DashboardContent({
 
   const includeCustomerPii = can(ctx, "customers.read_pii");
   const canReadOrders = can(ctx, "orders.read");
+  const canExportOrders = can(ctx, "orders.export");
   const canReadProducts = can(ctx, "products.read");
+  const canWriteProducts = can(ctx, "products.write");
   const canReadInventory = can(ctx, "inventory.read");
   const canReadCustomers = can(ctx, "customers.read");
   const canWriteContent = can(ctx, "content.write");
+  const canWriteSellers = can(ctx, "sellers.write");
+  const canModerateReviews = can(ctx, "reviews.moderate");
+  const canWriteSettings = can(ctx, "settings.write");
 
   const analytics = await getDashboardAnalytics({
     range: rangeParam,
@@ -119,6 +131,90 @@ async function DashboardContent({
       </div>
 
       <AdminGlobalSearch />
+
+      {/* Quick Actions Bar */}
+      <section
+        aria-label="Quick admin actions"
+        className="flex flex-wrap items-center gap-2 rounded-[var(--radius-md)] border border-beige-300 bg-cream-50 p-3 shadow-[var(--shadow-card)]"
+      >
+        {canWriteProducts ? (
+          <Button asChild size="sm" variant="primary">
+            <Link href="/admin/products/new">
+              <Plus className="size-4" aria-hidden="true" />
+              <span>Add Product</span>
+            </Link>
+          </Button>
+        ) : null}
+        {canReadOrders ? (
+          <Button asChild size="sm" variant="outline">
+            <Link href="/admin/orders">
+              <ShoppingBag className="size-4" aria-hidden="true" />
+              <span>
+                Orders
+                {analytics.pendingOrdersCount > 0
+                  ? ` (${analytics.pendingOrdersCount})`
+                  : ""}
+              </span>
+            </Link>
+          </Button>
+        ) : null}
+        {canWriteSellers ? (
+          <Button asChild size="sm" variant="outline">
+            <Link href="/admin/submissions">
+              <Store className="size-4" aria-hidden="true" />
+              <span>
+                Seller Submissions
+                {analytics.pendingSubmissionsCount > 0
+                  ? ` (${analytics.pendingSubmissionsCount})`
+                  : ""}
+              </span>
+            </Link>
+          </Button>
+        ) : null}
+        {canModerateReviews ? (
+          <Button asChild size="sm" variant="outline">
+            <Link href="/admin/reviews">
+              <MessageSquare className="size-4" aria-hidden="true" />
+              <span>
+                Reviews
+                {analytics.pendingReviewsCount > 0
+                  ? ` (${analytics.pendingReviewsCount})`
+                  : ""}
+              </span>
+            </Link>
+          </Button>
+        ) : null}
+        {canWriteContent ? (
+          <Button asChild size="sm" variant="outline">
+            <Link href="/admin/inbox">
+              <Mail className="size-4" aria-hidden="true" />
+              <span>Inbox & Subscribers</span>
+            </Link>
+          </Button>
+        ) : null}
+        {canWriteSettings ? (
+          <Button asChild size="sm" variant="outline">
+            <Link href="/admin/settings">
+              <Settings className="size-4" aria-hidden="true" />
+              <span>Settings & Socials</span>
+            </Link>
+          </Button>
+        ) : null}
+        {canExportOrders ? (
+          <Button asChild size="sm" variant="outline">
+            <a href="/api/admin/orders/export">
+              <Download className="size-4" aria-hidden="true" />
+              <span>Export Orders CSV</span>
+            </a>
+          </Button>
+        ) : null}
+        <Button asChild size="sm" variant="ghost" className="ml-auto">
+          <Link href="/">
+            <span>Open Storefront</span>
+            <ExternalLink className="size-3.5" aria-hidden="true" />
+          </Link>
+        </Button>
+      </section>
 
       {analytics.placeholderContentCount > 0 ? (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border border-warning-600/30 bg-warning-100/70 px-4 py-3 text-sm text-ink-900">
@@ -462,6 +558,81 @@ async function DashboardContent({
           )}
         </section>
       </div>
+
+      {/* Storefront Launch Readiness & Queue Health */}
+      <section className="rounded-[var(--radius-md)] border border-beige-300 bg-cream-50 p-5 shadow-[var(--shadow-card)]">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="font-display text-lg text-ink-900">
+              Marketplace Operations & Launch Readiness
+            </h2>
+            <p className="text-xs text-ink-600">
+              Live status of active integrations, queues, and launch checklist
+              items
+            </p>
+          </div>
+          {canWriteSettings ? (
+            <Link
+              href="/admin/settings"
+              className="text-xs font-semibold text-forest-700 hover:underline underline-offset-4"
+            >
+              Configure settings →
+            </Link>
+          ) : null}
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="rounded-[var(--radius-sm)] border border-beige-300 bg-cream-100/70 p-3">
+            <p className="text-xs font-medium text-ink-600">
+              Online Payments (Razorpay)
+            </p>
+            <div className="mt-1.5">
+              <Badge
+                variant={
+                  analytics.integrations.onlinePayments ? "success" : "warning"
+                }
+              >
+                {analytics.integrations.onlinePayments
+                  ? "Configured"
+                  : "COD Only"}
+              </Badge>
+            </div>
+          </div>
+
+          <div className="rounded-[var(--radius-sm)] border border-beige-300 bg-cream-100/70 p-3">
+            <p className="text-xs font-medium text-ink-600">
+              Email Alerts (Resend)
+            </p>
+            <div className="mt-1.5">
+              <Badge
+                variant={analytics.integrations.email ? "success" : "warning"}
+              >
+                {analytics.integrations.email
+                  ? "Active"
+                  : "In-App Fallback"}
+              </Badge>
+            </div>
+          </div>
+
+          <div className="rounded-[var(--radius-sm)] border border-beige-300 bg-cream-100/70 p-3">
+            <p className="text-xs font-medium text-ink-600">
+              Newsletter Subscribers
+            </p>
+            <p className="mt-1 font-display text-xl text-ink-900">
+              {analytics.newsletterSubscribersCount}
+            </p>
+          </div>
+
+          <div className="rounded-[var(--radius-sm)] border border-beige-300 bg-cream-100/70 p-3">
+            <p className="text-xs font-medium text-ink-600">
+              Active Demo Listings
+            </p>
+            <p className="mt-1 font-display text-xl text-ink-900">
+              {analytics.demoProductsCount}
+            </p>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

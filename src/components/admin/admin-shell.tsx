@@ -12,6 +12,7 @@ import {
   ImageIcon,
   LayoutDashboard,
   LogOut,
+  Mail,
   MapPin,
   Menu,
   MessageSquare,
@@ -42,12 +43,21 @@ import { signOut } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 import type { Permission } from "@/server/rbac/permissions";
 
+export type AdminBadgeKey =
+  | "lowStock"
+  | "pendingOrders"
+  | "pendingSubmissions"
+  | "pendingReviews"
+  | "unreadInbox";
+
+export type AdminNavBadges = Record<AdminBadgeKey, number>;
+
 interface AdminNavItem {
   href: string;
   label: string;
   permission: Permission;
   icon: React.ComponentType<{ className?: string }>;
-  badgeKey?: "lowStock";
+  badgeKey?: AdminBadgeKey;
 }
 
 interface AdminNavGroup {
@@ -103,6 +113,7 @@ const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
         label: "Orders",
         permission: "orders.read",
         icon: ShoppingBag,
+        badgeKey: "pendingOrders",
       },
       {
         href: "/admin/coupons",
@@ -127,6 +138,14 @@ const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
         label: "Reviews",
         permission: "reviews.moderate",
         icon: MessageSquare,
+        badgeKey: "pendingReviews",
+      },
+      {
+        href: "/admin/inbox",
+        label: "Inbox & Subscribers",
+        permission: "content.write",
+        icon: Mail,
+        badgeKey: "unreadInbox",
       },
     ],
   },
@@ -145,6 +164,7 @@ const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
         label: "Submissions",
         permission: "sellers.write",
         icon: UserCheck,
+        badgeKey: "pendingSubmissions",
       },
       {
         href: "/admin/localities",
@@ -238,13 +258,13 @@ function AdminNavList({
   groups,
   pathname,
   collapsed,
-  lowStockBadgeCount,
+  badges,
   onNavigate,
 }: {
   groups: AdminNavGroup[];
   pathname: string;
   collapsed: boolean;
-  lowStockBadgeCount: number;
+  badges: AdminNavBadges;
   onNavigate?: () => void;
 }) {
   const [closedGroups, setClosedGroups] = useState<Record<string, boolean>>({});
@@ -305,13 +325,15 @@ function AdminNavList({
                           <span className="truncate">{item.label}</span>
                         ) : null}
                       </span>
-                      {!collapsed &&
-                      item.badgeKey === "lowStock" &&
-                      lowStockBadgeCount > 0 ? (
-                        <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-terracotta-500 px-1.5 py-0.5 text-[11px] leading-none font-bold text-ink-900 tabular-nums">
-                          {lowStockBadgeCount > 99 ? "99+" : lowStockBadgeCount}
-                        </span>
-                      ) : null}
+                      {(() => {
+                        const count = item.badgeKey ? badges[item.badgeKey] : 0;
+                        if (collapsed || count <= 0) return null;
+                        return (
+                          <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-terracotta-500 px-1.5 py-0.5 text-[11px] leading-none font-bold text-ink-900 tabular-nums">
+                            {count > 99 ? "99+" : count}
+                          </span>
+                        );
+                      })()}
                     </Link>
                   );
                 })}
@@ -327,12 +349,21 @@ function AdminNavList({
 export function AdminShell({
   staff,
   lowStockBadgeCount = 0,
+  badges,
   children,
 }: {
   staff: SerializedStaffContext;
   lowStockBadgeCount?: number;
+  badges?: Partial<AdminNavBadges>;
   children: React.ReactNode;
 }) {
+  const resolvedBadges: AdminNavBadges = {
+    lowStock: badges?.lowStock ?? lowStockBadgeCount,
+    pendingOrders: badges?.pendingOrders ?? 0,
+    pendingSubmissions: badges?.pendingSubmissions ?? 0,
+    pendingReviews: badges?.pendingReviews ?? 0,
+    unreadInbox: badges?.unreadInbox ?? 0,
+  };
   const router = useRouter();
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -391,7 +422,7 @@ export function AdminShell({
             groups={visibleGroups}
             pathname={pathname}
             collapsed={sidebarCollapsed}
-            lowStockBadgeCount={lowStockBadgeCount}
+            badges={resolvedBadges}
           />
         </div>
 
@@ -445,7 +476,7 @@ export function AdminShell({
                     groups={visibleGroups}
                     pathname={pathname}
                     collapsed={false}
-                    lowStockBadgeCount={lowStockBadgeCount}
+                    badges={resolvedBadges}
                     onNavigate={() => setMobileOpen(false)}
                   />
                 </div>

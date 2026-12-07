@@ -71,7 +71,7 @@ export async function submitContactMessage(
           type: "system" as const,
           title,
           body,
-          href: "/admin",
+          href: "/admin/inbox",
         })),
       )
       .returning({ id: notifications.id });

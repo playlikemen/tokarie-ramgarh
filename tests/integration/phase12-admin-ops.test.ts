@@ -21,6 +21,14 @@ import {
 } from "@/server/actions/admin/content";
 import { listAdminAuditLogs } from "@/server/services/admin-audit";
 import {
+  getAdminInboxOverview,
+  markAdminInquiryRead,
+  toggleNewsletterSubscriberStatus,
+} from "@/server/services/admin-inbox";
+import { getDashboardAnalytics } from "@/server/services/analytics";
+import { subscribeNewsletter } from "@/server/actions/newsletter";
+import { submitContactMessage } from "@/server/services/content";
+import {
   getAdminContentOverview,
   updateContentPage,
 } from "@/server/services/admin-content";
@@ -443,5 +451,53 @@ describe("Phase 12 — Admin Sellers, Content, Settings, Staff, Roles & Audit", 
     });
     expect(auditResult.rows.length).toBeGreaterThanOrEqual(1);
     expect(auditResult.rows[0]?.action).toBe("delivery_zone.bulk_import");
+  });
+
+  it("surfaces contact inquiries, newsletter subscribers, and launch readiness stats in admin inbox & dashboard", async () => {
+    const superCtx = await getStaffContextByEmail("superadmin@tokrie.local");
+
+    await submitContactMessage(
+      {
+        name: "Asha Devi",
+        email: "asha@example.com",
+        phone: "9876543210",
+        subject: "Bulk festive gift inquiry",
+        message: "Looking for 20 pantry gift boxes for our community event.",
+        website: "",
+      },
+      "127.0.0.1",
+    );
+
+    const subRes = await subscribeNewsletter({ email: "reader@example.com" });
+    expect(subRes.ok).toBe(true);
+
+    const inboxBefore = await getAdminInboxOverview(superCtx);
+    expect(inboxBefore.unreadInquiriesCount).toBeGreaterThanOrEqual(1);
+    expect(inboxBefore.activeSubscribersCount).toBe(1);
+    const contactNotif = inboxBefore.inquiries.find((i) =>
+      i.title.includes("Bulk festive gift inquiry"),
+    );
+    expect(contactNotif).toBeDefined();
+    expect(contactNotif?.href).toBe("/admin/inbox");
+
+    await markAdminInquiryRead(superCtx, { id: contactNotif!.id });
+    const subRow = inboxBefore.subscribers.find(
+      (s) => s.email === "reader@example.com",
+    );
+    expect(subRow).toBeDefined();
+
+    const toggled = await toggleNewsletterSubscriberStatus(superCtx, {
+      id: subRow!.id,
+      subscribed: false,
+    });
+    expect(toggled.unsubscribedAt).not.toBeNull();
+
+    const inboxAfter = await getAdminInboxOverview(superCtx);
+    expect(inboxAfter.activeSubscribersCount).toBe(0);
+    expect(inboxAfter.unsubscribedCount).toBe(1);
+
+    const analytics = await getDashboardAnalytics({ range: "30d" });
+    expect(analytics.demoProductsCount).toBeGreaterThanOrEqual(1);
+    expect(typeof analytics.integrations.onlinePayments).toBe("boolean");
   });
 });
