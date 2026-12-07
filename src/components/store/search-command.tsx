@@ -156,7 +156,7 @@ export function SearchCommand() {
         variant="outline"
         size="sm"
         onClick={() => handleOpenChange(true)}
-        className="min-h-11 gap-2 px-3 text-ink-600 hover:text-ink-900"
+        className="size-9 gap-2 px-0 text-ink-600 hover:text-ink-900 sm:size-11 md:w-auto md:px-3"
       >
         <Search className="size-4" aria-hidden="true" />
         <span className="sr-only md:not-sr-only">Search bazaar...</span>

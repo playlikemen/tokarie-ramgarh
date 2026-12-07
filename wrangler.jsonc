@@ -13,16 +13,17 @@
   ],
   "images": { "binding": "IMAGES" },
   "routes": [
-    { "pattern": "tokarie.campusloop.space", "custom_domain": true }
+    { "pattern": "tokrie.in", "custom_domain": true },
+    { "pattern": "ramgarh.tokrie.in", "custom_domain": true }
   ],
   "workers_dev": true,
   "observability": { "enabled": true },
   // Public, non-secret runtime values. Secrets (DATABASE_URL, BETTER_AUTH_SECRET,
   // CRON_SECRET, payment/email keys) are set with `wrangler secret put`.
   "vars": {
-    "NEXT_PUBLIC_APP_URL": "https://tokarie.campusloop.space",
-    "NEXT_PUBLIC_APP_NAME": "Tokrie Ramghar",
-    "BETTER_AUTH_URL": "https://tokarie.campusloop.space",
-    "EMAIL_FROM": "Tokrie Ramghar <orders@campusloop.space>"
+    "NEXT_PUBLIC_APP_URL": "https://tokrie.in",
+    "NEXT_PUBLIC_APP_NAME": "Ramgarh Tokrie",
+    "BETTER_AUTH_URL": "https://tokrie.in",
+    "EMAIL_FROM": "Ramgarh Tokrie <orders@tokrie.in>"
   }
 }

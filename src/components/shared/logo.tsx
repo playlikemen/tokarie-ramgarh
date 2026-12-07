@@ -16,14 +16,14 @@ export function Logo({
   const strokeColor = tone === "light" ? "#FDFBF6" : "#174C37";
 
   return (
-    <span className={cn("inline-flex items-center gap-2.5", className)}>
+    <span className={cn("inline-flex items-center gap-1.5 sm:gap-2.5", className)}>
       <svg
         width="32"
         height="32"
         viewBox="0 0 32 32"
         fill="none"
         aria-hidden="true"
-        className="shrink-0"
+        className="size-6 shrink-0 sm:size-8"
       >
         <path
           d="M5 14C5 22 9.5 27 16 27C22.5 27 27 22 27 14H5Z"
@@ -58,11 +58,11 @@ export function Logo({
       <span className="flex flex-col leading-none">
         <span
           className={cn(
-            "font-display text-xl tracking-tight sm:text-2xl",
+            "font-display text-sm tracking-tight whitespace-nowrap sm:text-xl",
             textColor,
           )}
         >
-          Tokrie
+          Ramgarh Tokrie
         </span>
         {showTagline ? (
           <span

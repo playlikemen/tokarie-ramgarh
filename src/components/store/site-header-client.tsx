@@ -67,14 +67,14 @@ export function SiteHeaderClient({
           condensed ? "h-14" : "h-16",
         )}
       >
-        <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
+        <div className="flex min-w-0 items-center gap-1 sm:gap-2">
           <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
             <SheetTrigger asChild>
               <Button
                 type="button"
                 variant="ghost"
                 size="icon"
-                className="lg:hidden"
+                className="size-9 lg:hidden sm:size-11"
                 aria-label="Open menu"
               >
                 <Menu className="size-5" aria-hidden="true" />
@@ -287,18 +287,18 @@ export function SiteHeaderClient({
           </Link>
         </nav>
 
-        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
           <SearchCommand />
           <Link
             href="/wishlist"
             aria-label="Wishlist"
-            className="inline-flex size-10 items-center justify-center rounded-[var(--radius-md)] border border-beige-300 bg-cream-50 text-ink-900 transition-colors hover:bg-beige-200 sm:size-11"
+            className="inline-flex size-9 items-center justify-center rounded-[var(--radius-md)] border border-beige-300 bg-cream-50 text-ink-900 transition-colors hover:bg-beige-200 sm:size-11"
           >
             <Heart className="size-4" aria-hidden="true" />
           </Link>
           <Link
             href="/cart"
-            className="relative inline-flex size-10 items-center justify-center rounded-[var(--radius-md)] border border-beige-300 bg-cream-50 text-ink-900 transition-colors hover:bg-beige-200 sm:size-11"
+            className="relative inline-flex size-9 items-center justify-center rounded-[var(--radius-md)] border border-beige-300 bg-cream-50 text-ink-900 transition-colors hover:bg-beige-200 sm:size-11"
           >
             <ShoppingBag className="size-4" aria-hidden="true" />
             <span className="sr-only">Shopping cart (</span>

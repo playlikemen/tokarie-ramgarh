@@ -19,6 +19,15 @@ export const auth = betterAuth({
   appName: env.NEXT_PUBLIC_APP_NAME,
   secret: env.BETTER_AUTH_SECRET,
   baseURL: env.BETTER_AUTH_URL,
+  trustedOrigins: Array.from(
+    new Set([
+      env.BETTER_AUTH_URL,
+      env.NEXT_PUBLIC_APP_URL,
+      "https://tokrie.in",
+      "https://www.tokrie.in",
+      "https://ramgarh.tokrie.in",
+    ]),
+  ),
   database: drizzleAdapter(db, {
     provider: "pg",
     schema: {
