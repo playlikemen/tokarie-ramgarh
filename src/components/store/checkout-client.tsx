@@ -197,7 +197,7 @@ export function CheckoutClient({
       key: params.gateway.keyId,
       amount: params.gateway.amountPaise,
       currency: params.gateway.currency,
-      name: "Tokrie Ramghar",
+      name: "Tokrie Ramgarh",
       description: `Order ${params.orderNumber}`,
       order_id: params.gateway.razorpayOrderId,
       prefill: params.gateway.prefill,

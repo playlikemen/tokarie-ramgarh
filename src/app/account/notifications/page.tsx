@@ -8,7 +8,7 @@ import { listUserNotifications } from "@/server/services/notifications";
 
 export const metadata: Metadata = {
   title: "Notifications",
-  description: "View your Tokrie Ramghar order and account notifications.",
+  description: "View your Tokrie Ramgarh order and account notifications.",
 };
 
 async function NotificationsContent() {

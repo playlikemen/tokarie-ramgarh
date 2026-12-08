@@ -215,7 +215,7 @@ describe("Phase 12 — Admin Sellers, Content, Settings, Staff, Roles & Audit", 
     // Permitted service call succeeds
     const updatedPage = await updateContentPage(curatorCtx, {
       slug: "about",
-      title: "About Tokrie Ramghar",
+      title: "About Tokrie Ramgarh",
       body: "Verified custom copy written by Content Curator.",
       seoTitle: "About",
       seoDescription: "Verified marketplace about page.",
@@ -406,9 +406,9 @@ describe("Phase 12 — Admin Sellers, Content, Settings, Staff, Roles & Audit", 
 
     const pageActionRes = await updateContentPageAction({
       slug: "about",
-      title: "About Tokrie Ramghar",
+      title: "About Tokrie Ramgarh",
       body: "Updated launch-ready About story without placeholder markers.",
-      seoTitle: "About Tokrie Ramghar",
+      seoTitle: "About Tokrie Ramgarh",
       seoDescription: "Marketplace story.",
     });
 

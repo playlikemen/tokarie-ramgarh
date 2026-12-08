@@ -13,7 +13,7 @@ import { getStoreSettings } from "@/server/services/settings";
 
 export const metadata: Metadata = {
   title: "Order Invoice",
-  description: "Printable invoice for your Tokrie Ramghar order.",
+  description: "Printable invoice for your Tokrie Ramgarh order.",
 };
 
 function formatInvoiceDate(date: Date): string {

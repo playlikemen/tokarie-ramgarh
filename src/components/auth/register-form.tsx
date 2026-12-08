@@ -92,7 +92,7 @@ export function RegisterForm({ nextPath }: RegisterFormProps) {
         return;
       }
 
-      toast.success("Welcome to Tokrie Ramghar! Your account is ready.");
+      toast.success("Welcome to Tokrie Ramgarh! Your account is ready.");
       router.push(safeNext);
       router.refresh();
     } catch {

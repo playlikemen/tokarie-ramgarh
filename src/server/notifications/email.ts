@@ -41,7 +41,7 @@ export function renderBrandedEmailHtml(params: {
   const safeBody = escapeHtml(params.body).replaceAll("\n", "<br />");
   const safeFooter = escapeHtml(
     params.footerNote ??
-      "Tokrie Ramghar · Ramgarh ka apna local bazaar · Ramgarh district, Jharkhand",
+      "Tokrie Ramgarh · Ramgarh ka apna local bazaar · Ramgarh district, Jharkhand",
   );
 
   const ctaHtml =
@@ -55,7 +55,7 @@ export function renderBrandedEmailHtml(params: {
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;margin:0 auto;background:#FDFBF6;border:1px solid #E2D8C3;border-radius:12px;overflow:hidden;">
     <tr>
       <td style="background:#174C37;padding:20px 24px;color:#FDFBF6;">
-        <p style="margin:0;font-size:20px;font-weight:700;letter-spacing:-0.01em;">Tokrie Ramghar</p>
+        <p style="margin:0;font-size:20px;font-weight:700;letter-spacing:-0.01em;">Tokrie Ramgarh</p>
         <p style="margin:4px 0 0;font-size:12px;color:#E3EEE7;">Ramgarh ka apna local bazaar</p>
       </td>
     </tr>

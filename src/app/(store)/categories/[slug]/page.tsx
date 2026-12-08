@@ -27,7 +27,7 @@ export async function generateMetadata({
     title: category.name,
     description:
       category.description ??
-      `Browse ${category.name} products on Tokrie Ramghar.`,
+      `Browse ${category.name} products on Tokrie Ramgarh.`,
     alternates: {
       canonical: `${env.NEXT_PUBLIC_APP_URL}/categories/${category.slug}`,
     },

@@ -2,7 +2,7 @@
   <img src="public/images/tokrie-logo.png" width="72" height="72" alt="Ramgarh Tokrie brand logo" />
 </p>
 
-<h1 align="center">Ramgarh Tokrie (Tokrie Ramghar)</h1>
+<h1 align="center">Ramgarh Tokrie (Tokrie Ramgarh)</h1>
 
 <p align="center"><em>Ramgarh ka apna local bazaar.</em></p>
 

@@ -5,7 +5,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export const metadata: Metadata = {
   title: "Reset Password",
-  description: "Set a new password for your Tokrie Ramghar customer account.",
+  description: "Set a new password for your Tokrie Ramgarh customer account.",
 };
 
 async function ResetPasswordContent({

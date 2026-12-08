@@ -4,7 +4,7 @@ import { contentPages, storeSettings } from "@/server/db/schema/content";
 
 export const DEFAULT_SETTINGS: Record<string, Record<string, unknown>> = {
   store: {
-    name: "Tokrie Ramghar",
+    name: "Tokrie Ramgarh",
     tagline: "Ramgarh ka apna local bazaar.",
     logoUrl: "/images/tokrie-logo.png",
     supportEmail: "support@example.com",
@@ -16,7 +16,7 @@ export const DEFAULT_SETTINGS: Record<string, Record<string, unknown>> = {
     enabled: true,
     messages: [
       {
-        text: "Welcome to Tokrie Ramghar — Ramgarh ka apna local bazaar (Demo catalog)",
+        text: "Welcome to Tokrie Ramgarh — Ramgarh ka apna local bazaar (Demo catalog)",
         href: "/shop",
       },
       {
@@ -83,7 +83,7 @@ export const DEFAULT_SETTINGS: Record<string, Record<string, unknown>> = {
       {
         key: "why_tokrie",
         enabled: true,
-        title: "Why Shop With Tokrie Ramghar",
+        title: "Why Shop With Tokrie Ramgarh",
         subtitle: "Built for trust, local discovery, and honest pricing.",
       },
       {
@@ -120,17 +120,17 @@ export const DEFAULT_SETTINGS: Record<string, Record<string, unknown>> = {
 const SEED_CONTENT_PAGES = [
   {
     slug: "about",
-    title: "About Tokrie Ramghar",
-    body: `[[REPLACE BEFORE LAUNCH]]\n\nTokrie Ramghar ("Ramgarh ka apna local bazaar") is a digital marketplace built to connect local businesses, artisans, farmers, and producers in Ramgarh district, Jharkhand with shoppers nearby and across India.\n\nReplace this placeholder copy with your verified brand story, founding mission, and district focus via /admin/content.`,
+    title: "About Tokrie Ramgarh",
+    body: `[[REPLACE BEFORE LAUNCH]]\n\nTokrie Ramgarh ("Ramgarh ka apna local bazaar") is a digital marketplace built to connect local businesses, artisans, farmers, and producers in Ramgarh district, Jharkhand with shoppers nearby and across India.\n\nReplace this placeholder copy with your verified brand story, founding mission, and district focus via /admin/content.`,
     seoTitle: "About Us",
-    seoDescription: "Learn about Tokrie Ramghar and our mission for local makers.",
+    seoDescription: "Learn about Tokrie Ramgarh and our mission for local makers.",
   },
   {
     slug: "faq",
     title: "Frequently Asked Questions",
-    body: `[[REPLACE BEFORE LAUNCH]]\n\n### How do I place an order?\nBrowse products, add items to your cart, check delivery availability by PIN code, and complete checkout with Cash on Delivery or online payment (when enabled).\n\n### How can local sellers join Tokrie Ramghar?\nUse the Sell With Us form to submit your business details. Our team verifies each submission before listing products publicly.`,
+    body: `[[REPLACE BEFORE LAUNCH]]\n\n### How do I place an order?\nBrowse products, add items to your cart, check delivery availability by PIN code, and complete checkout with Cash on Delivery or online payment (when enabled).\n\n### How can local sellers join Tokrie Ramgarh?\nUse the Sell With Us form to submit your business details. Our team verifies each submission before listing products publicly.`,
     seoTitle: "FAQ",
-    seoDescription: "Answers to common questions about ordering and selling on Tokrie Ramghar.",
+    seoDescription: "Answers to common questions about ordering and selling on Tokrie Ramgarh.",
   },
   {
     slug: "shipping-policy",
@@ -151,21 +151,21 @@ const SEED_CONTENT_PAGES = [
     title: "Privacy Policy",
     body: `[[REPLACE BEFORE LAUNCH]]\n\nWe store your account profile, saved delivery addresses, phone number, and order history solely to fulfil orders, provide customer support, and send order notifications. Replace with your reviewed legal privacy policy before launch.`,
     seoTitle: "Privacy Policy",
-    seoDescription: "How Tokrie Ramghar handles customer data and privacy.",
+    seoDescription: "How Tokrie Ramgarh handles customer data and privacy.",
   },
   {
     slug: "terms",
     title: "Terms & Conditions",
-    body: `[[REPLACE BEFORE LAUNCH]]\n\nBy placing an order on Tokrie Ramghar, you agree to these marketplace terms of use, pricing accuracy rules, and dispute resolution terms. Replace with final legal text before launch.`,
+    body: `[[REPLACE BEFORE LAUNCH]]\n\nBy placing an order on Tokrie Ramgarh, you agree to these marketplace terms of use, pricing accuracy rules, and dispute resolution terms. Replace with final legal text before launch.`,
     seoTitle: "Terms & Conditions",
-    seoDescription: "Terms of service for Tokrie Ramghar.",
+    seoDescription: "Terms of service for Tokrie Ramgarh.",
   },
   {
     slug: "contact",
     title: "Contact Us",
     body: `[[REPLACE BEFORE LAUNCH]]\n\nHave a question about an order or want to partner with us? Use the contact form on this page or reach our support desk during working hours.`,
     seoTitle: "Contact Us",
-    seoDescription: "Reach the Tokrie Ramghar support team.",
+    seoDescription: "Reach the Tokrie Ramgarh support team.",
   },
 ];
 

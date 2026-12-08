@@ -9,7 +9,7 @@ import { getCategoriesWithCounts } from "@/server/services/catalog";
 export const metadata: Metadata = {
   title: "Categories",
   description:
-    "Explore all product categories and subcategories on Tokrie Ramghar.",
+    "Explore all product categories and subcategories on Tokrie Ramgarh.",
   alternates: {
     canonical: `${env.NEXT_PUBLIC_APP_URL}/categories`,
   },

@@ -381,7 +381,7 @@ export default async function HomePage() {
                 className="mx-auto max-w-[1280px] px-4 py-14 sm:px-6 lg:px-8 lg:py-20"
               >
                 <SectionHeader
-                  eyebrow="Why Tokrie Ramghar"
+                  eyebrow="Why Tokrie Ramgarh"
                   title={section.title}
                   subtitle={section.subtitle}
                 />

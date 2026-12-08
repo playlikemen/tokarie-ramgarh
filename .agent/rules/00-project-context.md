@@ -2,7 +2,7 @@
 trigger: always_on
 ---
 
-# Project context — Tokrie Ramghar
+# Project context — Tokrie Ramgarh
 
 - Product: e-commerce marketplace for Ramgarh district, Jharkhand. Brief: `docs/00-brief.md`.
 - Read `AGENTS.md` and `PROGRESS.md` at the start of every task. Work only on the current phase from `docs/10-roadmap.md` unless the user says otherwise.

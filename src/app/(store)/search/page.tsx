@@ -15,7 +15,7 @@ import { searchCatalog } from "@/server/services/search";
 export const metadata: Metadata = {
   title: "Search",
   description:
-    "Search local products, categories, and sellers on Tokrie Ramghar.",
+    "Search local products, categories, and sellers on Tokrie Ramgarh.",
   alternates: {
     canonical: `${env.NEXT_PUBLIC_APP_URL}/search`,
   },
@@ -115,7 +115,7 @@ export default async function SearchPage({
         <Breadcrumbs
           items={[{ label: "Home", href: "/" }, { label: "Search" }]}
         />
-        <h1 className="text-h1 text-ink-900">Search Tokrie Ramghar</h1>
+        <h1 className="text-h1 text-ink-900">Search Tokrie Ramgarh</h1>
 
         <form action="/search" method="get" className="flex max-w-xl gap-2">
           <div className="relative flex-1">

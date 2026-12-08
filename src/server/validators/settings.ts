@@ -2,7 +2,7 @@ import { z } from "zod";
 
 export const storeSettingsValueSchema = z
   .object({
-    name: z.string().min(1).default("Tokrie Ramghar"),
+    name: z.string().min(1).default("Tokrie Ramgarh"),
     tagline: z.string().min(1).default("Ramgarh ka apna local bazaar."),
     logoUrl: z.string().nullable().optional(),
     supportEmail: z.string().default("support@example.com"),

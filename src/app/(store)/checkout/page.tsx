@@ -16,7 +16,7 @@ import { getDeliverySettings } from "@/server/services/settings";
 
 export const metadata: Metadata = {
   title: "Checkout",
-  description: "Complete your Tokrie Ramghar order.",
+  description: "Complete your Tokrie Ramgarh order.",
 };
 
 function parseBuyNowParam(

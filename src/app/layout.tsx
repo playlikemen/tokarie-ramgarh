@@ -24,12 +24,12 @@ const appUrl =
 export const metadata: Metadata = {
   metadataBase: new URL(appUrl),
   title: {
-    default: "Tokrie Ramghar · Ramgarh ka apna local bazaar",
-    template: "%s · Tokrie Ramghar",
+    default: "Tokrie Ramgarh · Ramgarh ka apna local bazaar",
+    template: "%s · Tokrie Ramgarh",
   },
   description:
     "Discover products made, grown, and crafted by local businesses, artisans, and farmers in Ramgarh district, Jharkhand.",
-  applicationName: "Tokrie Ramghar",
+  applicationName: "Tokrie Ramgarh",
   keywords: [
     "Ramgarh",
     "Jharkhand",
@@ -44,16 +44,16 @@ export const metadata: Metadata = {
   formatDetection: { telephone: false, email: false, address: false },
   twitter: {
     card: "summary_large_image",
-    title: "Tokrie Ramghar · Ramgarh ka apna local bazaar",
+    title: "Tokrie Ramgarh · Ramgarh ka apna local bazaar",
     description:
       "Discover products made, grown, and crafted by local businesses, artisans, and farmers in Ramgarh district, Jharkhand.",
   },
   openGraph: {
     type: "website",
     locale: "en_IN",
-    siteName: "Tokrie Ramghar",
+    siteName: "Tokrie Ramgarh",
     url: "/",
-    title: "Tokrie Ramghar · Ramgarh ka apna local bazaar",
+    title: "Tokrie Ramgarh · Ramgarh ka apna local bazaar",
     description:
       "Discover products made, grown, and crafted by local businesses, artisans, and farmers in Ramgarh district, Jharkhand.",
   },

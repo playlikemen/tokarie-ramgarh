@@ -82,7 +82,7 @@ export function SellWithUsForm({ localities }: SellWithUsFormProps) {
               <ol className="mt-2 list-decimal space-y-1 pl-4">
                 <li>Our marketplace coordinator reviews your product summary and Ramgarh location details.</li>
                 <li>We reach out on your contact number to verify seller credentials and packaging readiness.</li>
-                <li>Once approved, your storefront profile and product listings go live on Tokrie Ramghar.</li>
+                <li>Once approved, your storefront profile and product listings go live on Tokrie Ramgarh.</li>
               </ol>
             </div>
           </div>

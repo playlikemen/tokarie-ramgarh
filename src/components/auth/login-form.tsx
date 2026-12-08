@@ -199,7 +199,7 @@ export function LoginForm({ nextPath }: LoginFormProps) {
       </form>
 
       <p className="border-t border-beige-300 pt-4 text-center text-sm text-ink-600">
-        New to Tokrie Ramghar?{" "}
+        New to Tokrie Ramgarh?{" "}
         <Link
           href={registerHref}
           className="font-semibold text-forest-700 hover:underline underline-offset-4"

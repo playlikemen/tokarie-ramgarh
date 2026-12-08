@@ -1,4 +1,4 @@
-# PROGRESS — Tokrie Ramghar
+# PROGRESS — Tokrie Ramgarh
 
 Agents: update this file at the end of every phase. Tick only what you verified by running
 it. Record anything skipped or broken under "Notes" — never hide it.
@@ -131,7 +131,7 @@ it. Record anything skipped or broken under "Notes" — never hide it.
 
 ## Final Summary
 
-- **What is built**: Full end-to-end **Tokrie Ramghar** storefront, checkout/order engine, customer account portal, RBAC-enforced admin control panel, automated test suite (Vitest + Playwright + axe-core), demo cleanup CLI, security review, and store owner handbook (`docs/admin-guide.md`).
+- **What is built**: Full end-to-end **Tokrie Ramgarh** storefront, checkout/order engine, customer account portal, RBAC-enforced admin control panel, automated test suite (Vitest + Playwright + axe-core), demo cleanup CLI, security review, and store owner handbook (`docs/admin-guide.md`).
 - **What needs credentials before launch**: `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` / `RAZORPAY_WEBHOOK_SECRET` / `NEXT_PUBLIC_RAZORPAY_KEY_ID` (for UPI/cards; COD works out of the box), `RESEND_API_KEY` + `EMAIL_FROM` (for transactional emails; in-app notifications & admin reset links work without it), `BLOB_READ_WRITE_TOKEN` (for production image uploads), `UPSTASH_REDIS_REST_*` (optional distributed rate limit), and `CRON_SECRET` (for `/api/cron/expire-reservations`).
 - **Known limitations**: Invoices are printable HTML (no PDF generation); pricing is inclusive of tax without separate GST line calculation; SMS/WhatsApp provider integration stays a clean no-op seam until provider keys are supplied; host builds on glibc < 2.29 require `next dev --webpack` / `next build --webpack`.
 - **Remaining launch tasks**: Run `pnpm demo:purge -- --apply`, replace all `[[REPLACE BEFORE LAUNCH]]` policy pages in `/admin/content`, enter verified Ramgarh localities & PIN codes in `/admin/localities`, configure production secrets, verify `pnpm audit --prod`, and deploy via `pnpm cf:deploy`.

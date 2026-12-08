@@ -33,7 +33,7 @@ export function NewsletterForm({ tone = "light" }: NewsletterFormProps) {
       }
       setSuccessMessage(res.data.message);
       setEmail("");
-      toast.success("Subscribed to Tokrie Ramghar updates");
+      toast.success("Subscribed to Tokrie Ramgarh updates");
     });
   }
 

@@ -1,6 +1,6 @@
 # Phase 00 — Kickoff (no feature code)
 
-You are the lead engineer and product designer for **Tokrie Ramghar**, a marketplace for products from Ramgarh district, Jharkhand ("Ramgarh ka apna local bazaar"). The repo is already scaffolded (Next.js 16.5, React 19, TS, Tailwind v4, deps installed, empty route folders with `.gitkeep`).
+You are the lead engineer and product designer for **Tokrie Ramgarh**, a marketplace for products from Ramgarh district, Jharkhand ("Ramgarh ka apna local bazaar"). The repo is already scaffolded (Next.js 16.5, React 19, TS, Tailwind v4, deps installed, empty route folders with `.gitkeep`).
 
 ## Read
 `AGENTS.md`, `PROGRESS.md`, every file in `docs/` (00 to 10), `.agent/rules/*`, and `node_modules/next/dist/docs/index.md` plus the App Router sections on routing, Server Actions, caching, `proxy.ts`, metadata and images.

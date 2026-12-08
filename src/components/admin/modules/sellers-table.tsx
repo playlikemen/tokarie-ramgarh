@@ -138,7 +138,7 @@ function CreateSellerSheet({
         <SheetHeader>
           <SheetTitle>Create Seller Profile</SheetTitle>
           <SheetDescription>
-            Add a local business, artisan, or collective to Tokrie Ramghar.
+            Add a local business, artisan, or collective to Tokrie Ramgarh.
           </SheetDescription>
         </SheetHeader>
 

@@ -29,7 +29,7 @@ export async function generateMetadata({
     title: seller.businessName,
     description:
       seller.description ||
-      `Browse products from ${seller.businessName} on Tokrie Ramghar.`,
+      `Browse products from ${seller.businessName} on Tokrie Ramgarh.`,
     alternates: {
       canonical: `${env.NEXT_PUBLIC_APP_URL}/sellers/${seller.slug}`,
     },

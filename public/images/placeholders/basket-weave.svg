@@ -10,7 +10,7 @@
     <path d="M-50 68 Q0 80 50 68" stroke="#3F7A5F"/>
     <path d="M-40 4 L-28 84 M0 5 L0 92 M40 4 L28 84" stroke="#174C37" stroke-opacity="0.45" stroke-width="1.5"/>
   </g>
-  <text x="200" y="370" text-anchor="middle" font-family="Georgia, serif" font-size="16" fill="#174C37">Tokrie Ramghar</text>
+  <text x="200" y="370" text-anchor="middle" font-family="Georgia, serif" font-size="16" fill="#174C37">Tokrie Ramgarh</text>
   <rect x="266" y="440" width="98" height="24" rx="6" fill="#EFE8D9" stroke="#E2D8C3"/>
   <text x="315" y="456" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="600" fill="#5C6057">Sample image</text>
 </svg>

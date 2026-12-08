@@ -8,7 +8,7 @@ import { sanitizeNextPath } from "@/server/validators/account";
 
 export const metadata: Metadata = {
   title: "Sign In",
-  description: "Sign in to your Tokrie Ramghar customer account.",
+  description: "Sign in to your Tokrie Ramgarh customer account.",
 };
 
 async function LoginContent({

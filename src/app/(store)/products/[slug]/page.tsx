@@ -45,7 +45,7 @@ export async function generateMetadata({
   const description =
     product.seoDescription ||
     product.shortDescription ||
-    `Shop ${product.name} from ${product.seller.businessName} on Tokrie Ramghar.`;
+    `Shop ${product.name} from ${product.seller.businessName} on Tokrie Ramgarh.`;
   const primaryImage = product.images[0]?.url;
 
   return {

@@ -7,7 +7,7 @@ import { getStoreSettings } from "@/server/services/settings";
 
 export const metadata: Metadata = {
   title: "Forgot Password",
-  description: "Request a password reset link for your Tokrie Ramghar account.",
+  description: "Request a password reset link for your Tokrie Ramgarh account.",
 };
 
 async function ForgotPasswordContent() {

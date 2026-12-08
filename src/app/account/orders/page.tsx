@@ -19,7 +19,7 @@ import {
 
 export const metadata: Metadata = {
   title: "My Orders",
-  description: "View and track your Tokrie Ramghar order history.",
+  description: "View and track your Tokrie Ramgarh order history.",
 };
 
 const ORDER_TABS: Array<{ key: OrderListFilter; label: string }> = [

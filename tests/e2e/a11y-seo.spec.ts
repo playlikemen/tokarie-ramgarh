@@ -62,7 +62,7 @@ test.describe("Accessibility & SEO checks", () => {
   }) => {
     // 1. Home
     await page.goto("/");
-    await expect(page).toHaveTitle(/Tokrie Ramghar/i);
+    await expect(page).toHaveTitle(/Tokrie Ramgarh/i);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       "href",
       /.+/,
@@ -75,7 +75,7 @@ test.describe("Accessibility & SEO checks", () => {
 
     // 2. Listing (/shop)
     await page.goto("/shop");
-    await expect(page).toHaveTitle(/Shop.*Tokrie Ramghar/i);
+    await expect(page).toHaveTitle(/Shop.*Tokrie Ramgarh/i);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       "href",
       /\/shop/,
@@ -84,7 +84,7 @@ test.describe("Accessibility & SEO checks", () => {
 
     // 3. PDP (/products/[slug])
     await page.goto(`/products/${productSlug}`);
-    await expect(page).toHaveTitle(/Tokrie Ramghar/i);
+    await expect(page).toHaveTitle(/Tokrie Ramgarh/i);
     const pdpLd = await page
       .locator('script[type="application/ld+json"]')
       .allTextContents();
@@ -100,12 +100,12 @@ test.describe("Accessibility & SEO checks", () => {
 
     // 4. Cart (/cart)
     await page.goto("/cart");
-    await expect(page).toHaveTitle(/Cart|Basket|Tokrie Ramghar/i);
+    await expect(page).toHaveTitle(/Cart|Basket|Tokrie Ramgarh/i);
     await expectNoSeriousA11yViolations(page, "Cart (/cart)");
 
     // 5. Login (/login)
     await page.goto("/login");
-    await expect(page).toHaveTitle(/Sign in.*Tokrie Ramghar/i);
+    await expect(page).toHaveTitle(/Sign in.*Tokrie Ramgarh/i);
     await expectNoSeriousA11yViolations(page, "Login (/login)");
   });
 

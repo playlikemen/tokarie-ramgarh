@@ -45,7 +45,7 @@
 
 ## SEO
 
-- `generateMetadata` on every public route: title template `%s · Tokrie Ramghar`,
+- `generateMetadata` on every public route: title template `%s · Tokrie Ramgarh`,
   description, canonical (`alternates.canonical`), Open Graph + Twitter image.
 - PDP JSON-LD `Product` (name, image, description, sku, brand = seller, offers with price
   in INR, availability, aggregateRating **only if** approved reviews exist). Seller pages:

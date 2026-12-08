@@ -1,6 +1,6 @@
-# Tokrie Ramghar — Store Owner & Admin Handbook
+# Tokrie Ramgarh — Store Owner & Admin Handbook
 
-Welcome to **Tokrie Ramghar** (*Ramgarh ka apna local bazaar*). This plain-language guide explains how to set up your live marketplace, manage local sellers and products, configure Ramgarh delivery PIN codes, and fulfill customer orders day to day.
+Welcome to **Tokrie Ramgarh** (*Ramgarh ka apna local bazaar*). This plain-language guide explains how to set up your live marketplace, manage local sellers and products, configure Ramgarh delivery PIN codes, and fulfill customer orders day to day.
 
 ---
 
@@ -43,7 +43,7 @@ Every sample item created during setup is marked as demo (`is_demo`) and display
 
 ## 3. Adding Real Ramgarh Sellers & Localities
 
-Tokrie Ramghar never guesses origin labels or delivery coverage automatically. Customers only see origin badges ("From …") and PIN availability for records you explicitly verify.
+Tokrie Ramgarh never guesses origin labels or delivery coverage automatically. Customers only see origin badges ("From …") and PIN availability for records you explicitly verify.
 
 ### Verify Delivery PIN Codes (`/admin/localities`)
 1. Go to **Admin → Localities & Delivery PINs**.

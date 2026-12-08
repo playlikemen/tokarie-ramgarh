@@ -8,7 +8,7 @@ import { sanitizeNextPath } from "@/server/validators/account";
 
 export const metadata: Metadata = {
   title: "Create Account",
-  description: "Register for a Tokrie Ramghar customer account.",
+  description: "Register for a Tokrie Ramgarh customer account.",
 };
 
 async function RegisterContent({

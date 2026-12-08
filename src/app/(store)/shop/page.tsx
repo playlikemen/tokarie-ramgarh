@@ -10,7 +10,7 @@ import { listProducts } from "@/server/services/catalog";
 export const metadata: Metadata = {
   title: "Shop All Products",
   description:
-    "Browse locally made foods, spices, handloom textiles, handicrafts, and forest goods on Tokrie Ramghar.",
+    "Browse locally made foods, spices, handloom textiles, handicrafts, and forest goods on Tokrie Ramgarh.",
   alternates: {
     canonical: `${env.NEXT_PUBLIC_APP_URL}/shop`,
   },

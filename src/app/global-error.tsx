@@ -46,7 +46,7 @@ export default function GlobalError({
               margin: "0 0 8px",
             }}
           >
-            Tokrie Ramghar
+            Tokrie Ramgarh
           </p>
           <h1
             style={{
@@ -59,7 +59,7 @@ export default function GlobalError({
             We hit a snag
           </h1>
           <p style={{ fontSize: "14px", color: "#5C6057", margin: "0 0 24px" }}>
-            Please reload the page to continue shopping on Tokrie Ramghar.
+            Please reload the page to continue shopping on Tokrie Ramgarh.
           </p>
           {handleRetry ? (
             <button

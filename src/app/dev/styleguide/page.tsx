@@ -248,7 +248,7 @@ export default function StyleguidePage() {
           <div className="relative aspect-[15/8] w-full overflow-hidden rounded-[var(--radius-lg)] border border-beige-300 bg-beige-200">
             <Image
               src="/images/placeholders/hero-bazaar.svg"
-              alt="Tokrie Ramghar hero sample illustration"
+              alt="Tokrie Ramgarh hero sample illustration"
               fill
               sizes="(max-width: 1280px) 100vw, 1280px"
               className="object-cover"
