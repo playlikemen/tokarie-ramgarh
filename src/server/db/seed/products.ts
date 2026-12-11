@@ -2,11 +2,56 @@ import "server-only";
 import { eq } from "drizzle-orm";
 import type { DbOrTx } from "@/server/db/client";
 import {
+  type ExternalBuyLink,
   productImages,
   productVariants,
   products,
 } from "@/server/db/schema/catalog";
 import { inventory, inventoryMovements } from "@/server/db/schema/inventory";
+
+const GROCERY_CATEGORIES = new Set([
+  "pickles-and-chutneys",
+  "spices-and-masalas",
+  "grains-and-pulses",
+  "honey-and-sweeteners",
+  "millets-and-coarse-grains",
+  "cold-pressed-oils-and-seeds",
+  "dry-roots-and-botanicals",
+  "traditional-sweets",
+  "savoury-snacks",
+  "papad-and-vadi",
+  "forest-honey-and-wax",
+]);
+
+export function buildSampleExternalLinks(
+  name: string,
+  categorySlug: string,
+): ExternalBuyLink[] {
+  const cleanName = name.replace(/\s*\(Demo\)$/i, "").trim();
+  const q = encodeURIComponent(cleanName);
+  const myntraSlug = encodeURIComponent(
+    cleanName
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, ""),
+  );
+
+  if (GROCERY_CATEGORIES.has(categorySlug)) {
+    return [
+      { platform: "Amazon", url: `https://www.amazon.in/s?k=${q}` },
+      { platform: "Flipkart", url: `https://www.flipkart.com/search?q=${q}` },
+      { platform: "JioMart", url: `https://www.jiomart.com/search/${q}` },
+      { platform: "Meesho", url: `https://www.meesho.com/search?q=${q}` },
+    ];
+  }
+
+  return [
+    { platform: "Amazon", url: `https://www.amazon.in/s?k=${q}` },
+    { platform: "Flipkart", url: `https://www.flipkart.com/search?q=${q}` },
+    { platform: "Myntra", url: `https://www.myntra.com/${myntraSlug}` },
+    { platform: "Meesho", url: `https://www.meesho.com/search?q=${q}` },
+  ];
+}
 
 interface DemoVariantSpec {
   sku: string;
@@ -1104,13 +1149,20 @@ export async function seedProducts(
   const productIdBySlug = new Map<string, string>();
 
   for (const p of DEMO_PRODUCTS) {
+    const sampleLinks = buildSampleExternalLinks(p.name, p.categorySlug);
     const [existing] = await db
-      .select({ id: products.id })
+      .select({ id: products.id, externalLinks: products.externalLinks })
       .from(products)
       .where(eq(products.slug, p.slug))
       .limit(1);
 
     if (existing) {
+      if (!existing.externalLinks || existing.externalLinks.length === 0) {
+        await db
+          .update(products)
+          .set({ externalLinks: sampleLinks })
+          .where(eq(products.id, existing.id));
+      }
       productIdBySlug.set(p.slug, existing.id);
       continue;
     }
@@ -1142,6 +1194,7 @@ export async function seedProducts(
         originLocalityId: null, // Never set origin on demo products per seed policy
         originNote: null,
         specifications: p.specifications,
+        externalLinks: sampleLinks,
         minPricePaise,
         maxMrpPaise,
         seoTitle: p.name,

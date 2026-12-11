@@ -29,9 +29,11 @@ import { PrintPitchButton } from "./pitch-actions";
 export const metadata: Metadata = {
   title: "DC Ramgarh Presentation · Ramgarh की Tokrie",
   description:
-    "Executive presentation for the Deputy Commissioner, Ramgarh: vision, problem-solution flow, end-to-end digital & marketing services, and probable pricing for Ramgarh की Tokrie.",
+    "Executive presentation for the Deputy Commissioner, Ramgarh: vision, problem-solution flow, and end-to-end digital & marketing execution for Ramgarh की Tokrie.",
   robots: { index: false, follow: false, nocache: true },
 };
+
+const SHOW_PRICING = false;
 
 const STAKEHOLDERS = [
   {
@@ -286,9 +288,11 @@ export default function PitchPage() {
             <a href="#services" className="hover:text-forest-700">
               What We Handle
             </a>
-            <a href="#pricing" className="hover:text-forest-700">
-              Pricing
-            </a>
+            {SHOW_PRICING ? (
+              <a href="#pricing" className="hover:text-forest-700">
+                Pricing
+              </a>
+            ) : null}
           </nav>
 
           <div className="flex items-center gap-2 print:hidden">
@@ -335,7 +339,9 @@ export default function PitchPage() {
                   </Link>
                 </Button>
                 <Button asChild variant="secondary" size="lg">
-                  <a href="#pricing">See Pricing &amp; Plan</a>
+                  <a href={SHOW_PRICING ? "#pricing" : "#services"}>
+                    {SHOW_PRICING ? "See Pricing & Plan" : "See What We Handle"}
+                  </a>
                 </Button>
               </div>
             </div>
@@ -518,70 +524,72 @@ export default function PitchPage() {
           </div>
         </section>
 
-        {/* Probable Pricing */}
-        <section id="pricing" className="space-y-6">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div className="max-w-2xl space-y-2">
-              <p className="text-eyebrow text-terracotta-600">Probable Pricing</p>
-              <h2 className="text-h2 text-ink-900">
-                Flexible engagement &amp; pricing options for discussion
-              </h2>
-              <p className="text-sm text-ink-600">
-                Indicative estimates based on scope. Final pricing can be customized to district priorities, block coverage, and monthly campaign volume.
-              </p>
-            </div>
-            <Badge variant="demo" className="px-3 py-1 text-xs">
-              <IndianRupee className="size-3.5" aria-hidden="true" />
-              <span>Indicative Proposal · Excl. GST &amp; Paid Ad Budget</span>
-            </Badge>
-          </div>
-
-          <div className="grid gap-5 lg:grid-cols-3">
-            {PRICING_TIERS.map((tier) => (
-              <div
-                key={tier.name}
-                className={
-                  tier.highlight
-                    ? "flex flex-col justify-between rounded-[var(--radius-lg)] border-2 border-forest-700 bg-cream-50 p-6 shadow-[var(--shadow-card)]"
-                    : "flex flex-col justify-between rounded-[var(--radius-lg)] border border-beige-300 bg-cream-50 p-6"
-                }
-              >
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between gap-2">
-                    <Badge variant={tier.highlight ? "default" : "secondary"}>
-                      {tier.badge}
-                    </Badge>
-                    {tier.highlight ? (
-                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-forest-700">
-                        <Sparkles className="size-3.5" aria-hidden="true" />
-                        Full Service
-                      </span>
-                    ) : null}
-                  </div>
-                  <div>
-                    <h3 className="font-display text-xl text-ink-900">{tier.name}</h3>
-                    <div className="mt-2 flex items-baseline gap-2">
-                      <span className="font-display text-2xl text-forest-800 sm:text-3xl">
-                        {tier.price}
-                      </span>
-                      <span className="text-xs text-ink-600">{tier.cadence}</span>
-                    </div>
-                    <p className="mt-2 text-sm text-ink-600">{tier.summary}</p>
-                  </div>
-
-                  <ul className="space-y-2 border-t border-beige-300 pt-4 text-sm text-ink-800">
-                    {tier.includes.map((inc) => (
-                      <li key={inc} className="flex items-start gap-2">
-                        <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-forest-700" aria-hidden="true" />
-                        <span>{inc}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+        {/* Probable Pricing (hidden for now via SHOW_PRICING) */}
+        {SHOW_PRICING ? (
+          <section id="pricing" className="space-y-6">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div className="max-w-2xl space-y-2">
+                <p className="text-eyebrow text-terracotta-600">Probable Pricing</p>
+                <h2 className="text-h2 text-ink-900">
+                  Flexible engagement &amp; pricing options for discussion
+                </h2>
+                <p className="text-sm text-ink-600">
+                  Indicative estimates based on scope. Final pricing can be customized to district priorities, block coverage, and monthly campaign volume.
+                </p>
               </div>
-            ))}
-          </div>
-        </section>
+              <Badge variant="demo" className="px-3 py-1 text-xs">
+                <IndianRupee className="size-3.5" aria-hidden="true" />
+                <span>Indicative Proposal · Excl. GST &amp; Paid Ad Budget</span>
+              </Badge>
+            </div>
+
+            <div className="grid gap-5 lg:grid-cols-3">
+              {PRICING_TIERS.map((tier) => (
+                <div
+                  key={tier.name}
+                  className={
+                    tier.highlight
+                      ? "flex flex-col justify-between rounded-[var(--radius-lg)] border-2 border-forest-700 bg-cream-50 p-6 shadow-[var(--shadow-card)]"
+                      : "flex flex-col justify-between rounded-[var(--radius-lg)] border border-beige-300 bg-cream-50 p-6"
+                  }
+                >
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <Badge variant={tier.highlight ? "default" : "secondary"}>
+                        {tier.badge}
+                      </Badge>
+                      {tier.highlight ? (
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-forest-700">
+                          <Sparkles className="size-3.5" aria-hidden="true" />
+                          Full Service
+                        </span>
+                      ) : null}
+                    </div>
+                    <div>
+                      <h3 className="font-display text-xl text-ink-900">{tier.name}</h3>
+                      <div className="mt-2 flex items-baseline gap-2">
+                        <span className="font-display text-2xl text-forest-800 sm:text-3xl">
+                          {tier.price}
+                        </span>
+                        <span className="text-xs text-ink-600">{tier.cadence}</span>
+                      </div>
+                      <p className="mt-2 text-sm text-ink-600">{tier.summary}</p>
+                    </div>
+
+                    <ul className="space-y-2 border-t border-beige-300 pt-4 text-sm text-ink-800">
+                      {tier.includes.map((inc) => (
+                        <li key={inc} className="flex items-start gap-2">
+                          <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-forest-700" aria-hidden="true" />
+                          <span>{inc}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        ) : null}
 
         {/* 90-Day Rollout Plan */}
         <section className="space-y-6">
