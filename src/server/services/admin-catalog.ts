@@ -75,6 +75,7 @@ export interface AdminProductDetail {
   originLocalityId: string | null;
   originNote: string | null;
   specifications: Array<{ label: string; value: string }>;
+  externalLinks: Array<{ platform: string; url: string }>;
   minPricePaise: number;
   maxMrpPaise: number;
   seoTitle: string | null;
@@ -506,6 +507,7 @@ export async function getAdminProductById(
       originLocalityId: products.originLocalityId,
       originNote: products.originNote,
       specifications: products.specifications,
+      externalLinks: products.externalLinks,
       minPricePaise: products.minPricePaise,
       maxMrpPaise: products.maxMrpPaise,
       seoTitle: products.seoTitle,
@@ -569,6 +571,7 @@ export async function getAdminProductById(
     ...prod,
     tags: prod.tags ?? [],
     specifications: prod.specifications ?? [],
+    externalLinks: prod.externalLinks ?? [],
     hasOrders: orderedVariantSet.size > 0,
     variants: variantRows.map((v) => {
       const onHand = v.onHand ?? 0;
@@ -682,6 +685,7 @@ export async function createProduct(
         originLocalityId: input.originLocalityId ?? null,
         originNote: input.originNote || null,
         specifications: input.specifications,
+        externalLinks: input.externalLinks ?? [],
         minPricePaise,
         maxMrpPaise,
         seoTitle: input.seoTitle || null,
@@ -1081,6 +1085,7 @@ export async function updateProduct(
         originLocalityId: input.originLocalityId ?? null,
         originNote: input.originNote || null,
         specifications: input.specifications,
+        externalLinks: input.externalLinks ?? [],
         minPricePaise,
         maxMrpPaise,
         seoTitle: input.seoTitle || null,

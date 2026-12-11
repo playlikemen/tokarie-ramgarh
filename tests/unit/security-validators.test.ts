@@ -9,6 +9,7 @@ import {
 import { ORDER_TRANSITIONS } from "@/server/services/order-status";
 import { sanitizeNextPath } from "@/server/validators/account";
 import { addToCartSchema } from "@/server/validators/cart";
+import { externalBuyLinkInputSchema } from "@/server/validators/admin-catalog";
 import { placeOrderSchema } from "@/server/validators/checkout";
 import { createReviewSchema } from "@/server/validators/reviews";
 
@@ -101,6 +102,29 @@ describe("Security validators & transition table unit tests", () => {
         title: "Great",
         body: "Very nice packaging and quality item.",
         status: "approved",
+      }).success,
+    ).toBe(false);
+  });
+
+  it("validates external marketplace buy links and rejects unsafe URLs", () => {
+    expect(
+      externalBuyLinkInputSchema.safeParse({
+        platform: "Amazon",
+        url: "https://www.amazon.in/dp/B0DEMO1234",
+      }).success,
+    ).toBe(true);
+
+    expect(
+      externalBuyLinkInputSchema.safeParse({
+        platform: "Flipkart",
+        url: "javascript:alert(1)",
+      }).success,
+    ).toBe(false);
+
+    expect(
+      externalBuyLinkInputSchema.safeParse({
+        platform: "",
+        url: "https://www.meesho.com/item",
       }).success,
     ).toBe(false);
   });

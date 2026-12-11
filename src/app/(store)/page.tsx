@@ -135,7 +135,7 @@ export default async function HomePage() {
             <div className="relative aspect-[15/8] w-full overflow-hidden rounded-[var(--radius-lg)] border border-beige-300 bg-beige-200 shadow-[var(--shadow-card)]">
               <Image
                 src={hero.imageUrl || "/images/products/hero-bazaar.jpg"}
-                alt="Ramgarh Tokrie local spice and craft marketplace"
+                alt="Ramgarh की Tokrie local spice and craft marketplace"
                 fill
                 priority
                 sizes="(max-width: 1024px) 100vw, 50vw"

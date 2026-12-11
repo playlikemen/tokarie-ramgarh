@@ -1,10 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { ExternalLink, ShieldCheck } from "lucide-react";
 import { Price } from "@/components/shared/price";
 import { QuantityStepper } from "@/components/shared/quantity-stepper";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import type { ExternalBuyLink } from "@/server/db/schema/catalog";
 import type { PdpVariant } from "@/server/services/pdp";
 import { PdpCartActions } from "./pdp-cart-actions";
 import { PincodeChecker } from "./pincode-checker";
@@ -14,13 +16,24 @@ interface PdpPurchasePanelProps {
   productId: string;
   productName: string;
   variants: PdpVariant[];
+  externalLinks?: ExternalBuyLink[];
   showAddToCart?: boolean;
+}
+
+function isSafeHttpUrl(raw: string): boolean {
+  try {
+    const u = new URL(raw);
+    return u.protocol === "https:" || u.protocol === "http:";
+  } catch {
+    return false;
+  }
 }
 
 export function PdpPurchasePanel({
   productId,
   productName,
   variants,
+  externalLinks = [],
   showAddToCart = true,
 }: PdpPurchasePanelProps) {
   const defaultVariant =
@@ -51,6 +64,9 @@ export function PdpPurchasePanel({
     Math.min(20, activeVariant.availableStock),
   );
   const clampedQty = Math.min(quantity, maxSelectableQty);
+  const safeExternalLinks = externalLinks.filter(
+    (link) => link.platform.trim() !== "" && isSafeHttpUrl(link.url),
+  );
 
   return (
     <div className="space-y-5">
@@ -159,6 +175,33 @@ export function PdpPurchasePanel({
             quantity={clampedQty}
             productName={productName}
           />
+        </div>
+      ) : null}
+
+      {safeExternalLinks.length > 0 ? (
+        <div className="space-y-2.5 rounded-[var(--radius-md)] border border-beige-300 bg-cream-50 p-4">
+          <div className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-ink-800 uppercase">
+            <ShieldCheck className="size-4 text-forest-700" aria-hidden="true" />
+            <span>Also buy on trusted platforms</span>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {safeExternalLinks.map((link, idx) => (
+              <a
+                key={`${link.platform}-${idx}`}
+                href={link.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-sm)] border border-beige-300 bg-white px-3.5 py-2 text-sm font-semibold text-ink-900 shadow-2xs transition-colors hover:border-forest-700 hover:bg-forest-100/50 hover:text-forest-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-700"
+              >
+                <span>Buy on {link.platform}</span>
+                <ExternalLink className="size-3.5 text-ink-500" aria-hidden="true" />
+              </a>
+            ))}
+          </div>
+          <p className="text-xs text-ink-600">
+            Official verified store links for buyers who prefer ordering via
+            partner marketplaces.
+          </p>
         </div>
       ) : null}
 

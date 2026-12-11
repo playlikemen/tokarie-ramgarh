@@ -41,7 +41,7 @@ export function Logo({
             textColor,
           )}
         >
-          Ramgarh Tokrie
+          Ramgarh की Tokrie
         </span>
         {showTagline ? (
           <span

@@ -22,7 +22,7 @@
   // CRON_SECRET, payment/email keys) are set with `wrangler secret put`.
   "vars": {
     "NEXT_PUBLIC_APP_URL": "https://tokrie.in",
-    "NEXT_PUBLIC_APP_NAME": "Ramgarh Tokrie",
+    "NEXT_PUBLIC_APP_NAME": "Ramgarh की Tokrie",
     "BETTER_AUTH_URL": "https://tokrie.in",
     "EMAIL_FROM": "Ramgarh Tokrie <orders@tokrie.in>"
   }

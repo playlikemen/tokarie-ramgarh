@@ -1,0 +1,1 @@
+ALTER TABLE "products" ADD COLUMN "external_links" jsonb DEFAULT '[]'::jsonb NOT NULL;

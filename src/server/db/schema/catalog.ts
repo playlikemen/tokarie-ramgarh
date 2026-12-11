@@ -138,6 +138,11 @@ export interface ProductSpecification {
   value: string;
 }
 
+export interface ExternalBuyLink {
+  platform: string;
+  url: string;
+}
+
 export const products = pgTable(
   "products",
   {
@@ -166,6 +171,10 @@ export const products = pgTable(
     originNote: text("origin_note"),
     specifications: jsonb("specifications")
       .$type<ProductSpecification[]>()
+      .notNull()
+      .default(sql`'[]'::jsonb`),
+    externalLinks: jsonb("external_links")
+      .$type<ExternalBuyLink[]>()
       .notNull()
       .default(sql`'[]'::jsonb`),
     minPricePaise: integer("min_price_paise").notNull().default(0),

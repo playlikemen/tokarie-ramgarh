@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Ramgarh Tokrie",
+    name: "Ramgarh की Tokrie",
     short_name: "Tokrie",
     description:
       "Ramgarh ka apna local bazaar. Products made, grown, and crafted by local businesses, artisans, and farmers in Ramgarh district, Jharkhand.",

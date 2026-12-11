@@ -80,6 +80,19 @@ interface SpecDraft {
   value: string;
 }
 
+interface ExternalLinkDraft {
+  platform: string;
+  url: string;
+}
+
+const MARKETPLACE_PRESETS = [
+  "Amazon",
+  "Flipkart",
+  "Myntra",
+  "Meesho",
+  "JioMart",
+] as const;
+
 interface ProductFormState {
   name: string;
   slug: string;
@@ -95,6 +108,7 @@ interface ProductFormState {
   originLocalityId: string;
   originNote: string;
   specifications: SpecDraft[];
+  externalLinks: ExternalLinkDraft[];
   seoTitle: string;
   seoDescription: string;
   variants: VariantDraft[];
@@ -142,6 +156,7 @@ function createInitialState(
       originLocalityId: "",
       originNote: "",
       specifications: [],
+      externalLinks: [],
       seoTitle: "",
       seoDescription: "",
       variants: [
@@ -181,6 +196,7 @@ function createInitialState(
     originLocalityId: product.originLocalityId ?? "",
     originNote: product.originNote ?? "",
     specifications: product.specifications,
+    externalLinks: product.externalLinks ?? [],
     seoTitle: product.seoTitle ?? "",
     seoDescription: product.seoDescription ?? "",
     variants: product.variants.map((v, idx) => ({
@@ -398,6 +414,29 @@ export function ProductForm({
     );
   }
 
+  function addExternalLink(platform = "") {
+    updateField("externalLinks", [
+      ...form.externalLinks,
+      { platform, url: "" },
+    ]);
+  }
+
+  function updateExternalLink(idx: number, patch: Partial<ExternalLinkDraft>) {
+    updateField(
+      "externalLinks",
+      form.externalLinks.map((item, i) =>
+        i === idx ? { ...item, ...patch } : item,
+      ),
+    );
+  }
+
+  function removeExternalLink(idx: number) {
+    updateField(
+      "externalLinks",
+      form.externalLinks.filter((_, i) => i !== idx),
+    );
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (readOnly) return;
@@ -469,6 +508,32 @@ export function ProductForm({
       .map((s) => ({ label: s.label.trim(), value: s.value.trim() }))
       .filter((s) => s.label && s.value);
 
+    const cleanExternalLinks: ExternalLinkDraft[] = [];
+    for (let i = 0; i < form.externalLinks.length; i += 1) {
+      const entry = form.externalLinks[i]!;
+      const platform = entry.platform.trim();
+      const url = entry.url.trim();
+      if (!platform && !url) continue;
+      if (!platform || !url) {
+        setErrorSummary(
+          `Trusted marketplace link #${i + 1} requires both a platform name and a product URL.`,
+        );
+        return;
+      }
+      try {
+        const parsed = new URL(url);
+        if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+          throw new Error("Invalid protocol");
+        }
+      } catch {
+        setErrorSummary(
+          `Trusted marketplace link #${i + 1} (${platform}) must start with https:// or http://.`,
+        );
+        return;
+      }
+      cleanExternalLinks.push({ platform, url });
+    }
+
     const payload = {
       name: form.name.trim(),
       slug: form.slug.trim(),
@@ -484,6 +549,7 @@ export function ProductForm({
       originLocalityId: form.originLocalityId || null,
       originNote: form.originNote.trim() || null,
       specifications: cleanSpecs,
+      externalLinks: cleanExternalLinks,
       seoTitle: form.seoTitle.trim() || null,
       seoDescription: form.seoDescription.trim() || null,
       variants: mappedVariants,
@@ -1362,6 +1428,94 @@ export function ProductForm({
                     size="icon-sm"
                     onClick={() => removeSpec(idx)}
                     aria-label="Remove specification row"
+                  >
+                    <Trash2
+                      className="size-4 text-danger-600"
+                      aria-hidden="true"
+                    />
+                  </Button>
+                ) : null}
+              </div>
+            ))}
+          </div>
+        )}
+      </FormSection>
+
+      {/* 5b. External Trusted Marketplace Links */}
+      <FormSection
+        title="Also Available On (Trusted Marketplaces)"
+        description="Optional links to buy this product on Amazon, Flipkart, Myntra, Meesho, or other trusted platforms."
+        actions={
+          !readOnly ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => addExternalLink("")}
+            >
+              <Plus className="size-4" aria-hidden="true" />
+              <span>Add Custom Source</span>
+            </Button>
+          ) : null
+        }
+      >
+        {!readOnly ? (
+          <div className="flex flex-wrap items-center gap-2 pb-1">
+            <span className="text-xs font-medium text-ink-600">
+              Quick add:
+            </span>
+            {MARKETPLACE_PRESETS.map((preset) => (
+              <Button
+                key={preset}
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => addExternalLink(preset)}
+              >
+                <Plus className="size-3.5" aria-hidden="true" />
+                <span>{preset}</span>
+              </Button>
+            ))}
+          </div>
+        ) : null}
+
+        {form.externalLinks.length === 0 ? (
+          <p className="text-xs text-ink-600">
+            No external marketplace links added yet. Click a platform above to
+            add a buy link.
+          </p>
+        ) : (
+          <div className="space-y-2.5">
+            {form.externalLinks.map((link, idx) => (
+              <div key={idx} className="flex flex-wrap items-center gap-2">
+                <Input
+                  value={link.platform}
+                  disabled={readOnly}
+                  onChange={(e) =>
+                    updateExternalLink(idx, { platform: e.target.value })
+                  }
+                  placeholder="Platform (e.g. Amazon, Flipkart)"
+                  className="min-w-[150px] sm:w-48 sm:flex-none"
+                  aria-label={`Marketplace ${idx + 1} name`}
+                />
+                <Input
+                  type="url"
+                  value={link.url}
+                  disabled={readOnly}
+                  onChange={(e) =>
+                    updateExternalLink(idx, { url: e.target.value })
+                  }
+                  placeholder="https://www.amazon.in/dp/..."
+                  className="min-w-[220px] flex-1"
+                  aria-label={`Marketplace ${idx + 1} URL`}
+                />
+                {!readOnly ? (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    onClick={() => removeExternalLink(idx)}
+                    aria-label="Remove marketplace link"
                   >
                     <Trash2
                       className="size-4 text-danger-600"

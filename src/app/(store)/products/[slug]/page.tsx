@@ -277,6 +277,7 @@ async function ProductDetailContent({
             productId={product.id}
             productName={product.name}
             variants={product.variants}
+            externalLinks={product.externalLinks}
             showAddToCart
           />
         </div>

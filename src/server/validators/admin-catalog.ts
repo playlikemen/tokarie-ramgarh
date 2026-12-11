@@ -222,6 +222,31 @@ export const productSpecificationInputSchema = z
   })
   .strict();
 
+export const externalBuyLinkInputSchema = z
+  .object({
+    platform: z
+      .string()
+      .trim()
+      .min(1, "Marketplace or platform name is required.")
+      .max(60, "Platform name must be 60 characters or less."),
+    url: z
+      .string()
+      .trim()
+      .min(1, "Product URL is required.")
+      .max(1000, "URL must be 1000 characters or less.")
+      .refine((raw) => {
+        try {
+          const parsed = new URL(raw);
+          return parsed.protocol === "https:" || parsed.protocol === "http:";
+        } catch {
+          return false;
+        }
+      }, "Enter a valid http:// or https:// product URL."),
+  })
+  .strict();
+
+export type ExternalBuyLinkInput = z.infer<typeof externalBuyLinkInputSchema>;
+
 export const createProductSchema = z
   .object({
     name: z
@@ -253,6 +278,7 @@ export const createProductSchema = z
     originLocalityId: z.string().uuid().nullable().optional(),
     originNote: z.string().trim().max(400).nullable().optional(),
     specifications: z.array(productSpecificationInputSchema).max(40).default([]),
+    externalLinks: z.array(externalBuyLinkInputSchema).max(15).optional(),
     seoTitle: z.string().trim().max(120).nullable().optional(),
     seoDescription: z.string().trim().max(320).nullable().optional(),
     variants: z

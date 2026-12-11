@@ -60,7 +60,7 @@
   --color-ring: #174C37;
 
   /* Typography */
-  --font-display: var(--font-young-serif), Georgia, "Times New Roman", serif;
+  --font-display: var(--font-young-serif), var(--font-mukta), Georgia, "Times New Roman", serif;
   --font-sans: var(--font-mukta), system-ui, -apple-system, sans-serif;
 
   /* Radii */

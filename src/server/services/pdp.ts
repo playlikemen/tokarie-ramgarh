@@ -6,6 +6,7 @@ import { user } from "@/server/db/schema/auth";
 import {
   categories,
   productImages,
+  type ExternalBuyLink,
   type ProductSpecification,
   productVariants,
   products,
@@ -63,6 +64,7 @@ export interface ProductDetail {
   isDemo: boolean;
   tags: string[];
   specifications: ProductSpecification[];
+  externalLinks: ExternalBuyLink[];
   minPricePaise: number;
   maxMrpPaise: number;
   seoTitle: string | null;
@@ -122,6 +124,7 @@ export async function getProductDetailBySlug(
       isDemo: products.isDemo,
       tags: products.tags,
       specifications: products.specifications,
+      externalLinks: products.externalLinks,
       minPricePaise: products.minPricePaise,
       maxMrpPaise: products.maxMrpPaise,
       seoTitle: products.seoTitle,
@@ -361,6 +364,7 @@ export async function getProductDetailBySlug(
       isDemo: row.isDemo,
       tags: row.tags ?? [],
       specifications: row.specifications ?? [],
+      externalLinks: row.externalLinks ?? [],
       minPricePaise: row.minPricePaise,
       maxMrpPaise: row.maxMrpPaise,
       seoTitle: row.seoTitle,
