@@ -3,17 +3,30 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, ShieldCheck, UserCheck } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { Field } from "@/components/shared/field";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { authClient } from "@/lib/auth-client";
 import { loginSchema, sanitizeNextPath } from "@/server/validators/account";
 
+export interface DemoLoginAccount {
+  email: string;
+  label: string;
+  roleBadge: string;
+  description: string;
+  redirectTo: string;
+  isStaff: boolean;
+}
+
 interface LoginFormProps {
   nextPath: string;
+  hasExplicitNext?: boolean;
+  demoAccounts?: DemoLoginAccount[];
+  demoPassword?: string;
 }
 
 function mapSignInError(err: {
@@ -37,7 +50,12 @@ function mapSignInError(err: {
   return err.message ?? "Unable to sign in right now. Please try again.";
 }
 
-export function LoginForm({ nextPath }: LoginFormProps) {
+export function LoginForm({
+  nextPath,
+  hasExplicitNext = false,
+  demoAccounts = [],
+  demoPassword,
+}: LoginFormProps) {
   const router = useRouter();
   const safeNext = sanitizeNextPath(nextPath, "/account");
 
@@ -45,8 +63,44 @@ export function LoginForm({ nextPath }: LoginFormProps) {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [activeDemoEmail, setActiveDemoEmail] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
+
+  async function signInWithCredentials(
+    targetEmail: string,
+    targetPassword: string,
+    redirectTarget: string,
+  ) {
+    setFormError(null);
+    setFieldErrors({});
+    setSubmitting(true);
+    try {
+      const result = await authClient.signIn.email({
+        email: targetEmail,
+        password: targetPassword,
+      });
+
+      if (result.error) {
+        const msg = mapSignInError(result.error);
+        setFormError(msg);
+        toast.error(msg);
+        setSubmitting(false);
+        setActiveDemoEmail(null);
+        return;
+      }
+
+      toast.success("Signed in successfully.");
+      router.push(redirectTarget);
+      router.refresh();
+    } catch {
+      const msg = "Network error while signing in. Please try again.";
+      setFormError(msg);
+      toast.error(msg);
+      setSubmitting(false);
+      setActiveDemoEmail(null);
+    }
+  }
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -61,30 +115,16 @@ export function LoginForm({ nextPath }: LoginFormProps) {
       return;
     }
 
-    setSubmitting(true);
-    try {
-      const result = await authClient.signIn.email({
-        email: parsed.data.email,
-        password: parsed.data.password,
-      });
+    await signInWithCredentials(parsed.data.email, parsed.data.password, safeNext);
+  }
 
-      if (result.error) {
-        const msg = mapSignInError(result.error);
-        setFormError(msg);
-        toast.error(msg);
-        setSubmitting(false);
-        return;
-      }
-
-      toast.success("Signed in successfully.");
-      router.push(safeNext);
-      router.refresh();
-    } catch {
-      const msg = "Network error while signing in. Please try again.";
-      setFormError(msg);
-      toast.error(msg);
-      setSubmitting(false);
-    }
+  async function handleDemoSignIn(account: DemoLoginAccount) {
+    if (!demoPassword || submitting) return;
+    setEmail(account.email);
+    setPassword(demoPassword);
+    setActiveDemoEmail(account.email);
+    const target = hasExplicitNext ? safeNext : account.redirectTo;
+    await signInWithCredentials(account.email, demoPassword, target);
   }
 
   const registerHref =
@@ -207,6 +247,53 @@ export function LoginForm({ nextPath }: LoginFormProps) {
           Create an account
         </Link>
       </p>
+
+      {demoAccounts.length > 0 && demoPassword ? (
+        <div className="space-y-3 border-t border-beige-300 pt-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-sm font-semibold text-ink-900">
+              Quick Demo Sign-In (Seeded Accounts)
+            </h3>
+            <Badge variant="demo">Demo Roles</Badge>
+          </div>
+          <p className="text-xs text-ink-600">
+            Click any role below to sign in immediately for testing or walkthroughs.
+          </p>
+          <div className="grid gap-2">
+            {demoAccounts.map((acc) => {
+              const isActive = activeDemoEmail === acc.email;
+              return (
+                <button
+                  key={acc.email}
+                  type="button"
+                  disabled={submitting}
+                  onClick={() => void handleDemoSignIn(acc)}
+                  className="flex w-full cursor-pointer items-start justify-between gap-3 rounded-[var(--radius-sm)] border border-beige-300 bg-cream-100 px-3.5 py-2.5 text-left transition-colors hover:border-forest-700 hover:bg-forest-100/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-700 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  <div className="min-w-0 space-y-0.5">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {acc.isStaff ? (
+                        <ShieldCheck className="size-3.5 shrink-0 text-forest-700" aria-hidden="true" />
+                      ) : (
+                        <UserCheck className="size-3.5 shrink-0 text-terracotta-600" aria-hidden="true" />
+                      )}
+                      <span className="text-sm font-semibold text-ink-900">
+                        {acc.label}
+                      </span>
+                    </div>
+                    <p className="truncate text-xs text-ink-600">
+                      {acc.email} · {acc.description}
+                    </p>
+                  </div>
+                  <Badge variant={acc.isStaff ? "default" : "secondary"}>
+                    {isActive ? "Signing in..." : acc.roleBadge}
+                  </Badge>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
