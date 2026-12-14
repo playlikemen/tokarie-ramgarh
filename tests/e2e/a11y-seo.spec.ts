@@ -137,7 +137,7 @@ test.describe("Accessibility & SEO checks", () => {
     await custPage.locator("#register-password").fill("Customer#1234");
     await custPage.locator("#register-confirm-password").fill("Customer#1234");
     await custPage.getByRole("button", { name: "Create account" }).click();
-    await custPage.waitForURL(/\/account/);
+    await custPage.waitForURL(/\/account/, { waitUntil: "commit" });
 
     await custPage.goto(`/products/${productSlug}`);
     await custPage.getByRole("button", { name: /Add to Cart/i }).click();

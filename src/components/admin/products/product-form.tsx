@@ -1590,7 +1590,7 @@ export function ProductForm({
 
       {/* Sticky Save Bar */}
       {!readOnly ? (
-        <div className="relative z-20 flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border border-beige-300 bg-cream-50 px-4 py-3 shadow-[var(--shadow-sheet)] md:sticky md:bottom-3">
+        <div className="relative z-20 mt-8 flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border border-beige-300 bg-cream-50 px-4 py-3 shadow-[var(--shadow-sheet)] md:sticky md:bottom-3">
           <div className="flex flex-wrap items-center gap-2 text-xs">
             {isDirty ? (
               <Badge variant="warning">Unsaved changes</Badge>

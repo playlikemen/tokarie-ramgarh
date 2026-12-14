@@ -56,7 +56,7 @@ test.describe("Admin workflows: product creation visibility and order status tim
     await custPage.locator("#register-password").fill("Customer#1234");
     await custPage.locator("#register-confirm-password").fill("Customer#1234");
     await custPage.getByRole("button", { name: "Create account" }).click();
-    await custPage.waitForURL(/\/account/);
+    await custPage.waitForURL(/\/account/, { waitUntil: "commit" });
 
     await custPage.goto(`/products/${existingSlug}`);
     await custPage.getByRole("button", { name: /Add to Cart/i }).click();
@@ -134,8 +134,16 @@ test.describe("Admin workflows: product creation visibility and order status tim
       .getByLabel("Alt text for image 1")
       .fill("Handcrafted basket preview");
 
-    await adminPage.getByRole("button", { name: "Create Product" }).click();
-    await adminPage.waitForURL(/\/admin\/products\/[0-9a-f-]+$/);
+    const createProductButton = adminPage.getByRole("button", {
+      name: "Create Product",
+    });
+    await createProductButton.evaluate((el) =>
+      el.scrollIntoView({ block: "center", behavior: "instant" }),
+    );
+    await createProductButton.click();
+    await adminPage.waitForURL(/\/admin\/products\/[0-9a-f-]+$/, {
+      waitUntil: "commit",
+    });
 
     // 3. Verify created product appears on storefront /shop?q=...
     await adminPage.goto(`/shop?q=${encodeURIComponent(productName)}`);
