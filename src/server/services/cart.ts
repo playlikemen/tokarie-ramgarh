@@ -124,19 +124,21 @@ export async function mergeGuestCartToUser(
   if (!guestToken) return false;
 
   return await db.transaction(async (tx) => {
-    const [claimedGuest] = await tx
-      .delete(carts)
+    const [guestCart] = await tx
+      .select()
+      .from(carts)
       .where(eq(carts.guestToken, guestToken))
-      .returning();
+      .for("update")
+      .limit(1);
 
-    if (!claimedGuest) {
+    if (!guestCart) {
       return false;
     }
 
     const guestItems = await tx
       .select()
       .from(cartItems)
-      .where(eq(cartItems.cartId, claimedGuest.id));
+      .where(eq(cartItems.cartId, guestCart.id));
 
     let [userCart] = await tx
       .select()
@@ -149,7 +151,7 @@ export async function mergeGuestCartToUser(
         .insert(carts)
         .values({
           userId,
-          couponCode: claimedGuest.couponCode,
+          couponCode: guestCart.couponCode,
         })
         .onConflictDoNothing({ target: carts.userId })
         .returning();
@@ -164,10 +166,10 @@ export async function mergeGuestCartToUser(
           .limit(1);
         userCart = retry!;
       }
-    } else if (!userCart.couponCode && claimedGuest.couponCode) {
+    } else if (!userCart.couponCode && guestCart.couponCode) {
       await tx
         .update(carts)
-        .set({ couponCode: claimedGuest.couponCode, updatedAt: new Date() })
+        .set({ couponCode: guestCart.couponCode, updatedAt: new Date() })
         .where(eq(carts.id, userCart.id));
     }
 
@@ -203,10 +205,11 @@ export async function mergeGuestCartToUser(
         if (available <= 0) continue;
 
         const existing = userByVariant.get(gItem.variantId);
+        const maxQty = Math.min(20, Math.trunc(available));
+        const addQty = Math.max(1, Math.trunc(gItem.quantity));
         const targetQty = Math.min(
-          20,
-          available,
-          (existing?.quantity ?? 0) + gItem.quantity,
+          maxQty,
+          (existing?.quantity ?? 0) + addQty,
         );
         if (targetQty <= 0) continue;
 
@@ -221,7 +224,7 @@ export async function mergeGuestCartToUser(
           .onConflictDoUpdate({
             target: [cartItems.cartId, cartItems.variantId],
             set: {
-              quantity: sql`LEAST(20, ${available}, ${cartItems.quantity} + ${gItem.quantity})`,
+              quantity: sql`LEAST(${sql.raw(String(maxQty))}, ${cartItems.quantity} + ${sql.raw(String(addQty))})`,
               addedPricePaise: stockInfo.pricePaise,
               updatedAt: new Date(),
             },
@@ -229,6 +232,7 @@ export async function mergeGuestCartToUser(
       }
     }
 
+    await tx.delete(carts).where(eq(carts.id, guestCart.id));
     return true;
   });
 }
@@ -355,7 +359,9 @@ export async function addToCartItem(
       })
       .where(eq(cartItems.id, existing.id));
   } else {
-    const cappedInitial = Math.min(20, available, input.quantity);
+    const maxQty = Math.min(20, Math.trunc(available));
+    const addQty = Math.max(1, Math.trunc(input.quantity));
+    const cappedInitial = Math.min(maxQty, addQty);
     await db
       .insert(cartItems)
       .values({
@@ -367,7 +373,7 @@ export async function addToCartItem(
       .onConflictDoUpdate({
         target: [cartItems.cartId, cartItems.variantId],
         set: {
-          quantity: sql`LEAST(20, ${available}, ${cartItems.quantity} + ${input.quantity})`,
+          quantity: sql`LEAST(${sql.raw(String(maxQty))}, ${cartItems.quantity} + ${sql.raw(String(addQty))})`,
           addedPricePaise: variant.pricePaise,
           updatedAt: new Date(),
         },
