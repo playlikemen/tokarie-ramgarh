@@ -63,10 +63,17 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command:
-      'DATABASE_URL="postgres://postgres@/tokrie?host=/tmp" BETTER_AUTH_URL="http://127.0.0.1:3030" NEXT_PUBLIC_APP_URL="http://127.0.0.1:3030" pnpm start -H 127.0.0.1 -p 3030',
+    command: "pnpm start -H 127.0.0.1 -p 3030",
     url: baseURL,
     reuseExistingServer: false,
     timeout: 60_000,
+    env: {
+      ...(process.env.DATABASE_URL
+        ? {}
+        : { DATABASE_URL: "postgres://postgres@/tokrie?host=/tmp" }),
+      BETTER_AUTH_URL: process.env.BETTER_AUTH_URL ?? "http://127.0.0.1:3030",
+      NEXT_PUBLIC_APP_URL:
+        process.env.NEXT_PUBLIC_APP_URL ?? "http://127.0.0.1:3030",
+    },
   },
 });
