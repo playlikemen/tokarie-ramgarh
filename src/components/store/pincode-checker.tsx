@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { CheckCircle2, MapPin, XCircle } from "lucide-react";
+import { useTokrieLocale } from "@/components/store/locale-provider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { formatINR } from "@/lib/money";
@@ -9,6 +10,7 @@ import { checkPincodeAction } from "@/server/actions/pincode";
 import type { PincodeCheckResult } from "@/server/services/pincode";
 
 export function PincodeChecker() {
+  const { t } = useTokrieLocale();
   const [pincode, setPincode] = useState("");
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -36,7 +38,7 @@ export function PincodeChecker() {
     <div className="rounded-[var(--radius-md)] border border-beige-300 bg-cream-50 p-4">
       <div className="flex items-center gap-2 text-sm font-semibold text-ink-900">
         <MapPin className="size-4 text-terracotta-600" aria-hidden="true" />
-        <span>Check Delivery Availability</span>
+        <span>{t.pincode.heading}</span>
       </div>
 
       <form onSubmit={handleSubmit} className="mt-2.5 flex gap-2">
@@ -46,12 +48,12 @@ export function PincodeChecker() {
           maxLength={6}
           value={pincode}
           onChange={(e) => setPincode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-          placeholder="Enter 6-digit PIN code"
-          aria-label="Enter 6-digit PIN code"
+          placeholder={t.pincode.placeholder}
+          aria-label={t.pincode.placeholder}
           className="flex-1"
         />
         <Button type="submit" variant="outline" loading={loading}>
-          Check
+          {t.pincode.check}
         </Button>
       </form>
 
@@ -79,6 +81,13 @@ export function PincodeChecker() {
           )}
           <div className="space-y-1 text-ink-700">
             <p className="font-medium text-ink-900">{result.message}</p>
+            {(result.areaName || result.district || result.state) ? (
+              <p className="text-ink-600">
+                {[result.areaName, result.localityName ? `${result.localityName} Block` : null, result.district, result.state]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </p>
+            ) : null}
             {result.serviceable ? (
               <p className="text-ink-600">
                 {result.etaMinDays !== null && result.etaMaxDays !== null

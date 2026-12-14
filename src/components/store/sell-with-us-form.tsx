@@ -6,7 +6,26 @@ import { Field } from "@/components/shared/field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  CERTIFICATION_TYPE_VALUES,
+  SELLER_CATEGORY_VALUES,
+} from "@/server/validators/seller-submission";
 import { submitSellerApplicationAction } from "@/server/actions/sell-with-us";
+
+const CATEGORY_LABELS: Record<(typeof SELLER_CATEGORY_VALUES)[number], string> = {
+  SHG: "Self Help Group (SHG / Sakhi Mandal)",
+  FPO: "Farmer Producer Organization (FPO)",
+  ARTISAN: "Individual Artisan / Craftsperson",
+  MSME: "Local Micro / Small Enterprise (MSME)",
+  COOPERATIVE: "Producer Cooperative",
+};
+
+const CERT_LABELS: Record<(typeof CERTIFICATION_TYPE_VALUES)[number], string> = {
+  NONE: "None / Applying via Facilitation Desk",
+  FSSAI: "FSSAI Food License / Registration",
+  GI_CRAFTMARK: "Craftmark / GI Tag Certification",
+  HANDLOOM_MARK: "India Handloom Mark",
+};
 
 interface LocalityOption {
   id: string;
@@ -23,9 +42,16 @@ export function SellWithUsForm({ localities }: SellWithUsFormProps) {
   const [contactPerson, setContactPerson] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
+  const [sellerCategory, setSellerCategory] =
+    useState<(typeof SELLER_CATEGORY_VALUES)[number]>("SHG");
+  const [registrationNumber, setRegistrationNumber] = useState("");
+  const [certificationType, setCertificationType] =
+    useState<(typeof CERTIFICATION_TYPE_VALUES)[number]>("NONE");
+  const [certificationNumber, setCertificationNumber] = useState("");
   const [localityId, setLocalityId] = useState("");
   const [localityText, setLocalityText] = useState("");
   const [pincode, setPincode] = useState("");
+  const [pinHint, setPinHint] = useState<string | null>(null);
   const [categoryHint, setCategoryHint] = useState("");
   const [productSummary, setProductSummary] = useState("");
   const [message, setMessage] = useState("");
@@ -46,6 +72,10 @@ export function SellWithUsForm({ localities }: SellWithUsFormProps) {
       contactPerson,
       phone,
       email,
+      sellerCategory,
+      registrationNumber,
+      certificationType,
+      certificationNumber,
       localityId,
       localityText,
       pincode,
@@ -64,6 +94,32 @@ export function SellWithUsForm({ localities }: SellWithUsFormProps) {
     }
 
     setSuccessMsg(res.data.message);
+  }
+
+  function handlePinChange(raw: string) {
+    const cleaned = raw.replace(/\D/g, "").slice(0, 6);
+    setPincode(cleaned);
+    if (cleaned.length !== 6) {
+      setPinHint(null);
+      return;
+    }
+    void fetch(`/api/pincode?pincode=${encodeURIComponent(cleaned)}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!data?.found) return;
+        const area = data.areaName ? `${data.areaName}, ` : "";
+        const loc = data.localityName ? `${data.localityName} Block` : "";
+        if (!localityText.trim() && (area || loc)) {
+          setLocalityText(`${area}${loc}`.replace(/, $/, ""));
+        }
+        if (data.localityId) {
+          setLocalityId(data.localityId);
+        }
+        setPinHint(
+          `Detected ${data.areaName ? `${data.areaName} · ` : ""}${data.localityName ?? data.district}, ${data.state}`,
+        );
+      })
+      .catch(() => undefined);
   }
 
   if (successMsg) {
@@ -176,9 +232,102 @@ export function SellWithUsForm({ localities }: SellWithUsFormProps) {
         </Field>
       </div>
 
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field
+          label="Seller organization type"
+          id="sell-org-type"
+          error={fieldErrors.sellerCategory?.[0]}
+        >
+          <select
+            id="sell-org-type"
+            value={sellerCategory}
+            onChange={(e) =>
+              setSellerCategory(
+                e.target.value as (typeof SELLER_CATEGORY_VALUES)[number],
+              )
+            }
+            className="h-11 w-full rounded-[var(--radius-md)] border border-beige-300 bg-cream-50 px-3 text-sm text-ink-900 focus:border-forest-700 focus:outline-none"
+          >
+            {SELLER_CATEGORY_VALUES.map((val) => (
+              <option key={val} value={val}>
+                {CATEGORY_LABELS[val]}
+              </option>
+            ))}
+          </select>
+        </Field>
+
+        <Field
+          label="Registration / SHG Code / Udyam ID (optional)"
+          id="sell-registration-no"
+          error={fieldErrors.registrationNumber?.[0]}
+        >
+          <Input
+            id="sell-registration-no"
+            value={registrationNumber}
+            onChange={(e) => setRegistrationNumber(e.target.value)}
+            placeholder="e.g., UDYAM-JH-17-0001234 or JSLPS SHG ID"
+          />
+        </Field>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field
+          label="Quality certification"
+          id="sell-cert-type"
+          error={fieldErrors.certificationType?.[0]}
+        >
+          <select
+            id="sell-cert-type"
+            value={certificationType}
+            onChange={(e) =>
+              setCertificationType(
+                e.target.value as (typeof CERTIFICATION_TYPE_VALUES)[number],
+              )
+            }
+            className="h-11 w-full rounded-[var(--radius-md)] border border-beige-300 bg-cream-50 px-3 text-sm text-ink-900 focus:border-forest-700 focus:outline-none"
+          >
+            {CERTIFICATION_TYPE_VALUES.map((val) => (
+              <option key={val} value={val}>
+                {CERT_LABELS[val]}
+              </option>
+            ))}
+          </select>
+        </Field>
+
+        <Field
+          label="Certificate / License number (optional)"
+          id="sell-cert-no"
+          error={fieldErrors.certificationNumber?.[0]}
+        >
+          <Input
+            id="sell-cert-no"
+            value={certificationNumber}
+            onChange={(e) => setCertificationNumber(e.target.value)}
+            placeholder="e.g., 11124000001234"
+            disabled={certificationType === "NONE"}
+          />
+        </Field>
+      </div>
+
       <div className="grid gap-4 sm:grid-cols-3">
         <Field
-          label="Registered Ramgarh Locality"
+          label="PIN Code (auto-detects block)"
+          id="sell-pincode"
+          error={fieldErrors.pincode?.[0]}
+          hint={pinHint ?? undefined}
+        >
+          <Input
+            id="sell-pincode"
+            inputMode="numeric"
+            maxLength={6}
+            value={pincode}
+            onChange={(e) => handlePinChange(e.target.value)}
+            placeholder="e.g., 829122"
+          />
+        </Field>
+
+        <Field
+          label="Ramgarh Block"
           id="sell-locality-select"
           error={fieldErrors.localityId?.[0]}
         >
@@ -188,11 +337,10 @@ export function SellWithUsForm({ localities }: SellWithUsFormProps) {
             onChange={(e) => setLocalityId(e.target.value)}
             className="h-11 w-full rounded-[var(--radius-md)] border border-beige-300 bg-cream-50 px-3 text-sm text-ink-900 focus:border-forest-700 focus:outline-none"
           >
-            <option value="">Select if listed</option>
+            <option value="">Select block</option>
             {localities.map((loc) => (
               <option key={loc.id} value={loc.id}>
                 {loc.name}
-                {loc.isDemo ? " (Demo)" : ""}
               </option>
             ))}
           </select>
@@ -210,21 +358,6 @@ export function SellWithUsForm({ localities }: SellWithUsFormProps) {
             onChange={(e) => setLocalityText(e.target.value)}
             placeholder="e.g., Gola Road, Ramgarh"
             required
-          />
-        </Field>
-
-        <Field
-          label="PIN Code (optional)"
-          id="sell-pincode"
-          error={fieldErrors.pincode?.[0]}
-        >
-          <Input
-            id="sell-pincode"
-            inputMode="numeric"
-            maxLength={6}
-            value={pincode}
-            onChange={(e) => setPincode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-            placeholder="6-digit PIN"
           />
         </Field>
       </div>

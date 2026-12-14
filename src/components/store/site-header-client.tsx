@@ -12,6 +12,10 @@ import {
 } from "lucide-react";
 import { Logo } from "@/components/shared/logo";
 import { useCartCount } from "@/components/store/cart-store";
+import {
+  LanguageToggle,
+  useTokrieLocale,
+} from "@/components/store/locale-provider";
 import { SearchCommand } from "@/components/store/search-command";
 import { Button } from "@/components/ui/button";
 import {
@@ -44,6 +48,7 @@ export function SiteHeaderClient({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [catOpen, setCatOpen] = useState(false);
   const cartState = useCartCount();
+  const { t } = useTokrieLocale();
 
   useEffect(() => {
     const onScroll = () => {
@@ -83,6 +88,9 @@ export function SiteHeaderClient({
             <SheetContent side="left" className="w-80">
               <SheetHeader>
                 <SheetTitle>Browse Ramgarh की Tokrie</SheetTitle>
+                <div className="pt-2">
+                  <LanguageToggle />
+                </div>
               </SheetHeader>
               <nav
                 aria-label="Mobile drawer navigation"
@@ -93,21 +101,21 @@ export function SiteHeaderClient({
                   onClick={() => setMobileMenuOpen(false)}
                   className="rounded-[var(--radius-sm)] px-3 py-2.5 text-ink-900 hover:bg-beige-200"
                 >
-                  Home
+                  {t.nav.home}
                 </Link>
                 <Link
                   href="/shop"
                   onClick={() => setMobileMenuOpen(false)}
                   className="rounded-[var(--radius-sm)] px-3 py-2.5 text-ink-900 hover:bg-beige-200"
                 >
-                  Shop
+                  {t.nav.shop}
                 </Link>
                 <Link
                   href="/categories"
                   onClick={() => setMobileMenuOpen(false)}
                   className="rounded-[var(--radius-sm)] px-3 py-2.5 text-ink-900 hover:bg-beige-200"
                 >
-                  Categories
+                  {t.nav.categories}
                 </Link>
                 <Link
                   href="/search"
@@ -121,28 +129,28 @@ export function SiteHeaderClient({
                   onClick={() => setMobileMenuOpen(false)}
                   className="rounded-[var(--radius-sm)] px-3 py-2.5 text-ink-900 hover:bg-beige-200"
                 >
-                  Local Sellers
+                  {t.nav.sellers}
                 </Link>
                 <Link
                   href="/sell-with-us"
                   onClick={() => setMobileMenuOpen(false)}
                   className="rounded-[var(--radius-sm)] px-3 py-2.5 text-ink-900 hover:bg-beige-200"
                 >
-                  Sell With Us
+                  {t.nav.sellWithUs}
                 </Link>
                 <Link
                   href="/wishlist"
                   onClick={() => setMobileMenuOpen(false)}
                   className="rounded-[var(--radius-sm)] px-3 py-2.5 text-ink-900 hover:bg-beige-200"
                 >
-                  Wishlist
+                  {t.nav.wishlist}
                 </Link>
                 <Link
                   href="/about"
                   onClick={() => setMobileMenuOpen(false)}
                   className="rounded-[var(--radius-sm)] px-3 py-2.5 text-ink-900 hover:bg-beige-200"
                 >
-                  About Us
+                  {t.nav.about}
                 </Link>
                 {userName ? (
                   <>
@@ -211,13 +219,13 @@ export function SiteHeaderClient({
           className="hidden items-center gap-6 text-sm font-medium text-ink-900 lg:flex"
         >
           <Link href="/" className="transition-colors hover:text-forest-700">
-            Home
+            {t.nav.home}
           </Link>
           <Link
             href="/shop"
             className="transition-colors hover:text-forest-700"
           >
-            Shop
+            {t.nav.shop}
           </Link>
 
           <Popover open={catOpen} onOpenChange={setCatOpen}>
@@ -226,7 +234,7 @@ export function SiteHeaderClient({
                 type="button"
                 className="inline-flex cursor-pointer items-center gap-1 text-sm font-medium text-ink-900 transition-colors hover:text-forest-700"
               >
-                <span>Categories</span>
+                <span>{t.nav.categories}</span>
                 <ChevronDown className="size-4" aria-hidden="true" />
               </button>
             </PopoverTrigger>
@@ -236,14 +244,14 @@ export function SiteHeaderClient({
             >
               <div className="mb-3 flex items-center justify-between border-b border-beige-300 pb-2">
                 <p className="font-display text-base text-ink-900">
-                  Browse Categories
+                  {t.nav.browseCategories}
                 </p>
                 <Link
                   href="/categories"
                   onClick={() => setCatOpen(false)}
                   className="text-xs font-semibold text-forest-700 hover:underline"
                 >
-                  All categories
+                  {t.nav.allCategories}
                 </Link>
               </div>
               <div className="grid grid-cols-2 gap-3">
@@ -271,23 +279,26 @@ export function SiteHeaderClient({
             href="/sellers"
             className="transition-colors hover:text-forest-700"
           >
-            Local Sellers
+            {t.nav.sellers}
           </Link>
           <Link
             href="/sell-with-us"
             className="transition-colors hover:text-forest-700"
           >
-            Sell With Us
+            {t.nav.sellWithUs}
           </Link>
           <Link
             href="/about"
             className="transition-colors hover:text-forest-700"
           >
-            About Us
+            {t.nav.about}
           </Link>
         </nav>
 
         <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+          <div className="hidden md:block">
+            <LanguageToggle />
+          </div>
           <SearchCommand />
           <Link
             href="/wishlist"

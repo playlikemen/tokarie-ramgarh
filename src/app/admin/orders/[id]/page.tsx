@@ -59,6 +59,7 @@ async function AdminOrderDetailContent({
     payments: detail.payments.map((p) => ({
       ...p,
       capturedAt: p.capturedAt ? p.capturedAt.toISOString() : null,
+      settledAt: p.settledAt ? p.settledAt.toISOString() : null,
       createdAt: p.createdAt.toISOString(),
     })),
     refunds: detail.refunds.map((r) => ({

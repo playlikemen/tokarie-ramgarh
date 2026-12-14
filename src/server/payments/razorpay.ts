@@ -124,6 +124,9 @@ export async function markPaymentCaptured(params: {
   razorpayPaymentId: string;
   razorpaySignature?: string | null;
   amountPaise?: number;
+  gatewayMethod?: string | null;
+  utrReference?: string | null;
+  gatewayFeePaise?: number;
   rawPayload?: Record<string, unknown>;
 }): Promise<{
   alreadyCaptured: boolean;
@@ -212,6 +215,9 @@ export async function markPaymentCaptured(params: {
         razorpayPaymentId: params.razorpayPaymentId,
         razorpaySignature:
           params.razorpaySignature ?? payment.razorpaySignature,
+        gatewayMethod: params.gatewayMethod ?? payment.gatewayMethod,
+        utrReference: params.utrReference ?? payment.utrReference,
+        gatewayFeePaise: params.gatewayFeePaise ?? payment.gatewayFeePaise,
         raw: params.rawPayload ?? payment.raw,
         capturedAt: now,
         updatedAt: now,

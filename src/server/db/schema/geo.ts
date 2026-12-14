@@ -47,6 +47,9 @@ export const deliveryZones = pgTable("delivery_zones", {
   localityId: uuid("locality_id").references(() => localities.id, {
     onDelete: "set null",
   }),
+  areaName: text("area_name"),
+  district: text("district").notNull().default("Ramgarh"),
+  state: text("state").notNull().default("Jharkhand"),
   isServiceable: boolean("is_serviceable").notNull().default(true),
   codAvailable: boolean("cod_available").notNull().default(true),
   etaMinDays: integer("eta_min_days").notNull().default(2),

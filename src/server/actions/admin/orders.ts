@@ -7,6 +7,7 @@ import { requireStaff } from "@/server/auth/guards";
 import { assertCan } from "@/server/rbac/can";
 import {
   bulkMarkOrdersPacked,
+  reconcileAdminPayment,
   refundAdminOrder,
   transitionAdminOrderStatus,
   updateAdminOrderNotes,
@@ -14,6 +15,7 @@ import {
 } from "@/server/services/admin-orders";
 import {
   bulkMarkPackedSchema,
+  reconcilePaymentSchema,
   refundOrderSchema,
   transitionAdminOrderStatusSchema,
   updateOrderNotesSchema,
@@ -96,6 +98,19 @@ export const refundAdminOrderAction = action(
     revalidatePath(`/admin/orders/${input.orderId}/invoice`);
     revalidatePath("/account/orders");
     revalidatePath(`/account/orders/${input.orderId}`);
+    return res;
+  },
+);
+
+export const reconcileAdminPaymentAction = action(
+  reconcilePaymentSchema,
+  async (input) => {
+    const hdrs = await headers();
+    const ctx = await requireStaff(hdrs);
+    assertCan(ctx, "orders.update_status");
+
+    const res = await reconcileAdminPayment(ctx, input);
+    revalidatePath(`/admin/orders/${input.orderId}`);
     return res;
   },
 );

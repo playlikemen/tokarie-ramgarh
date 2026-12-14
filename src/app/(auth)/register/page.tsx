@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { RegisterForm } from "@/components/auth/register-form";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getSession } from "@/server/auth/guards";
+import { features } from "@/server/config";
 import { sanitizeNextPath } from "@/server/validators/account";
 
 export const metadata: Metadata = {
@@ -24,7 +25,13 @@ async function RegisterContent({
     redirect(nextPath);
   }
 
-  return <RegisterForm nextPath={nextPath} />;
+  return (
+    <RegisterForm
+      nextPath={nextPath}
+      googleOAuthEnabled={features.googleOAuth}
+      microsoftOAuthEnabled={features.microsoftOAuth}
+    />
+  );
 }
 
 export default function RegisterPage({

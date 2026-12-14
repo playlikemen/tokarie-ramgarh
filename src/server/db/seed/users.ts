@@ -143,7 +143,7 @@ export async function seedUsers(
           district: spec.address.district,
           state: spec.address.state,
           pincode: spec.address.pincode,
-          localityId: localityIds.get("demo-town") ?? null,
+          localityId: localityIds.get("ramgarh-block") ?? null,
           isDefault: true,
         });
       }

@@ -5,7 +5,7 @@ export const storeSettingsValueSchema = z
     name: z.string().min(1).default("Tokrie Ramgarh"),
     tagline: z.string().min(1).default("Ramgarh ka apna local bazaar."),
     logoUrl: z.string().nullable().optional(),
-    supportEmail: z.string().default("support@example.com"),
+    supportEmail: z.string().default("support@tokrie.in"),
     supportPhone: z.string().default(""),
     address: z.string().default(""),
     gstin: z.string().optional().default(""),

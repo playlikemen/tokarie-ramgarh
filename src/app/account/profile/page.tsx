@@ -1,9 +1,14 @@
+import { eq } from "drizzle-orm";
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { LinkedAccountsCard } from "@/components/account/linked-accounts-card";
 import { ProfileForms } from "@/components/account/profile-forms";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requireUserPage } from "@/server/auth/guards";
+import { features } from "@/server/config";
+import { db } from "@/server/db/client";
+import { account } from "@/server/db/schema/auth";
 
 export const metadata: Metadata = {
   title: "Profile & Security",
@@ -12,6 +17,11 @@ export const metadata: Metadata = {
 
 async function ProfileContent() {
   const user = await requireUserPage("/account/profile");
+  const linked = await db
+    .select({ providerId: account.providerId })
+    .from(account)
+    .where(eq(account.userId, user.id));
+  const providers = Array.from(new Set(linked.map((a) => a.providerId)));
 
   return (
     <div className="space-y-6">
@@ -32,6 +42,12 @@ async function ProfileContent() {
         initialName={user.name}
         email={user.email}
         initialPhone={user.phone ?? ""}
+      />
+
+      <LinkedAccountsCard
+        providers={providers}
+        googleEnabled={features.googleOAuth}
+        microsoftEnabled={features.microsoftOAuth}
       />
     </div>
   );

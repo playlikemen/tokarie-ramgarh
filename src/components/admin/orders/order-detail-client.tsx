@@ -25,11 +25,13 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { formatINR, paiseToRupees, rupeesToPaise } from "@/lib/money";
 import {
+  reconcileAdminPaymentAction,
   refundAdminOrderAction,
   transitionAdminOrderStatusAction,
   updateAdminOrderNotesAction,
   updateAdminOrderShippingAction,
 } from "@/server/actions/admin/orders";
+import { SETTLEMENT_STATUS_VALUES } from "@/server/validators/admin-orders";
 import type { ShippingAddressSnapshot } from "@/server/db/schema/orders";
 import type { OrderStatus } from "@/server/services/order-status";
 
@@ -94,6 +96,13 @@ export interface SerializedOrderDetail {
     currency: string;
     razorpayOrderId: string | null;
     razorpayPaymentId: string | null;
+    gatewayMethod: string | null;
+    utrReference: string | null;
+    gatewayFeePaise: number;
+    settlementStatus: string;
+    settlementReference: string | null;
+    settledAt: string | null;
+    reconciliationNotes: string | null;
     failureCode: string | null;
     failureReason: string | null;
     capturedAt: string | null;
@@ -468,40 +477,15 @@ export function OrderDetailClient({ detail }: { detail: SerializedOrderDetail })
                 ) : (
                   <div className="space-y-2">
                     {payments.map((p) => (
-                      <div
+                      <PaymentReconcileCard
                         key={p.id}
-                        className="rounded-[var(--radius-sm)] border border-beige-300 bg-cream-100 p-3 text-xs"
-                      >
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <div className="flex items-center gap-2">
-                            <StatusBadge status={p.status} />
-                            <span className="font-semibold text-ink-900 tabular-nums">
-                              {formatINR(p.amountPaise)}
-                            </span>
-                          </div>
-                          <span className="text-ink-500 tabular-nums">
-                            {dtFormatter.format(new Date(p.createdAt))}
-                          </span>
-                        </div>
-                        <div className="mt-1.5 space-y-0.5 text-ink-600">
-                          {p.razorpayOrderId ? (
-                            <p>Gateway Order: {p.razorpayOrderId}</p>
-                          ) : null}
-                          {p.razorpayPaymentId ? (
-                            <p>Gateway Payment: {p.razorpayPaymentId}</p>
-                          ) : null}
-                          {p.refundedPaise > 0 ? (
-                            <p className="tabular-nums">
-                              Refunded on payment: {formatINR(p.refundedPaise)}
-                            </p>
-                          ) : null}
-                          {p.failureReason ? (
-                            <p className="text-danger-600">
-                              Failure: {p.failureReason}
-                            </p>
-                          ) : null}
-                        </div>
-                      </div>
+                        orderId={order.id}
+                        payment={p}
+                        canReconcile={
+                          permissions.canUpdateStatus || permissions.canRefund
+                        }
+                        onReconciled={() => router.refresh()}
+                      />
                     ))}
                   </div>
                 )}
@@ -974,6 +958,264 @@ export function OrderDetailClient({ detail }: { detail: SerializedOrderDetail })
           ) : null}
         </div>
       </div>
+    </div>
+  );
+}
+
+const SETTLEMENT_BADGE_TONE: Record<string, string> = {
+  unsettled: "bg-beige-200 text-ink-700",
+  settled: "bg-forest-100 text-forest-800",
+  reconciled: "bg-forest-700 text-cream-50",
+  mismatch: "bg-danger-100 text-danger-700",
+};
+
+function PaymentReconcileCard({
+  orderId,
+  payment,
+  canReconcile,
+  onReconciled,
+}: {
+  orderId: string;
+  payment: SerializedOrderDetail["payments"][number];
+  canReconcile: boolean;
+  onReconciled: () => void;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [isPending, startTransition] = useTransition();
+  const [utrReference, setUtrReference] = useState(payment.utrReference ?? "");
+  const [gatewayMethod, setGatewayMethod] = useState(
+    payment.gatewayMethod ?? "",
+  );
+  const [settlementStatus, setSettlementStatus] = useState<
+    (typeof SETTLEMENT_STATUS_VALUES)[number]
+  >(
+    (SETTLEMENT_STATUS_VALUES as readonly string[]).includes(
+      payment.settlementStatus,
+    )
+      ? (payment.settlementStatus as (typeof SETTLEMENT_STATUS_VALUES)[number])
+      : "unsettled",
+  );
+  const [settlementReference, setSettlementReference] = useState(
+    payment.settlementReference ?? "",
+  );
+  const [gatewayFeeRupees, setGatewayFeeRupees] = useState(
+    payment.gatewayFeePaise > 0
+      ? String(paiseToRupees(payment.gatewayFeePaise))
+      : "",
+  );
+  const [reconciliationNotes, setReconciliationNotes] = useState(
+    payment.reconciliationNotes ?? "",
+  );
+
+  function handleSave(e: React.FormEvent) {
+    e.preventDefault();
+    const feePaise =
+      gatewayFeeRupees.trim().length > 0
+        ? rupeesToPaise(Number(gatewayFeeRupees))
+        : 0;
+    if (Number.isNaN(feePaise) || feePaise < 0) {
+      toast.error("Gateway fee must be a valid non-negative rupee amount.");
+      return;
+    }
+
+    startTransition(async () => {
+      const res = await reconcileAdminPaymentAction({
+        orderId,
+        paymentId: payment.id,
+        utrReference: utrReference.trim() || null,
+        gatewayMethod: gatewayMethod.trim() || null,
+        settlementStatus,
+        settlementReference: settlementReference.trim() || null,
+        gatewayFeePaise: feePaise,
+        reconciliationNotes: reconciliationNotes.trim() || null,
+      });
+      if (!res.ok) {
+        toast.error(res.error.message);
+        return;
+      }
+      toast.success("Payment UTR and settlement details updated.");
+      setEditing(false);
+      onReconciled();
+    });
+  }
+
+  return (
+    <div className="rounded-[var(--radius-sm)] border border-beige-300 bg-cream-100 p-3 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <StatusBadge status={payment.status} />
+          <span className="font-semibold text-ink-900 tabular-nums">
+            {formatINR(payment.amountPaise)}
+          </span>
+          <span
+            className={`rounded-full px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide ${
+              SETTLEMENT_BADGE_TONE[payment.settlementStatus] ??
+              SETTLEMENT_BADGE_TONE.unsettled
+            }`}
+          >
+            {payment.settlementStatus}
+          </span>
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="text-ink-500 tabular-nums">
+            {dtFormatter.format(new Date(payment.createdAt))}
+          </span>
+          {canReconcile ? (
+            <button
+              type="button"
+              onClick={() => setEditing((v) => !v)}
+              className="font-medium text-forest-700 hover:underline"
+            >
+              {editing ? "Close" : "Reconcile UTR"}
+            </button>
+          ) : null}
+        </div>
+      </div>
+
+      <div className="mt-1.5 space-y-0.5 text-ink-600">
+        {payment.gatewayMethod ? (
+          <p>
+            Method: <span className="uppercase">{payment.gatewayMethod}</span>
+          </p>
+        ) : null}
+        {payment.razorpayOrderId ? (
+          <p>Gateway Order: {payment.razorpayOrderId}</p>
+        ) : null}
+        {payment.razorpayPaymentId ? (
+          <p>Gateway Payment: {payment.razorpayPaymentId}</p>
+        ) : null}
+        {payment.utrReference ? (
+          <p className="font-mono text-ink-900">
+            Bank UTR: {payment.utrReference}
+          </p>
+        ) : null}
+        {payment.settlementReference ? (
+          <p className="font-mono text-ink-800">
+            Settlement Batch: {payment.settlementReference}
+          </p>
+        ) : null}
+        {payment.gatewayFeePaise > 0 ? (
+          <p className="tabular-nums">
+            Gateway Fee: {formatINR(payment.gatewayFeePaise)}
+          </p>
+        ) : null}
+        {payment.settledAt ? (
+          <p className="tabular-nums">
+            Settled At: {dtFormatter.format(new Date(payment.settledAt))}
+          </p>
+        ) : null}
+        {payment.reconciliationNotes ? (
+          <p>Note: {payment.reconciliationNotes}</p>
+        ) : null}
+        {payment.refundedPaise > 0 ? (
+          <p className="tabular-nums">
+            Refunded on payment: {formatINR(payment.refundedPaise)}
+          </p>
+        ) : null}
+        {payment.failureReason ? (
+          <p className="text-danger-600">Failure: {payment.failureReason}</p>
+        ) : null}
+      </div>
+
+      {editing ? (
+        <form
+          onSubmit={handleSave}
+          className="mt-3 grid gap-2 border-t border-beige-300 pt-3 sm:grid-cols-2"
+        >
+          <div className="space-y-1">
+            <label className="block text-[11px] font-medium text-ink-700">
+              Bank / UPI UTR Reference
+            </label>
+            <Input
+              value={utrReference}
+              onChange={(e) => setUtrReference(e.target.value)}
+              placeholder="e.g. 432198765432"
+              className="h-8 text-xs font-mono"
+            />
+          </div>
+          <div className="space-y-1">
+            <label className="block text-[11px] font-medium text-ink-700">
+              Gateway Method
+            </label>
+            <Input
+              value={gatewayMethod}
+              onChange={(e) => setGatewayMethod(e.target.value)}
+              placeholder="upi / card / netbanking"
+              className="h-8 text-xs"
+            />
+          </div>
+          <div className="space-y-1">
+            <label className="block text-[11px] font-medium text-ink-700">
+              Settlement Status
+            </label>
+            <select
+              value={settlementStatus}
+              onChange={(e) =>
+                setSettlementStatus(
+                  e.target.value as (typeof SETTLEMENT_STATUS_VALUES)[number],
+                )
+              }
+              className="h-8 w-full rounded-[var(--radius-sm)] border border-beige-300 bg-cream-50 px-2 text-xs text-ink-900"
+            >
+              {SETTLEMENT_STATUS_VALUES.map((st) => (
+                <option key={st} value={st}>
+                  {formatStatusName(st)}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="space-y-1">
+            <label className="block text-[11px] font-medium text-ink-700">
+              Settlement Batch ID
+            </label>
+            <Input
+              value={settlementReference}
+              onChange={(e) => setSettlementReference(e.target.value)}
+              placeholder="settle_..."
+              className="h-8 text-xs font-mono"
+            />
+          </div>
+          <div className="space-y-1">
+            <label className="block text-[11px] font-medium text-ink-700">
+              Gateway Fee (₹)
+            </label>
+            <Input
+              type="number"
+              step="0.01"
+              min="0"
+              value={gatewayFeeRupees}
+              onChange={(e) => setGatewayFeeRupees(e.target.value)}
+              placeholder="0.00"
+              className="h-8 text-xs tabular-nums"
+            />
+          </div>
+          <div className="space-y-1 sm:col-span-2">
+            <label className="block text-[11px] font-medium text-ink-700">
+              Reconciliation Notes
+            </label>
+            <Input
+              value={reconciliationNotes}
+              onChange={(e) => setReconciliationNotes(e.target.value)}
+              placeholder="Payout verification remarks..."
+              className="h-8 text-xs"
+            />
+          </div>
+          <div className="flex items-center justify-end gap-2 sm:col-span-2">
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              onClick={() => setEditing(false)}
+              disabled={isPending}
+            >
+              Cancel
+            </Button>
+            <Button type="submit" size="sm" variant="primary" disabled={isPending}>
+              {isPending ? "Saving..." : "Save Reconciliation"}
+            </Button>
+          </div>
+        </form>
+      ) : null}
     </div>
   );
 }

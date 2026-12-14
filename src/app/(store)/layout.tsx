@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { AnnouncementBar } from "@/components/store/announcement-bar";
 import { CartHydrator } from "@/components/store/cart-hydrator";
 import { Footer } from "@/components/store/footer";
+import { LocaleProvider } from "@/components/store/locale-provider";
 import { MobileBottomNav } from "@/components/store/mobile-bottom-nav";
 import { SiteHeader } from "@/components/store/site-header";
 import { WishlistHydrator } from "@/components/store/wishlist-hydrator";
@@ -36,35 +37,37 @@ export default async function StoreLayout({
   ]);
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <Suspense fallback={null}>
-        <WishlistHydrator />
-      </Suspense>
+    <LocaleProvider>
+      <div className="flex min-h-screen flex-col">
+        <Suspense fallback={null}>
+          <WishlistHydrator />
+        </Suspense>
 
-      <Suspense fallback={null}>
-        <CartHydrator />
-      </Suspense>
+        <Suspense fallback={null}>
+          <CartHydrator />
+        </Suspense>
 
-      <Suspense fallback={null}>
-        <AnnouncementSlot />
-      </Suspense>
+        <Suspense fallback={null}>
+          <AnnouncementSlot />
+        </Suspense>
 
-      <SiteHeader />
+        <SiteHeader />
 
-      <main id="main-content" className="flex-1 pb-20 lg:pb-0">
-        {children}
-      </main>
+        <main id="main-content" className="flex-1 pb-20 lg:pb-0">
+          {children}
+        </main>
 
-      <Footer
-        store={store}
-        social={social}
-        categories={categories}
-        localities={localities}
-      />
+        <Footer
+          store={store}
+          social={social}
+          categories={categories}
+          localities={localities}
+        />
 
-      <Suspense fallback={null}>
-        <MobileBottomNav />
-      </Suspense>
-    </div>
+        <Suspense fallback={null}>
+          <MobileBottomNav />
+        </Suspense>
+      </div>
+    </LocaleProvider>
   );
 }

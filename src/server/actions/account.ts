@@ -16,6 +16,7 @@ import {
   createUserAddress,
   deleteUserAddress,
   setDefaultUserAddress,
+  updateUserAddress,
 } from "@/server/services/addresses";
 import {
   markAllNotificationsRead,
@@ -31,7 +32,7 @@ import {
   requestReturnOrderSchema,
   updateProfileSchema,
 } from "@/server/validators/account";
-import { checkoutAddressSchema } from "@/server/validators/checkout";
+import { checkoutAddressSchema, updateCheckoutAddressSchema } from "@/server/validators/checkout";
 
 export const updateProfileAction = action(
   updateProfileSchema,
@@ -110,6 +111,26 @@ export const saveAddressAction = action(
     revalidatePath("/account/addresses");
     revalidatePath("/checkout");
     return saved;
+  },
+);
+
+export const updateAddressAction = action(
+  updateCheckoutAddressSchema,
+  async (input) => {
+    const hdrs = await headers();
+    const user = await requireUser(hdrs);
+    const ip = getClientIpFromHeaders(hdrs);
+    await enforceRateLimit("account.save_address", `${user.id}:${ip}`, {
+      limit: 20,
+      windowSeconds: 60,
+    });
+
+    const { addressId, ...rest } = input;
+    const updated = await updateUserAddress(user.id, addressId, rest);
+    revalidatePath("/account");
+    revalidatePath("/account/addresses");
+    revalidatePath("/checkout");
+    return updated;
   },
 );
 

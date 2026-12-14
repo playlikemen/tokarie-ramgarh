@@ -84,20 +84,25 @@ describe("PDP, Wishlist, Reviews, Sellers, Localities, and Forms", () => {
   });
 
   it("checks PIN codes honestly against delivery_zones", async () => {
-    const unknown = await checkPincodeServiceability("829122");
+    const preseeded = await checkPincodeServiceability("829122");
+    expect(preseeded.serviceable).toBe(true);
+    expect(preseeded.areaName).toBe("Ramgarh Cantonment");
+
+    const unknown = await checkPincodeServiceability("829198");
     expect(unknown.serviceable).toBe(false);
     expect(unknown.etaMinDays).toBeNull();
 
     const [loc] = await db
       .select({ id: localities.id })
       .from(localities)
-      .where(eq(localities.slug, "demo-town"))
+      .where(eq(localities.slug, "ramgarh-block"))
       .limit(1);
 
     await db.insert(deliveryZones).values([
       {
-        pincode: "829122",
+        pincode: "829197",
         localityId: loc!.id,
+        areaName: "Test Serviceable Cluster",
         isServiceable: true,
         codAvailable: true,
         etaMinDays: 2,
@@ -114,7 +119,7 @@ describe("PDP, Wishlist, Reviews, Sellers, Localities, and Forms", () => {
       },
     ]);
 
-    const serviceable = await checkPincodeServiceability("829122");
+    const serviceable = await checkPincodeServiceability("829197");
     expect(serviceable.serviceable).toBe(true);
     expect(serviceable.codAvailable).toBe(true);
     expect(serviceable.etaMinDays).toBe(2);
@@ -248,7 +253,7 @@ describe("PDP, Wishlist, Reviews, Sellers, Localities, and Forms", () => {
     const sellersList = await listActiveSellers();
     expect(sellersList.length).toBeGreaterThan(0);
 
-    const locDetail = await getLocalityDetailBySlug("demo-block-a");
+    const locDetail = await getLocalityDetailBySlug("patratu");
     expect(locDetail.status).toBe("found");
     if (locDetail.status === "found") {
       expect(locDetail.locality.products.length).toBeGreaterThan(0);

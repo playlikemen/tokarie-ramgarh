@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
+import { OAuthButtons } from "@/components/auth/oauth-buttons";
 import { Field } from "@/components/shared/field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,6 +15,8 @@ import { registerSchema, sanitizeNextPath } from "@/server/validators/account";
 
 interface RegisterFormProps {
   nextPath: string;
+  googleOAuthEnabled?: boolean;
+  microsoftOAuthEnabled?: boolean;
 }
 
 function mapSignUpError(err: {
@@ -34,7 +37,11 @@ function mapSignUpError(err: {
   return err.message ?? "Could not create your account. Please try again.";
 }
 
-export function RegisterForm({ nextPath }: RegisterFormProps) {
+export function RegisterForm({
+  nextPath,
+  googleOAuthEnabled = false,
+  microsoftOAuthEnabled = false,
+}: RegisterFormProps) {
   const router = useRouter();
   const safeNext = sanitizeNextPath(nextPath, "/account");
 
@@ -299,6 +306,19 @@ export function RegisterForm({ nextPath }: RegisterFormProps) {
           Create account
         </Button>
       </form>
+
+      <div className="space-y-3">
+        <div className="relative flex items-center py-1">
+          <div className="flex-1 border-t border-beige-300" />
+          <span className="px-3 text-xs font-medium text-ink-500">or continue with</span>
+          <div className="flex-1 border-t border-beige-300" />
+        </div>
+        <OAuthButtons
+          callbackURL={safeNext}
+          googleEnabled={googleOAuthEnabled}
+          microsoftEnabled={microsoftOAuthEnabled}
+        />
+      </div>
 
       <p className="border-t border-beige-300 pt-4 text-center text-sm text-ink-600">
         Already have an account?{" "}

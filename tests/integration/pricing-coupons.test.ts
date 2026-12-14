@@ -43,18 +43,34 @@ describe("Pricing & Coupons Engine", () => {
     const [loc] = await db
       .select({ id: localities.id })
       .from(localities)
-      .where(eq(localities.slug, "demo-town"))
+      .where(eq(localities.slug, "ramgarh-block"))
       .limit(1);
 
-    await db.insert(deliveryZones).values({
-      pincode: "829122",
-      localityId: loc!.id,
-      isServiceable: true,
-      codAvailable: true,
-      etaMinDays: 2,
-      etaMaxDays: 4,
-      shippingFeePaise: 3000,
-    });
+    await db
+      .insert(deliveryZones)
+      .values({
+        pincode: "829122",
+        localityId: loc!.id,
+        isServiceable: true,
+        codAvailable: true,
+        etaMinDays: 2,
+        etaMaxDays: 4,
+        shippingFeePaise: 3000,
+      })
+      .onConflictDoUpdate({
+        target: deliveryZones.pincode,
+        set: {
+          localityId: loc!.id,
+          isServiceable: true,
+          codAvailable: true,
+          etaMinDays: 2,
+          etaMaxDays: 4,
+          shippingFeePaise: 3000,
+        },
+      });
+
+    // Ensure customer1 starts with zero prior orders before testing WELCOME10 first-order eligibility.
+    await db.delete(orders).where(eq(orders.userId, customer!.id));
 
     const variants = await db
       .select({

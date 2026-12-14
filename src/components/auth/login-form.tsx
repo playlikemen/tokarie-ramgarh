@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Eye, EyeOff, ShieldCheck, UserCheck } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
+import { OAuthButtons } from "@/components/auth/oauth-buttons";
 import { Field } from "@/components/shared/field";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -25,6 +26,8 @@ export interface DemoLoginAccount {
 interface LoginFormProps {
   nextPath: string;
   hasExplicitNext?: boolean;
+  googleOAuthEnabled?: boolean;
+  microsoftOAuthEnabled?: boolean;
   demoAccounts?: DemoLoginAccount[];
   demoPassword?: string;
 }
@@ -53,6 +56,8 @@ function mapSignInError(err: {
 export function LoginForm({
   nextPath,
   hasExplicitNext = false,
+  googleOAuthEnabled = false,
+  microsoftOAuthEnabled = false,
   demoAccounts = [],
   demoPassword,
 }: LoginFormProps) {
@@ -237,6 +242,19 @@ export function LoginForm({
           Sign in
         </Button>
       </form>
+
+      <div className="space-y-3">
+        <div className="relative flex items-center py-1">
+          <div className="flex-1 border-t border-beige-300" />
+          <span className="px-3 text-xs font-medium text-ink-500">or sign in with</span>
+          <div className="flex-1 border-t border-beige-300" />
+        </div>
+        <OAuthButtons
+          callbackURL={safeNext}
+          googleEnabled={googleOAuthEnabled}
+          microsoftEnabled={microsoftOAuthEnabled}
+        />
+      </div>
 
       <p className="border-t border-beige-300 pt-4 text-center text-sm text-ink-600">
         New to Tokrie Ramgarh?{" "}

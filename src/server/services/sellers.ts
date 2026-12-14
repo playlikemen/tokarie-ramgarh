@@ -281,6 +281,14 @@ export async function createSellerSubmission(
       contactPerson: input.contactPerson,
       phone: input.phone,
       email: input.email ? input.email.toLowerCase() : null,
+      sellerCategory: input.sellerCategory ?? "SHG",
+      registrationNumber: input.registrationNumber
+        ? input.registrationNumber
+        : null,
+      certificationType: input.certificationType ?? "NONE",
+      certificationNumber: input.certificationNumber
+        ? input.certificationNumber
+        : null,
       localityText: input.localityText,
       localityId: verifiedLocalityId,
       pincode: input.pincode ? input.pincode : null,

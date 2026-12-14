@@ -29,6 +29,13 @@
       "when": 1796966112134,
       "tag": "0003_product_external_links",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797250000000,
+      "tag": "0004_qa_and_payments",
+      "breakpoints": true
     }
   ]
 }

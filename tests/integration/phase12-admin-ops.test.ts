@@ -419,6 +419,15 @@ describe("Phase 12 — Admin Sellers, Content, Settings, Staff, Roles & Audit", 
     const aboutPage = await getContentPageBySlug("about");
     expect(aboutPage?.body).toContain("Updated launch-ready About story");
 
+    const faqMarkerRes = await updateContentPageAction({
+      slug: "faq",
+      title: "Frequently Asked Questions",
+      body: "[[REPLACE BEFORE LAUNCH]] Draft FAQ entry for warning detection.",
+      seoTitle: "FAQ",
+      seoDescription: "FAQ description.",
+    });
+    expect(faqMarkerRes.ok).toBe(true);
+
     const overview = await getAdminContentOverview();
     expect(
       overview.replaceWarnings.some((w) => w.keyOrSlug === "about"),
@@ -433,7 +442,7 @@ describe("Phase 12 — Admin Sellers, Content, Settings, Staff, Roles & Audit", 
 
     const csv = [
       "pincode,isServiceable,codAvailable,etaMinDays,etaMaxDays,shippingFeePaise",
-      "829122,true,true,2,4,3900",
+      "829195,true,true,2,4,3900",
       "invalidpin,true,true,2,4,3900",
       "829117,true,false,5,3,4900",
     ].join("\n");

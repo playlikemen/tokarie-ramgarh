@@ -95,5 +95,13 @@ export const orderIdActionSchema = z
   .strict();
 
 export type CheckoutAddressInput = z.infer<typeof checkoutAddressSchema>;
+
+export const updateCheckoutAddressSchema = checkoutAddressSchema
+  .extend({
+    addressId: z.string().uuid("Invalid address identifier."),
+  })
+  .strict();
+
+export type UpdateCheckoutAddressInput = z.infer<typeof updateCheckoutAddressSchema>;
 export type PlaceOrderInput = z.infer<typeof placeOrderSchema>;
 export type VerifyRazorpayInput = z.infer<typeof verifyRazorpaySchema>;

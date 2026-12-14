@@ -109,6 +109,85 @@ export async function createUserAddress(
   });
 }
 
+export async function updateUserAddress(
+  userId: string,
+  addressId: string,
+  input: CheckoutAddressInput,
+): Promise<SavedAddressItem> {
+  let verifiedLocalityId: string | null = null;
+  if (input.localityId && input.localityId.trim() !== "") {
+    const [loc] = await db
+      .select({ id: localities.id })
+      .from(localities)
+      .where(eq(localities.id, input.localityId))
+      .limit(1);
+    verifiedLocalityId = loc?.id ?? null;
+  }
+
+  return db.transaction(async (tx) => {
+    const [existing] = await tx
+      .select({ id: userAddresses.id })
+      .from(userAddresses)
+      .where(
+        and(eq(userAddresses.id, addressId), eq(userAddresses.userId, userId)),
+      )
+      .limit(1);
+
+    if (!existing) {
+      throw AppError.notFound("Address not found.");
+    }
+
+    if (input.isDefault) {
+      await tx
+        .update(userAddresses)
+        .set({ isDefault: false, updatedAt: new Date() })
+        .where(eq(userAddresses.userId, userId));
+    }
+
+    const [updated] = await tx
+      .update(userAddresses)
+      .set({
+        label: input.label,
+        fullName: input.fullName,
+        phone: input.phone,
+        line1: input.line1,
+        line2: input.line2 || null,
+        landmark: input.landmark || null,
+        city: input.city,
+        district: input.district,
+        state: input.state,
+        pincode: input.pincode,
+        localityId: verifiedLocalityId,
+        isDefault: input.isDefault ?? false,
+        updatedAt: new Date(),
+      })
+      .where(
+        and(eq(userAddresses.id, addressId), eq(userAddresses.userId, userId)),
+      )
+      .returning({
+        id: userAddresses.id,
+        label: userAddresses.label,
+        fullName: userAddresses.fullName,
+        phone: userAddresses.phone,
+        line1: userAddresses.line1,
+        line2: userAddresses.line2,
+        landmark: userAddresses.landmark,
+        city: userAddresses.city,
+        district: userAddresses.district,
+        state: userAddresses.state,
+        pincode: userAddresses.pincode,
+        localityId: userAddresses.localityId,
+        isDefault: userAddresses.isDefault,
+      });
+
+    if (!updated) {
+      throw new Error("Failed to update shipping address.");
+    }
+
+    return updated;
+  });
+}
+
 export async function deleteUserAddress(
   userId: string,
   addressId: string,

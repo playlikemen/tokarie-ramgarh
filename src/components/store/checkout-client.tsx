@@ -9,6 +9,7 @@ import {
   Banknote,
   CreditCard,
   MapPin,
+  Pencil,
   Plus,
   ShoppingBag,
 } from "lucide-react";
@@ -29,6 +30,7 @@ import {
   retryRazorpayPaymentAction,
   saveCheckoutAddressAction,
   switchOrderToCodAction,
+  updateCheckoutAddressAction,
   verifyRazorpayPaymentAction,
 } from "@/server/actions/checkout";
 import type { SavedAddressItem } from "@/server/services/addresses";
@@ -56,6 +58,7 @@ interface RazorpayWindow {
     description: string;
     order_id: string;
     prefill: { name: string; email: string; contact: string };
+    method?: { upi?: boolean; card?: boolean; netbanking?: boolean; wallet?: boolean };
     theme: { color: string };
     handler: (resp: RazorpaySuccessResponse) => void;
     modal?: { ondismiss?: () => void };
@@ -85,6 +88,8 @@ export function CheckoutClient({
   const [showNewAddressForm, setShowNewAddressForm] = useState(
     initialAddresses.length === 0,
   );
+  const [editingAddressId, setEditingAddressId] = useState<string | null>(null);
+  const [pinStatusHint, setPinStatusHint] = useState<string | null>(null);
   const [quote, setQuote] = useState<QuoteResult>(initialQuote);
   const [couponInput, setCouponInput] = useState(initialQuote.coupon?.code ?? "");
   const [deliveryInstructions, setDeliveryInstructions] = useState("");
@@ -129,12 +134,69 @@ export function CheckoutClient({
     void refreshQuote(addr.pincode);
   }
 
+  function resetAddressForm() {
+    setEditingAddressId(null);
+    setPinStatusHint(null);
+    setAddrErrors({});
+    setAddrLabel("Home");
+    setAddrFullName("");
+    setAddrPhone("");
+    setAddrLine1("");
+    setAddrLine2("");
+    setAddrLandmark("");
+    setAddrCity("");
+    setAddrDistrict("Ramgarh");
+    setAddrState("Jharkhand");
+    setAddrPincode("");
+  }
+
+  function startEditCheckoutAddress(addr: SavedAddressItem) {
+    setEditingAddressId(addr.id);
+    setPinStatusHint(null);
+    setAddrErrors({});
+    setAddrLabel(addr.label);
+    setAddrFullName(addr.fullName);
+    setAddrPhone(addr.phone);
+    setAddrLine1(addr.line1);
+    setAddrLine2(addr.line2 ?? "");
+    setAddrLandmark(addr.landmark ?? "");
+    setAddrCity(addr.city);
+    setAddrDistrict(addr.district);
+    setAddrState(addr.state);
+    setAddrPincode(addr.pincode);
+    setShowNewAddressForm(true);
+  }
+
+  async function handleCheckoutPincodeChange(raw: string) {
+    const clean = raw.replace(/\D/g, "").slice(0, 6);
+    setAddrPincode(clean);
+    if (clean.length < 6) {
+      setPinStatusHint(null);
+      return;
+    }
+    try {
+      const resp = await fetch(`/api/pincode?pincode=${encodeURIComponent(clean)}`);
+      const json = (await resp.json()) as {
+        ok: boolean;
+        data?: { areaName: string | null; district: string | null; state: string | null; message: string };
+      };
+      if (resp.ok && json.ok && json.data) {
+        if (json.data.areaName) setAddrCity(json.data.areaName);
+        if (json.data.district) setAddrDistrict(json.data.district);
+        if (json.data.state) setAddrState(json.data.state);
+        setPinStatusHint(json.data.message);
+      }
+    } catch {
+      // ignore offline
+    }
+  }
+
   async function handleSaveNewAddress(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setSavingAddress(true);
     setAddrErrors({});
 
-    const res = await saveCheckoutAddressAction({
+    const payload = {
       label: addrLabel,
       fullName: addrFullName,
       phone: addrPhone,
@@ -145,8 +207,12 @@ export function CheckoutClient({
       district: addrDistrict,
       state: addrState,
       pincode: addrPincode,
-      isDefault: addresses.length === 0,
-    });
+      isDefault: editingAddressId ? addresses.find((a) => a.id === editingAddressId)?.isDefault ?? false : addresses.length === 0,
+    };
+
+    const res = editingAddressId
+      ? await updateCheckoutAddressAction({ addressId: editingAddressId, ...payload })
+      : await saveCheckoutAddressAction(payload);
 
     setSavingAddress(false);
 
@@ -156,18 +222,15 @@ export function CheckoutClient({
       return;
     }
 
-    const updated = [res.data, ...addresses];
+    const updated = editingAddressId
+      ? addresses.map((a) => (a.id === res.data.id ? res.data : a))
+      : [res.data, ...addresses];
     setAddresses(updated);
     setSelectedAddressId(res.data.id);
     setShowNewAddressForm(false);
-    setAddrFullName("");
-    setAddrPhone("");
-    setAddrLine1("");
-    setAddrLine2("");
-    setAddrLandmark("");
-    setAddrCity("");
-    setAddrPincode("");
-    toast.success("Shipping address saved");
+    const wasEditing = Boolean(editingAddressId);
+    resetAddressForm();
+    toast.success(wasEditing ? "Shipping address updated" : "Shipping address saved");
     await refreshQuote(res.data.pincode);
   }
 
@@ -201,6 +264,7 @@ export function CheckoutClient({
       description: `Order ${params.orderNumber}`,
       order_id: params.gateway.razorpayOrderId,
       prefill: params.gateway.prefill,
+      method: { upi: true, card: true, netbanking: true, wallet: false },
       theme: { color: "#1A4D3E" },
       handler: async (resp) => {
         const verifyRes = await verifyRazorpayPaymentAction({
@@ -426,7 +490,10 @@ export function CheckoutClient({
                 type="button"
                 variant="outline"
                 size="sm"
-                onClick={() => setShowNewAddressForm((v) => !v)}
+                onClick={() => {
+                  if (showNewAddressForm) resetAddressForm();
+                  setShowNewAddressForm((v) => !v);
+                }}
               >
                 <Plus className="size-4" aria-hidden="true" />
                 <span>{showNewAddressForm ? "Hide form" : "Add new address"}</span>
@@ -460,7 +527,21 @@ export function CheckoutClient({
                             {addr.fullName}
                           </span>
                         </div>
-                        <Badge variant="outline">{addr.label}</Badge>
+                        <div className="flex items-center gap-1.5">
+                          <Badge variant="outline">{addr.label}</Badge>
+                          <button
+                            type="button"
+                            onClick={(ev) => {
+                              ev.preventDefault();
+                              ev.stopPropagation();
+                              startEditCheckoutAddress(addr);
+                            }}
+                            className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-medium text-forest-700 hover:bg-forest-100"
+                          >
+                            <Pencil className="size-3" aria-hidden="true" />
+                            <span>Edit</span>
+                          </button>
+                        </div>
                       </div>
                       <p className="pl-6 text-xs text-ink-700">
                         {addr.line1}
@@ -486,7 +567,7 @@ export function CheckoutClient({
                 className="space-y-4 rounded-[var(--radius-md)] border border-beige-300 bg-beige-200/30 p-4"
               >
                 <p className="text-sm font-semibold text-ink-900">
-                  New Shipping Address
+                  {editingAddressId ? "Edit Shipping Address" : "New Shipping Address"}
                 </p>
                 <div className="grid gap-3 sm:grid-cols-3">
                   <Field id="addr-label" label="Label" error={addrErrors.label?.[0]} required>
@@ -575,13 +656,16 @@ export function CheckoutClient({
                       inputMode="numeric"
                       maxLength={6}
                       value={addrPincode}
-                      onChange={(e) =>
-                        setAddrPincode(e.target.value.replace(/\D/g, "").slice(0, 6))
-                      }
+                      onChange={(e) => void handleCheckoutPincodeChange(e.target.value)}
                       required
                     />
                   </Field>
                 </div>
+                {pinStatusHint ? (
+                  <p className="text-xs font-medium text-forest-700" aria-live="polite">
+                    {pinStatusHint}
+                  </p>
+                ) : null}
 
                 <Field id="addr-landmark" label="Landmark (optional)">
                   <Input
@@ -590,9 +674,23 @@ export function CheckoutClient({
                   />
                 </Field>
 
-                <Button type="submit" variant="primary" loading={savingAddress}>
-                  Save & Use Address
-                </Button>
+                <div className="flex flex-wrap gap-2">
+                  <Button type="submit" variant="primary" loading={savingAddress}>
+                    {editingAddressId ? "Save Changes & Use Address" : "Save & Use Address"}
+                  </Button>
+                  {editingAddressId ? (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => {
+                        setShowNewAddressForm(false);
+                        resetAddressForm();
+                      }}
+                    >
+                      Cancel
+                    </Button>
+                  ) : null}
+                </div>
               </form>
             ) : null}
           </section>

@@ -126,18 +126,31 @@ describe("Phase 11 — Admin Orders, Invoice, CSV Export, Customers, Coupons & R
     const [loc] = await db
       .select({ id: localities.id })
       .from(localities)
-      .where(eq(localities.slug, "demo-town"))
+      .where(eq(localities.slug, "ramgarh-block"))
       .limit(1);
 
-    await db.insert(deliveryZones).values({
-      pincode: "829122",
-      localityId: loc!.id,
-      isServiceable: true,
-      codAvailable: true,
-      etaMinDays: 2,
-      etaMaxDays: 4,
-      shippingFeePaise: 4000,
-    });
+    await db
+      .insert(deliveryZones)
+      .values({
+        pincode: "829122",
+        localityId: loc!.id,
+        isServiceable: true,
+        codAvailable: true,
+        etaMinDays: 2,
+        etaMaxDays: 4,
+        shippingFeePaise: 4000,
+      })
+      .onConflictDoUpdate({
+        target: deliveryZones.pincode,
+        set: {
+          localityId: loc!.id,
+          isServiceable: true,
+          codAvailable: true,
+          etaMinDays: 2,
+          etaMaxDays: 4,
+          shippingFeePaise: 4000,
+        },
+      });
 
     await seedOrders();
   });

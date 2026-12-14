@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
-import { SafeMarkdown } from "@/components/shared/safe-markdown";
+import { ContentDisclosure } from "@/components/store/content-disclosure";
 import { Badge } from "@/components/ui/badge";
 import { env } from "@/env";
 import { getContentPageBySlug } from "@/server/services/content";
@@ -52,9 +52,7 @@ export async function ContentPageView({ slug, children }: ContentPageViewProps) 
         <h1 className="text-h1 text-ink-900">{page.title}</h1>
       </header>
 
-      <article className="rounded-[var(--radius-lg)] border border-beige-300 bg-cream-50 p-6 shadow-[var(--shadow-card)] sm:p-8">
-        <SafeMarkdown content={cleanBody} />
-      </article>
+      <ContentDisclosure markdown={cleanBody} />
 
       {children}
     </div>

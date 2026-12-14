@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Mukta, Young_Serif } from "next/font/google";
+import { JetBrains_Mono, Noto_Sans_Devanagari, Plus_Jakarta_Sans, Young_Serif } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import "./globals.css";
@@ -11,10 +11,24 @@ const youngSerif = Young_Serif({
   display: "swap",
 });
 
-const mukta = Mukta({
+const plusJakarta = Plus_Jakarta_Sans({
   weight: ["400", "500", "600", "700"],
-  subsets: ["latin", "devanagari"],
-  variable: "--font-mukta",
+  subsets: ["latin"],
+  variable: "--font-jakarta",
+  display: "swap",
+});
+
+const notoDevanagari = Noto_Sans_Devanagari({
+  weight: ["400", "500", "600", "700"],
+  subsets: ["devanagari"],
+  variable: "--font-devanagari",
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  weight: ["400", "500", "600"],
+  subsets: ["latin"],
+  variable: "--font-mono-source",
   display: "swap",
 });
 
@@ -73,7 +87,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${youngSerif.variable} ${mukta.variable} h-full font-sans`}
+      className={`${youngSerif.variable} ${plusJakarta.variable} ${notoDevanagari.variable} ${jetbrainsMono.variable} h-full font-sans`}
     >
       <body className="min-h-full flex flex-col bg-cream-100 text-ink-900 font-sans antialiased">
         <TooltipProvider>

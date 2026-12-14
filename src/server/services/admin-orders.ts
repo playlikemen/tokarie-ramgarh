@@ -41,6 +41,7 @@ import {
   adminOrderListQuerySchema,
   type AdminOrderListQuery,
   type BulkMarkPackedInput,
+  type ReconcilePaymentInput,
   type RefundOrderInput,
   type TransitionAdminOrderStatusInput,
   type UpdateOrderNotesInput,
@@ -394,6 +395,13 @@ export async function getAdminOrderDetail(ctx: StaffContext, orderId: string) {
       currency: p.currency,
       razorpayOrderId: p.razorpayOrderId,
       razorpayPaymentId: p.razorpayPaymentId,
+      gatewayMethod: p.gatewayMethod,
+      utrReference: p.utrReference,
+      gatewayFeePaise: p.gatewayFeePaise,
+      settlementStatus: p.settlementStatus,
+      settlementReference: p.settlementReference,
+      settledAt: p.settledAt,
+      reconciliationNotes: p.reconciliationNotes,
       failureCode: p.failureCode,
       failureReason: p.failureReason,
       capturedAt: p.capturedAt,
@@ -1149,4 +1157,78 @@ export async function createAdminOrdersCsvExport(
     rowCount,
     stream,
   };
+}
+
+export async function reconcileAdminPayment(
+  ctx: StaffContext,
+  input: ReconcilePaymentInput,
+) {
+  return db.transaction(async (tx) => {
+    const [existing] = await tx
+      .select()
+      .from(payments)
+      .where(
+        and(
+          eq(payments.id, input.paymentId),
+          eq(payments.orderId, input.orderId),
+        ),
+      )
+      .limit(1);
+
+    if (!existing) {
+      throw AppError.notFound("Payment record for this order");
+    }
+
+    const isSettled =
+      input.settlementStatus === "settled" ||
+      input.settlementStatus === "reconciled";
+
+    const nextSettledAt = isSettled
+      ? (existing.settledAt ?? new Date())
+      : null;
+
+    const [updated] = await tx
+      .update(payments)
+      .set({
+        utrReference: input.utrReference ?? null,
+        gatewayMethod: input.gatewayMethod ?? existing.gatewayMethod ?? null,
+        settlementStatus: input.settlementStatus,
+        settlementReference: input.settlementReference ?? null,
+        gatewayFeePaise:
+          input.gatewayFeePaise !== undefined
+            ? input.gatewayFeePaise
+            : existing.gatewayFeePaise,
+        settledAt: nextSettledAt,
+        reconciliationNotes: input.reconciliationNotes ?? null,
+        updatedAt: new Date(),
+      })
+      .where(eq(payments.id, existing.id))
+      .returning();
+
+    await audit(tx, ctx, {
+      action: "payment.reconciled",
+      entityType: "payment",
+      entityId: existing.id,
+      before: {
+        orderId: existing.orderId,
+        utrReference: existing.utrReference,
+        gatewayMethod: existing.gatewayMethod,
+        settlementStatus: existing.settlementStatus,
+        settlementReference: existing.settlementReference,
+        gatewayFeePaise: existing.gatewayFeePaise,
+        reconciliationNotes: existing.reconciliationNotes,
+      },
+      after: {
+        orderId: existing.orderId,
+        utrReference: updated.utrReference,
+        gatewayMethod: updated.gatewayMethod,
+        settlementStatus: updated.settlementStatus,
+        settlementReference: updated.settlementReference,
+        gatewayFeePaise: updated.gatewayFeePaise,
+        reconciliationNotes: updated.reconciliationNotes,
+      },
+    });
+
+    return updated;
+  });
 }

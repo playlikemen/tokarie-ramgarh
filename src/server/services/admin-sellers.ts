@@ -601,6 +601,10 @@ export interface AdminSubmissionRow {
   contactPerson: string;
   phone: string;
   email: string | null;
+  sellerCategory: string | null;
+  registrationNumber: string | null;
+  certificationType: string | null;
+  certificationNumber: string | null;
   localityText: string;
   localityId: string | null;
   localityName: string | null;
@@ -649,6 +653,10 @@ export async function listSellerSubmissions(params: {
         contactPerson: sellerSubmissions.contactPerson,
         phone: sellerSubmissions.phone,
         email: sellerSubmissions.email,
+        sellerCategory: sellerSubmissions.sellerCategory,
+        registrationNumber: sellerSubmissions.registrationNumber,
+        certificationType: sellerSubmissions.certificationType,
+        certificationNumber: sellerSubmissions.certificationNumber,
         localityText: sellerSubmissions.localityText,
         localityId: sellerSubmissions.localityId,
         localityName: localities.name,

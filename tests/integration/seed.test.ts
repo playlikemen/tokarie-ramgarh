@@ -76,7 +76,7 @@ describe("Seed script idempotency and RBAC mapping", () => {
     expect(sellerCount1).toBe(6);
     expect(userCount1).toBe(5);
     expect(couponCount1).toBe(3);
-    expect(localityCount1).toBe(4);
+    expect(localityCount1).toBe(7);
     expect(testimonialCount1).toBe(3);
     expect(categoryCount1).toBeGreaterThan(25);
     expect(variantCount1).toBeGreaterThanOrEqual(36);

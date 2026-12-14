@@ -19,7 +19,7 @@ import {
   verifyPaymentSignature,
 } from "@/server/payments/razorpay";
 import { enforceRateLimit } from "@/server/rate-limit";
-import { createUserAddress } from "@/server/services/addresses";
+import { createUserAddress, updateUserAddress } from "@/server/services/addresses";
 import {
   getCheckoutSuccessOrder,
   placeOrder,
@@ -31,6 +31,7 @@ import {
   checkoutAddressSchema,
   orderIdActionSchema,
   placeOrderSchema,
+  updateCheckoutAddressSchema,
   verifyRazorpaySchema,
 } from "@/server/validators/checkout";
 
@@ -120,6 +121,19 @@ export const saveCheckoutAddressAction = action(
     revalidatePath("/checkout");
     revalidatePath("/account/addresses");
     return saved;
+  },
+);
+
+export const updateCheckoutAddressAction = action(
+  updateCheckoutAddressSchema,
+  async (input) => {
+    const hdrs = await headers();
+    const user = await requireUser(hdrs);
+    const { addressId, ...rest } = input;
+    const updated = await updateUserAddress(user.id, addressId, rest);
+    revalidatePath("/checkout");
+    revalidatePath("/account/addresses");
+    return updated;
   },
 );
 

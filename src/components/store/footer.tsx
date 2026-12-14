@@ -1,8 +1,9 @@
 import { cacheLife } from "next/cache";
-import Link from "next/link";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { Logo } from "@/components/shared/logo";
 import { TokriPattern } from "@/components/shared/tokri-pattern";
+import { FooterDirectory } from "@/components/store/footer-directory";
+import { LanguageToggle } from "@/components/store/locale-provider";
 import type { CategorySummary } from "@/server/services/catalog";
 import type { LocalitySummary } from "@/server/services/sellers";
 import type {
@@ -111,107 +112,27 @@ export async function Footer({
             ) : null}
           </div>
 
-          <div className="md:col-span-2">
-            <h2 className="font-sans text-xs font-semibold tracking-[0.06em] text-cream-100/70 uppercase">
-              Categories
-            </h2>
-            <ul className="mt-3 space-y-2 text-sm text-cream-100/85">
-              {categories.slice(0, 6).map((cat) => (
-                <li key={cat.id}>
-                  <Link
-                    href={`/categories/${cat.slug}`}
-                    className="hover:text-cream-50 hover:underline underline-offset-4"
-                  >
-                    {cat.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+          <div className="md:col-span-5">
+            <FooterDirectory categories={categories} localities={localities} />
           </div>
 
-          <div className="md:col-span-3">
-            <h2 className="font-sans text-xs font-semibold tracking-[0.06em] text-cream-100/70 uppercase">
-              Marketplace & Help
-            </h2>
-            <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm text-cream-100/85 sm:grid-cols-1">
-              <li>
-                <Link href="/sellers" className="hover:text-cream-50 hover:underline underline-offset-4">
-                  Local Sellers
-                </Link>
-              </li>
-              <li>
-                <Link href="/sell-with-us" className="hover:text-cream-50 hover:underline underline-offset-4">
-                  Sell With Us
-                </Link>
-              </li>
-              <li>
-                <Link href="/about" className="hover:text-cream-50 hover:underline underline-offset-4">
-                  About Us
-                </Link>
-              </li>
-              <li>
-                <Link href="/faq" className="hover:text-cream-50 hover:underline underline-offset-4">
-                  FAQ
-                </Link>
-              </li>
-              <li>
-                <Link href="/shipping-policy" className="hover:text-cream-50 hover:underline underline-offset-4">
-                  Shipping Policy
-                </Link>
-              </li>
-              <li>
-                <Link href="/return-policy" className="hover:text-cream-50 hover:underline underline-offset-4">
-                  Return Policy
-                </Link>
-              </li>
-              <li>
-                <Link href="/privacy" className="hover:text-cream-50 hover:underline underline-offset-4">
-                  Privacy Policy
-                </Link>
-              </li>
-              <li>
-                <Link href="/terms" className="hover:text-cream-50 hover:underline underline-offset-4">
-                  Terms
-                </Link>
-              </li>
-              <li>
-                <Link href="/contact" className="hover:text-cream-50 hover:underline underline-offset-4">
-                  Contact Us
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          <div className="md:col-span-3">
-            <h2 className="font-sans text-xs font-semibold tracking-[0.06em] text-cream-100/70 uppercase">
-              Stay in the loop
-            </h2>
-            <p className="mt-3 mb-4 text-sm text-cream-100/80">
-              Receive updates when new verified Ramgarh producers and seasonal
-              collections go live.
-            </p>
-            <NewsletterForm tone="dark" />
-          </div>
-        </div>
-
-        {localities.length > 0 ? (
-          <div className="mt-8 border-t border-forest-800 pt-6">
-            <p className="text-xs font-semibold tracking-[0.06em] text-cream-100/70 uppercase">
-              Shop by locality
-            </p>
-            <div className="mt-2.5 flex flex-wrap gap-2">
-              {localities.map((loc) => (
-                <Link
-                  key={loc.id}
-                  href={`/localities/${loc.slug}`}
-                  className="rounded-full border border-forest-700 px-3 py-1 text-xs text-cream-100/85 hover:bg-forest-800 hover:text-cream-50"
-                >
-                  {loc.name}
-                </Link>
-              ))}
+          <div className="space-y-4 md:col-span-3">
+            <div>
+              <h2 className="font-sans text-xs font-semibold tracking-[0.06em] text-cream-100/70 uppercase">
+                Stay in the loop
+              </h2>
+              <p className="mt-2.5 mb-3 text-sm text-cream-100/80">
+                Receive updates when new verified Ramgarh producers and seasonal
+                collections go live.
+              </p>
+              <NewsletterForm tone="dark" />
+            </div>
+            <div className="flex items-center justify-between gap-2 pt-2">
+              <span className="text-xs text-cream-100/70">Language</span>
+              <LanguageToggle tone="dark" />
             </div>
           </div>
-        ) : null}
+        </div>
 
         <div className="mt-10 flex flex-col gap-2 border-t border-forest-800 pt-6 text-xs text-cream-100/70 sm:flex-row sm:items-center sm:justify-between">
           <p>

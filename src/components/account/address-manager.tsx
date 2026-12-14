@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { MapPin, Plus, Star, Trash2 } from "lucide-react";
+import { MapPin, Pencil, Plus, Star, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -23,6 +23,7 @@ import {
   deleteAddressAction,
   saveAddressAction,
   setDefaultAddressAction,
+  updateAddressAction,
 } from "@/server/actions/account";
 import type { SavedAddressItem } from "@/server/services/addresses";
 import { checkoutAddressSchema } from "@/server/validators/checkout";
@@ -38,6 +39,8 @@ export function AddressManager({ initialAddresses }: AddressManagerProps) {
   const [showForm, setShowForm] = useState(initialAddresses.length === 0);
   const [saving, setSaving] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [pinLookupMsg, setPinLookupMsg] = useState<string | null>(null);
   const [confirmDeleteAddr, setConfirmDeleteAddr] =
     useState<SavedAddressItem | null>(null);
 
@@ -53,6 +56,73 @@ export function AddressManager({ initialAddresses }: AddressManagerProps) {
   const [pincode, setPincode] = useState("");
   const [isDefault, setIsDefault] = useState(initialAddresses.length === 0);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
+
+  function resetForm() {
+    setEditingId(null);
+    setPinLookupMsg(null);
+    setFieldErrors({});
+    setLabel("Home");
+    setFullName("");
+    setPhone("");
+    setLine1("");
+    setLine2("");
+    setLandmark("");
+    setCity("");
+    setDistrict("Ramgarh");
+    setState("Jharkhand");
+    setPincode("");
+    setIsDefault(false);
+  }
+
+  function startEditAddress(addr: SavedAddressItem) {
+    setEditingId(addr.id);
+    setPinLookupMsg(null);
+    setFieldErrors({});
+    setLabel(addr.label);
+    setFullName(addr.fullName);
+    setPhone(addr.phone);
+    setLine1(addr.line1);
+    setLine2(addr.line2 ?? "");
+    setLandmark(addr.landmark ?? "");
+    setCity(addr.city);
+    setDistrict(addr.district);
+    setState(addr.state);
+    setPincode(addr.pincode);
+    setIsDefault(addr.isDefault);
+    setShowForm(true);
+  }
+
+  async function handlePincodeChange(raw: string) {
+    const clean = raw.replace(/\D/g, "").slice(0, 6);
+    setPincode(clean);
+    if (clean.length < 6) {
+      setPinLookupMsg(null);
+      return;
+    }
+    try {
+      const resp = await fetch(`/api/pincode?pincode=${encodeURIComponent(clean)}`);
+      const json = (await resp.json()) as {
+        ok: boolean;
+        data?: {
+          serviceable: boolean;
+          areaName: string | null;
+          localityName: string | null;
+          district: string | null;
+          state: string | null;
+          message: string;
+        };
+      };
+      if (resp.ok && json.ok && json.data) {
+        if (json.data.areaName && !city.trim()) setCity(json.data.areaName);
+        else if (json.data.areaName) setCity(json.data.areaName);
+        if (json.data.district) setDistrict(json.data.district);
+        if (json.data.state) setState(json.data.state);
+        setPinLookupMsg(json.data.message);
+      }
+    } catch {
+      // ignore offline lookup errors cleanly
+    }
+  }
 
   async function handleSaveAddress(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -82,7 +152,9 @@ export function AddressManager({ initialAddresses }: AddressManagerProps) {
     }
 
     setSaving(true);
-    const res = await saveAddressAction(parsed.data);
+    const res = editingId
+      ? await updateAddressAction({ addressId: editingId, ...parsed.data })
+      : await saveAddressAction(parsed.data);
     setSaving(false);
 
     if (!res.ok) {
@@ -93,25 +165,17 @@ export function AddressManager({ initialAddresses }: AddressManagerProps) {
 
     const saved = res.data;
     setAddresses((prev) => {
+      const filtered = editingId ? prev.filter((a) => a.id !== editingId) : prev;
       const base = saved.isDefault
-        ? prev.map((a) => ({ ...a, isDefault: false }))
-        : prev;
+        ? filtered.map((a) => ({ ...a, isDefault: false }))
+        : filtered;
       return [saved, ...base];
     });
 
     setShowForm(false);
-    setLabel("Home");
-    setFullName("");
-    setPhone("");
-    setLine1("");
-    setLine2("");
-    setLandmark("");
-    setCity("");
-    setDistrict("Ramgarh");
-    setState("Jharkhand");
-    setPincode("");
-    setIsDefault(false);
-    toast.success("Address saved.");
+    const wasEditing = Boolean(editingId);
+    resetForm();
+    toast.success(wasEditing ? "Delivery address updated." : "Address saved.");
     router.refresh();
   }
 
@@ -174,7 +238,7 @@ export function AddressManager({ initialAddresses }: AddressManagerProps) {
           noValidate
         >
           <h2 className="font-display text-xl text-ink-900">
-            New Delivery Address
+            {editingId ? "Edit Delivery Address" : "New Delivery Address"}
           </h2>
 
           <div className="grid gap-4 sm:grid-cols-3">
@@ -295,14 +359,17 @@ export function AddressManager({ initialAddresses }: AddressManagerProps) {
                 inputMode="numeric"
                 maxLength={6}
                 value={pincode}
-                onChange={(e) =>
-                  setPincode(e.target.value.replace(/\D/g, "").slice(0, 6))
-                }
+                onChange={(e) => void handlePincodeChange(e.target.value)}
                 placeholder="829122"
                 required
               />
             </Field>
           </div>
+          {pinLookupMsg ? (
+            <p className="text-xs font-medium text-forest-700" aria-live="polite">
+              {pinLookupMsg}
+            </p>
+          ) : null}
 
           <Field
             id="acc-addr-landmark"
@@ -325,13 +392,16 @@ export function AddressManager({ initialAddresses }: AddressManagerProps) {
 
           <div className="flex flex-wrap gap-3">
             <Button type="submit" variant="primary" loading={saving}>
-              Save Address
+              {editingId ? "Save Changes" : "Save Address"}
             </Button>
             {addresses.length > 0 ? (
               <Button
                 type="button"
                 variant="outline"
-                onClick={() => setShowForm(false)}
+                onClick={() => {
+                  setShowForm(false);
+                  resetForm();
+                }}
               >
                 Cancel
               </Button>
@@ -390,6 +460,17 @@ export function AddressManager({ initialAddresses }: AddressManagerProps) {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2 border-t border-beige-300 pt-3">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={isBusy}
+                    onClick={() => startEditAddress(addr)}
+                  >
+                    <Pencil className="size-3.5" aria-hidden="true" />
+                    <span>Edit</span>
+                  </Button>
+
                   {!addr.isDefault ? (
                     <Button
                       type="button"

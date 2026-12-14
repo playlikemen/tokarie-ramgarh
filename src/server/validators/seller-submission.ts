@@ -1,5 +1,20 @@
 import { z } from "zod";
 
+export const SELLER_CATEGORY_VALUES = [
+  "SHG",
+  "FPO",
+  "ARTISAN",
+  "MSME",
+  "COOPERATIVE",
+] as const;
+
+export const CERTIFICATION_TYPE_VALUES = [
+  "NONE",
+  "FSSAI",
+  "GI_CRAFTMARK",
+  "HANDLOOM_MARK",
+] as const;
+
 export const sellerSubmissionSchema = z
   .object({
     businessName: z
@@ -20,6 +35,23 @@ export const sellerSubmissionSchema = z
       .string()
       .trim()
       .email("Enter a valid email address.")
+      .optional()
+      .or(z.literal("")),
+    sellerCategory: z.enum(SELLER_CATEGORY_VALUES).optional().default("SHG"),
+    registrationNumber: z
+      .string()
+      .trim()
+      .max(100, "Registration / Udyam / SHG code is too long.")
+      .optional()
+      .or(z.literal("")),
+    certificationType: z
+      .enum(CERTIFICATION_TYPE_VALUES)
+      .optional()
+      .default("NONE"),
+    certificationNumber: z
+      .string()
+      .trim()
+      .max(100, "Certification number is too long.")
       .optional()
       .or(z.literal("")),
     localityText: z
@@ -59,4 +91,4 @@ export const sellerSubmissionSchema = z
   })
   .strict();
 
-export type SellerSubmissionInput = z.infer<typeof sellerSubmissionSchema>;
+export type SellerSubmissionInput = z.input<typeof sellerSubmissionSchema>;

@@ -19,6 +19,14 @@ interface RazorpayWebhookPayload {
         id?: string;
         order_id?: string;
         amount?: number;
+        method?: string;
+        fee?: number;
+        acquirer_data?: {
+          rrn?: string;
+          upi_transaction_id?: string;
+          bank_transaction_id?: string;
+          auth_code?: string;
+        };
         error_code?: string;
         error_description?: string;
       };
@@ -96,10 +104,21 @@ export async function POST(req: Request) {
         paymentEntity?.amount ?? parsed.payload?.order?.entity?.amount;
 
       if (rzOrderId && rzPaymentId) {
+        const acq = paymentEntity?.acquirer_data;
+        const utr =
+          acq?.rrn ||
+          acq?.upi_transaction_id ||
+          acq?.bank_transaction_id ||
+          acq?.auth_code ||
+          null;
         await markPaymentCaptured({
           razorpayOrderId: rzOrderId,
           razorpayPaymentId: rzPaymentId,
           amountPaise,
+          gatewayMethod: paymentEntity?.method ?? null,
+          utrReference: utr,
+          gatewayFeePaise:
+            typeof paymentEntity?.fee === "number" ? paymentEntity.fee : undefined,
           rawPayload: parsed as Record<string, unknown>,
         });
       }

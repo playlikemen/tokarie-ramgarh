@@ -28,7 +28,7 @@ const DEMO_SELLERS: DemoSellerSeed[] = [
     description: "Small-batch pantry pickles, spice blends, and festive snacks.",
     story:
       "Sample seller profile for testing storefront and admin workflows. Replace with verified local business story before launch.",
-    localitySlug: "demo-block-a",
+    localitySlug: "patratu",
     profileImageUrl: "/images/products/mango-pickle.jpg",
     status: "active",
     verification: "verified",
@@ -43,7 +43,7 @@ const DEMO_SELLERS: DemoSellerSeed[] = [
     description: "Unpolished grains, millets, oilseeds, and dried kitchen roots.",
     story:
       "Sample seller profile representing agricultural listings. Replace with real producer records before launch.",
-    localitySlug: "demo-block-b",
+    localitySlug: "gola",
     profileImageUrl: "/images/products/grain-taster-pack.jpg",
     status: "active",
     verification: "verified",
@@ -58,7 +58,7 @@ const DEMO_SELLERS: DemoSellerSeed[] = [
     description: "Woven bamboo baskets, clay vessels, and handcrafted home decor.",
     story:
       "Sample seller profile showcasing handicraft categories. Replace with verified artisan records before launch.",
-    localitySlug: "demo-town",
+    localitySlug: "chitarpur",
     profileImageUrl: "/images/products/bamboo-tray.jpg",
     status: "active",
     verification: "verified",
@@ -73,7 +73,7 @@ const DEMO_SELLERS: DemoSellerSeed[] = [
     description: "Everyday cotton weaves, handloom stoles, and table linens.",
     story:
       "Sample seller profile for textiles and clothing listings. Replace with real weaver records before launch.",
-    localitySlug: "demo-town",
+    localitySlug: "chitarpur",
     profileImageUrl: "/images/products/cotton-gamcha.jpg",
     status: "active",
     verification: "verified",
@@ -88,7 +88,7 @@ const DEMO_SELLERS: DemoSellerSeed[] = [
     description: "Raw honey, stitched leafware, beeswax, and herbal home care.",
     story:
       "Sample unverified seller profile to exercise verification states in admin.",
-    localitySlug: "demo-block-a",
+    localitySlug: "patratu",
     profileImageUrl: "/images/products/forest-honey.jpg",
     status: "active",
     verification: "unverified",
@@ -103,7 +103,7 @@ const DEMO_SELLERS: DemoSellerSeed[] = [
     description: "Gift boxes and festive assortments (inactive demo record).",
     story:
       "Sample inactive seller record for admin filtering and status testing.",
-    localitySlug: "demo-block-b",
+    localitySlug: "gola",
     profileImageUrl: "/images/products/pantry-gift-tokri.jpg",
     status: "inactive",
     verification: "unverified",

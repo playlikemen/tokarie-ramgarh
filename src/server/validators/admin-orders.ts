@@ -187,4 +187,25 @@ export type UpdateOrderShippingInput = z.infer<
   typeof updateOrderShippingSchema
 >;
 export type UpdateOrderNotesInput = z.infer<typeof updateOrderNotesSchema>;
+export const SETTLEMENT_STATUS_VALUES = [
+  "unsettled",
+  "settled",
+  "reconciled",
+  "mismatch",
+] as const;
+
+export const reconcilePaymentSchema = z
+  .object({
+    orderId: z.string().uuid("Invalid order identifier."),
+    paymentId: z.string().uuid("Invalid payment identifier."),
+    utrReference: optionalNullableText(120),
+    gatewayMethod: optionalNullableText(40),
+    settlementStatus: z.enum(SETTLEMENT_STATUS_VALUES),
+    settlementReference: optionalNullableText(120),
+    gatewayFeePaise: z.coerce.number().int().min(0).max(10_000_000).optional(),
+    reconciliationNotes: optionalNullableText(1000),
+  })
+  .strict();
+
+export type ReconcilePaymentInput = z.infer<typeof reconcilePaymentSchema>;
 export type RefundOrderInput = z.infer<typeof refundOrderSchema>;

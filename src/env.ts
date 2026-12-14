@@ -53,6 +53,12 @@ export const env = createEnv({
     WHATSAPP_PROVIDER: optionalNonEmpty,
     WHATSAPP_API_KEY: optionalNonEmpty,
 
+    GOOGLE_CLIENT_ID: optionalNonEmpty,
+    GOOGLE_CLIENT_SECRET: optionalNonEmpty,
+    MICROSOFT_CLIENT_ID: optionalNonEmpty,
+    MICROSOFT_CLIENT_SECRET: optionalNonEmpty,
+    MICROSOFT_TENANT_ID: optionalNonEmpty,
+
     SEED_ADMIN_EMAIL: optionalEmail,
     SEED_ADMIN_PASSWORD: optionalNonEmpty,
   },

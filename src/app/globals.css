@@ -60,8 +60,9 @@
   --color-ring: #174C37;
 
   /* Typography */
-  --font-display: var(--font-young-serif), var(--font-mukta), Georgia, "Times New Roman", serif;
-  --font-sans: var(--font-mukta), system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-young-serif), var(--font-devanagari), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-jakarta), var(--font-devanagari), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-mono-source), ui-monospace, "SFMono-Regular", Menlo, monospace;
 
   /* Radii */
   --radius-sm: 6px;
@@ -105,6 +106,12 @@
     font-family: var(--font-display);
     font-weight: 400;
     color: var(--color-ink-900);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
   }
 
   :focus-visible {

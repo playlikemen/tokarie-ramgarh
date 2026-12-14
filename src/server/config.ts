@@ -16,4 +16,6 @@ export const features = {
   cron: Boolean(env.CRON_SECRET),
   sms: Boolean(env.SMS_PROVIDER && env.SMS_API_KEY),
   whatsapp: Boolean(env.WHATSAPP_PROVIDER && env.WHATSAPP_API_KEY),
+  googleOAuth: Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET),
+  microsoftOAuth: Boolean(env.MICROSOFT_CLIENT_ID && env.MICROSOFT_CLIENT_SECRET),
 } as const;

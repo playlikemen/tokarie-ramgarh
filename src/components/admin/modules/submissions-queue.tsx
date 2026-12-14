@@ -168,6 +168,9 @@ export function SubmissionsQueue({
                       {sub.businessName}
                     </h2>
                     <StatusBadge status={sub.status} />
+                    {sub.sellerCategory ? (
+                      <Badge variant="outline">{sub.sellerCategory}</Badge>
+                    ) : null}
                     {sub.categoryHint ? (
                       <Badge variant="secondary">{sub.categoryHint}</Badge>
                     ) : null}
@@ -245,6 +248,19 @@ export function SubmissionsQueue({
                   <p className="text-ink-600 tabular-nums">
                     PIN Code: {sub.pincode ?? "Not provided"}
                   </p>
+                  {sub.registrationNumber ? (
+                    <p className="font-mono text-ink-900">
+                      Reg / SHG ID: {sub.registrationNumber}
+                    </p>
+                  ) : null}
+                  {sub.certificationType && sub.certificationType !== "NONE" ? (
+                    <p className="text-ink-700">
+                      Certification: <strong>{sub.certificationType}</strong>
+                      {sub.certificationNumber
+                        ? ` (${sub.certificationNumber})`
+                        : ""}
+                    </p>
+                  ) : null}
                   {sub.reviewedAt ? (
                     <p className="flex items-center gap-1 border-t border-beige-300 pt-2 text-ink-600">
                       <Clock className="size-3.5" aria-hidden="true" />
