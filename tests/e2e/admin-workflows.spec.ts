@@ -137,8 +137,21 @@ test.describe("Admin workflows: product creation visibility and order status tim
     const createProductButton = adminPage.getByRole("button", {
       name: "Create Product",
     });
-    await createProductButton.evaluate((el) =>
-      el.scrollIntoView({ block: "center", behavior: "instant" }),
+    await adminPage.evaluate(() => {
+      if (document.activeElement instanceof HTMLElement) {
+        document.activeElement.blur();
+      }
+      window.scrollTo({
+        top: document.documentElement.scrollHeight,
+        behavior: "instant",
+      });
+    });
+    await createProductButton.waitFor({ state: "visible" });
+    await adminPage.evaluate(
+      () =>
+        new Promise<void>((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+        ),
     );
     await createProductButton.click();
     await adminPage.waitForURL(/\/admin\/products\/[0-9a-f-]+$/, {
