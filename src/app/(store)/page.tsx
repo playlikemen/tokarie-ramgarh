@@ -289,7 +289,7 @@ export default async function HomePage() {
                         alt={spotlightSeller.businessName}
                         fill
                         sizes="(max-width: 1024px) 100vw, 40vw"
-                        className="object-contain"
+                        className="object-cover"
                       />
                     </div>
                     <div className="space-y-3 lg:col-span-7">

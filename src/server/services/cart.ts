@@ -123,20 +123,21 @@ export async function mergeGuestCartToUser(
 ): Promise<boolean> {
   if (!guestToken) return false;
 
-  const [guestCart] = await db
-    .select()
-    .from(carts)
-    .where(eq(carts.guestToken, guestToken))
-    .limit(1);
+  return await db.transaction(async (tx) => {
+    const [claimedGuest] = await tx
+      .delete(carts)
+      .where(eq(carts.guestToken, guestToken))
+      .returning();
 
-  if (!guestCart) return false;
+    if (!claimedGuest) {
+      return false;
+    }
 
-  const guestItems = await db
-    .select()
-    .from(cartItems)
-    .where(eq(cartItems.cartId, guestCart.id));
+    const guestItems = await tx
+      .select()
+      .from(cartItems)
+      .where(eq(cartItems.cartId, claimedGuest.id));
 
-  await db.transaction(async (tx) => {
     let [userCart] = await tx
       .select()
       .from(carts)
@@ -148,7 +149,7 @@ export async function mergeGuestCartToUser(
         .insert(carts)
         .values({
           userId,
-          couponCode: guestCart.couponCode,
+          couponCode: claimedGuest.couponCode,
         })
         .onConflictDoNothing({ target: carts.userId })
         .returning();
@@ -163,10 +164,10 @@ export async function mergeGuestCartToUser(
           .limit(1);
         userCart = retry!;
       }
-    } else if (!userCart.couponCode && guestCart.couponCode) {
+    } else if (!userCart.couponCode && claimedGuest.couponCode) {
       await tx
         .update(carts)
-        .set({ couponCode: guestCart.couponCode, updatedAt: new Date() })
+        .set({ couponCode: claimedGuest.couponCode, updatedAt: new Date() })
         .where(eq(carts.id, userCart.id));
     }
 
@@ -202,32 +203,34 @@ export async function mergeGuestCartToUser(
         if (available <= 0) continue;
 
         const existing = userByVariant.get(gItem.variantId);
-        if (existing) {
-          const mergedQty = Math.min(
-            20,
-            available,
-            existing.quantity + gItem.quantity,
-          );
-          await tx
-            .update(cartItems)
-            .set({ quantity: mergedQty, updatedAt: new Date() })
-            .where(eq(cartItems.id, existing.id));
-        } else {
-          const cappedQty = Math.min(20, available, gItem.quantity);
-          await tx.insert(cartItems).values({
+        const targetQty = Math.min(
+          20,
+          available,
+          (existing?.quantity ?? 0) + gItem.quantity,
+        );
+        if (targetQty <= 0) continue;
+
+        await tx
+          .insert(cartItems)
+          .values({
             cartId: userCart.id,
             variantId: gItem.variantId,
-            quantity: cappedQty,
+            quantity: targetQty,
             addedPricePaise: stockInfo.pricePaise,
+          })
+          .onConflictDoUpdate({
+            target: [cartItems.cartId, cartItems.variantId],
+            set: {
+              quantity: sql`LEAST(20, ${available}, ${cartItems.quantity} + ${gItem.quantity})`,
+              addedPricePaise: stockInfo.pricePaise,
+              updatedAt: new Date(),
+            },
           });
-        }
       }
     }
 
-    await tx.delete(carts).where(eq(carts.id, guestCart.id));
+    return true;
   });
-
-  return true;
 }
 
 export async function getCartCount(identity: CartIdentity): Promise<number> {
@@ -352,12 +355,23 @@ export async function addToCartItem(
       })
       .where(eq(cartItems.id, existing.id));
   } else {
-    await db.insert(cartItems).values({
-      cartId: cart.id,
-      variantId: input.variantId,
-      quantity: nextQty,
-      addedPricePaise: variant.pricePaise,
-    });
+    const cappedInitial = Math.min(20, available, input.quantity);
+    await db
+      .insert(cartItems)
+      .values({
+        cartId: cart.id,
+        variantId: input.variantId,
+        quantity: cappedInitial,
+        addedPricePaise: variant.pricePaise,
+      })
+      .onConflictDoUpdate({
+        target: [cartItems.cartId, cartItems.variantId],
+        set: {
+          quantity: sql`LEAST(20, ${available}, ${cartItems.quantity} + ${input.quantity})`,
+          addedPricePaise: variant.pricePaise,
+          updatedAt: new Date(),
+        },
+      });
   }
 
   const view = await getCartView({

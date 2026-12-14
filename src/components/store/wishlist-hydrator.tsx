@@ -3,11 +3,19 @@ import { getWishlistProductIds } from "@/server/services/wishlist";
 import { WishlistHydratorClient } from "./wishlist-hydrator-client";
 
 export async function WishlistHydrator() {
-  const session = await getSession();
-  if (!session) {
-    return <WishlistHydratorClient isSignedIn={false} ids={[]} />;
+  let isSignedIn = false;
+  let ids: string[] = [];
+
+  try {
+    const session = await getSession();
+    if (session) {
+      isSignedIn = true;
+      ids = await getWishlistProductIds(session.user.id);
+    }
+  } catch {
+    isSignedIn = false;
+    ids = [];
   }
 
-  const ids = await getWishlistProductIds(session.user.id);
-  return <WishlistHydratorClient isSignedIn ids={ids} />;
+  return <WishlistHydratorClient isSignedIn={isSignedIn} ids={ids} />;
 }

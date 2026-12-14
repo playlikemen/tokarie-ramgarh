@@ -87,4 +87,23 @@ export const KNOWN_RAMGARH_AREAS: Record<string, RamgarhPincodeInfo> = {
     district: "Ramgarh",
     state: "Jharkhand",
   },
+  "822012": {
+    areaName: "Mesra / Ramgarh Corridor",
+    blockName: "Ramgarh",
+    district: "Ramgarh",
+    state: "Jharkhand",
+  },
+  "825330": {
+    areaName: "Ramgarh / Kuju Corridor",
+    blockName: "Mandu",
+    district: "Ramgarh",
+    state: "Jharkhand",
+  },
 };
+
+export const SAMPLE_SERVICEABLE_PINCODES = [
+  { pincode: "829122", label: "Ramgarh Cantt" },
+  { pincode: "822012", label: "Mesra Corridor" },
+  { pincode: "829119", label: "Patratu" },
+  { pincode: "825330", label: "Kuju Corridor" },
+] as const;

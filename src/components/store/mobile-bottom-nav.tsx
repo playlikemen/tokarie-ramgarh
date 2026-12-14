@@ -19,11 +19,14 @@ export function MobileBottomNav() {
   return (
     <nav
       aria-label="Mobile navigation"
-      className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-beige-300 bg-cream-50 lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-beige-300 bg-cream-50/95 pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
       {MOBILE_ITEMS.map((item) => {
         const Icon = item.icon;
-        const active = item.href === "/" && pathname === "/";
+        const active =
+          item.href === "/"
+            ? pathname === "/"
+            : pathname === item.href || pathname.startsWith(`${item.href}/`);
         return (
           <Link
             key={item.label}

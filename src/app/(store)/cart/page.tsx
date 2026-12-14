@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import { CartViewClient } from "@/components/store/cart-view-client";
 import { getSession } from "@/server/auth/guards";
+import { log } from "@/server/log";
 import {
   getCartView,
   mergeGuestCartToUser,
@@ -21,7 +22,14 @@ async function CartPageContent() {
   ]);
 
   if (session && guestToken) {
-    await mergeGuestCartToUser(session.user.id, guestToken);
+    try {
+      await mergeGuestCartToUser(session.user.id, guestToken);
+    } catch (error) {
+      log.warn("cart.page_guest_merge_failed", {
+        userId: session.user.id,
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }
   }
 
   const initialView = await getCartView({

@@ -153,19 +153,17 @@ export function SearchCommand() {
     <>
       <Button
         type="button"
-        variant="outline"
-        size="sm"
+        variant="ghost"
+        size="icon"
         onClick={() => handleOpenChange(true)}
-        className="size-9 gap-2 px-0 text-ink-600 hover:text-ink-900 sm:size-11 md:w-auto md:px-3"
+        aria-label="Search products, categories, or sellers"
+        title="Search (Ctrl+K)"
+        className="size-10 rounded-full text-ink-800 hover:bg-beige-200/80 hover:text-forest-700 xl:w-auto xl:gap-2 xl:px-3"
       >
-        <Search className="size-4" aria-hidden="true" />
-        <span className="sr-only md:not-sr-only">Search bazaar...</span>
-        <kbd
-          aria-hidden="true"
-          className="hidden rounded-[4px] border border-beige-300 bg-beige-200 px-1.5 py-0.5 text-[10px] font-semibold text-ink-600 xl:inline"
-        >
-          Ctrl K
-        </kbd>
+        <Search className="size-4 shrink-0" aria-hidden="true" />
+        <span className="hidden text-sm font-medium text-ink-600 xl:inline">
+          Search
+        </span>
       </Button>
 
       <Dialog open={open} onOpenChange={handleOpenChange}>

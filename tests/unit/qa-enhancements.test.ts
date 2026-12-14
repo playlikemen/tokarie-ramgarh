@@ -3,6 +3,7 @@ import { parseLocale, TR_DICT } from "@/lib/i18n";
 import {
   KNOWN_RAMGARH_AREAS,
   RAMGARH_BLOCKS,
+  SAMPLE_SERVICEABLE_PINCODES,
 } from "@/lib/ramgarh-pincodes";
 import {
   reconcilePaymentSchema,
@@ -28,6 +29,9 @@ describe("Tokrie QA & Ramgarh district enhancements", () => {
       expect(blocksCovered.has(block)).toBe(true);
     }
     expect(KNOWN_RAMGARH_AREAS["829122"].areaName).toBe("Ramgarh Cantonment");
+    expect(KNOWN_RAMGARH_AREAS["822012"]?.areaName).toBe("Mesra / Ramgarh Corridor");
+    expect(KNOWN_RAMGARH_AREAS["825330"]?.areaName).toBe("Ramgarh / Kuju Corridor");
+    expect(SAMPLE_SERVICEABLE_PINCODES.map((s) => s.pincode)).toContain("822012");
   });
 
   it("validates saved address editing with strict UUID and PIN format", () => {

@@ -114,7 +114,7 @@ const workersTransaction: DrizzleDb["transaction"] = async (
     const wsDb = drizzleNeonWs(pool, { schema }) as unknown as DrizzleDb;
     return await wsDb.transaction(transaction, config);
   } finally {
-    await pool.end();
+    await pool.end().catch(() => {});
   }
 };
 

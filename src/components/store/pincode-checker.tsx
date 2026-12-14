@@ -6,6 +6,7 @@ import { useTokrieLocale } from "@/components/store/locale-provider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { formatINR } from "@/lib/money";
+import { SAMPLE_SERVICEABLE_PINCODES } from "@/lib/ramgarh-pincodes";
 import { checkPincodeAction } from "@/server/actions/pincode";
 import type { PincodeCheckResult } from "@/server/services/pincode";
 
@@ -16,22 +17,30 @@ export function PincodeChecker() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [result, setResult] = useState<PincodeCheckResult | null>(null);
 
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
+  async function checkPin(pinToCheck: string) {
     setErrorMsg(null);
     setLoading(true);
-    const res = await checkPincodeAction({ pincode });
-    setLoading(false);
-
-    if (!res.ok) {
+    try {
+      const res = await checkPincodeAction({ pincode: pinToCheck });
+      if (!res.ok) {
+        setResult(null);
+        setErrorMsg(
+          res.error.fieldErrors?.pincode?.[0] ?? res.error.message,
+        );
+        return;
+      }
+      setResult(res.data);
+    } catch {
       setResult(null);
-      setErrorMsg(
-        res.error.fieldErrors?.pincode?.[0] ?? res.error.message,
-      );
-      return;
+      setErrorMsg("Unable to check PIN availability right now. Please retry.");
+    } finally {
+      setLoading(false);
     }
+  }
 
-    setResult(res.data);
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    await checkPin(pincode);
   }
 
   return (
@@ -56,6 +65,23 @@ export function PincodeChecker() {
           {t.pincode.check}
         </Button>
       </form>
+
+      <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11px] text-ink-600">
+        <span>Try sample PINs:</span>
+        {SAMPLE_SERVICEABLE_PINCODES.map((sample) => (
+          <button
+            key={sample.pincode}
+            type="button"
+            onClick={() => {
+              setPincode(sample.pincode);
+              void checkPin(sample.pincode);
+            }}
+            className="cursor-pointer rounded-full border border-beige-300 bg-cream-100 px-2 py-0.5 font-medium text-ink-800 transition-colors hover:border-forest-700 hover:bg-beige-200"
+          >
+            {sample.pincode} · {sample.label}
+          </button>
+        ))}
+      </div>
 
       {errorMsg ? (
         <p className="mt-2 text-xs font-medium text-danger" role="alert">

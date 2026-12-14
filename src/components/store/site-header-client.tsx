@@ -1,13 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
 import {
   Bell,
   ChevronDown,
   Heart,
   Menu,
+  Package,
   ShoppingBag,
+  Store,
   User,
 } from "lucide-react";
 import { Logo } from "@/components/shared/logo";
@@ -18,6 +21,14 @@ import {
 } from "@/components/store/locale-provider";
 import { SearchCommand } from "@/components/store/search-command";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   Popover,
   PopoverContent,
@@ -37,6 +48,56 @@ interface SiteHeaderClientProps {
   categories: CategorySummary[];
   userName: string | null;
   unreadNotifications?: number;
+}
+
+function ActiveNavLinkInner({
+  href,
+  className,
+  activeClassName,
+  children,
+}: {
+  href: string;
+  className: string;
+  activeClassName: string;
+  children: React.ReactNode;
+}) {
+  const pathname = usePathname();
+  const active = pathname === href || pathname.startsWith(`${href}/`);
+  return (
+    <Link href={href} className={cn(className, active && activeClassName)}>
+      {children}
+    </Link>
+  );
+}
+
+function NavLink({
+  href,
+  className,
+  activeClassName = "font-semibold text-forest-700",
+  children,
+}: {
+  href: string;
+  className: string;
+  activeClassName?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <Link href={href} className={className}>
+          {children}
+        </Link>
+      }
+    >
+      <ActiveNavLinkInner
+        href={href}
+        className={className}
+        activeClassName={activeClassName}
+      >
+        {children}
+      </ActiveNavLinkInner>
+    </Suspense>
+  );
 }
 
 export function SiteHeaderClient({
@@ -59,35 +120,38 @@ export function SiteHeaderClient({
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  const firstName = userName ? userName.trim().split(/\s+/)[0] : null;
+
   return (
     <header
       className={cn(
-        "sticky top-0 z-40 border-b border-beige-300 bg-cream-100/95 transition-all duration-150",
+        "sticky top-0 z-40 border-b border-beige-300 bg-cream-100 transition-all duration-150",
         condensed && "shadow-[var(--shadow-card)]",
       )}
     >
       <div
         className={cn(
-          "mx-auto flex max-w-[1280px] items-center justify-between gap-2 px-3 transition-all duration-150 sm:gap-4 sm:px-6 lg:px-8",
+          "mx-auto flex max-w-[1280px] items-center justify-between gap-3 px-3 transition-all duration-150 sm:px-6 lg:px-8",
           condensed ? "h-14" : "h-16",
         )}
       >
-        <div className="flex min-w-0 items-center gap-1 sm:gap-2">
+        {/* Left: mobile drawer trigger + clean wordmark */}
+        <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
           <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
             <SheetTrigger asChild>
               <Button
                 type="button"
                 variant="ghost"
                 size="icon"
-                className="size-9 lg:hidden sm:size-11"
+                className="size-10 rounded-full lg:hidden"
                 aria-label="Open menu"
               >
                 <Menu className="size-5" aria-hidden="true" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="left" className="w-80">
+            <SheetContent side="left" className="w-80 overflow-y-auto">
               <SheetHeader>
-                <SheetTitle>Browse Ramgarh की Tokrie</SheetTitle>
+                <SheetTitle>Ramgarh की Tokrie</SheetTitle>
                 <div className="pt-2">
                   <LanguageToggle />
                 </div>
@@ -152,6 +216,9 @@ export function SiteHeaderClient({
                 >
                   {t.nav.about}
                 </Link>
+
+                <div className="my-2 border-t border-beige-300" />
+
                 {userName ? (
                   <>
                     <Link
@@ -159,21 +226,22 @@ export function SiteHeaderClient({
                       onClick={() => setMobileMenuOpen(false)}
                       className="rounded-[var(--radius-sm)] px-3 py-2.5 text-ink-900 hover:bg-beige-200"
                     >
-                      My Account ({userName})
+                      {t.nav.account} ({firstName})
                     </Link>
                     <Link
                       href="/account/orders"
                       onClick={() => setMobileMenuOpen(false)}
                       className="rounded-[var(--radius-sm)] px-3 py-2.5 text-ink-900 hover:bg-beige-200"
                     >
-                      My Orders
+                      {t.nav.orders}
                     </Link>
                     <Link
                       href="/account/notifications"
                       onClick={() => setMobileMenuOpen(false)}
                       className="rounded-[var(--radius-sm)] px-3 py-2.5 text-ink-900 hover:bg-beige-200"
                     >
-                      Notifications{unreadNotifications > 0 ? ` (${unreadNotifications})` : ""}
+                      {t.nav.notifications}
+                      {unreadNotifications > 0 ? ` (${unreadNotifications})` : ""}
                     </Link>
                   </>
                 ) : (
@@ -183,21 +251,14 @@ export function SiteHeaderClient({
                       onClick={() => setMobileMenuOpen(false)}
                       className="rounded-[var(--radius-sm)] px-3 py-2.5 font-semibold text-forest-700 hover:bg-beige-200"
                     >
-                      Sign In
+                      {t.nav.signIn}
                     </Link>
                     <Link
                       href="/register"
                       onClick={() => setMobileMenuOpen(false)}
                       className="rounded-[var(--radius-sm)] px-3 py-2.5 text-ink-900 hover:bg-beige-200"
                     >
-                      Create Account
-                    </Link>
-                    <Link
-                      href="/#newsletter"
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="rounded-[var(--radius-sm)] px-3 py-2.5 text-ink-900 hover:bg-beige-200"
-                    >
-                      Updates &amp; Newsletter
+                      {t.nav.createAccount}
                     </Link>
                   </>
                 )}
@@ -205,42 +266,37 @@ export function SiteHeaderClient({
             </SheetContent>
           </Sheet>
 
-          <Link
-            href="/"
-            className="shrink-0 rounded-[var(--radius-sm)] py-1"
-          >
-            <Logo showTagline={!condensed} />
+          <Link href="/" className="shrink-0 rounded-[var(--radius-sm)] py-1">
+            <Logo showTagline={false} />
             <span className="sr-only"> — Home</span>
           </Link>
         </div>
 
+        {/* Center: spacious 4-item primary navigation */}
         <nav
           aria-label="Primary"
-          className="hidden items-center gap-6 text-sm font-medium text-ink-900 lg:flex"
+          className="hidden items-center gap-6 text-sm font-medium text-ink-800 lg:flex xl:gap-7"
         >
-          <Link href="/" className="transition-colors hover:text-forest-700">
-            {t.nav.home}
-          </Link>
-          <Link
+          <NavLink
             href="/shop"
-            className="transition-colors hover:text-forest-700"
+            className="whitespace-nowrap transition-colors hover:text-forest-700"
           >
             {t.nav.shop}
-          </Link>
+          </NavLink>
 
           <Popover open={catOpen} onOpenChange={setCatOpen}>
             <PopoverTrigger asChild>
               <button
                 type="button"
-                className="inline-flex cursor-pointer items-center gap-1 text-sm font-medium text-ink-900 transition-colors hover:text-forest-700"
+                className="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap text-sm font-medium text-ink-800 transition-colors hover:text-forest-700"
               >
                 <span>{t.nav.categories}</span>
-                <ChevronDown className="size-4" aria-hidden="true" />
+                <ChevronDown className="size-3.5" aria-hidden="true" />
               </button>
             </PopoverTrigger>
             <PopoverContent
               align="start"
-              className="w-[580px] border-beige-300 bg-cream-50 p-5 shadow-[var(--shadow-card-hover)]"
+              className="w-[540px] border-beige-300 bg-cream-50 p-5 shadow-[var(--shadow-card-hover)]"
             >
               <div className="mb-3 flex items-center justify-between border-b border-beige-300 pb-2">
                 <p className="font-display text-base text-ink-900">
@@ -254,7 +310,7 @@ export function SiteHeaderClient({
                   {t.nav.allCategories}
                 </Link>
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-2.5">
                 {categories.map((cat) => (
                   <Link
                     key={cat.id}
@@ -275,46 +331,47 @@ export function SiteHeaderClient({
             </PopoverContent>
           </Popover>
 
-          <Link
+          <NavLink
             href="/sellers"
-            className="transition-colors hover:text-forest-700"
+            className="whitespace-nowrap transition-colors hover:text-forest-700"
           >
             {t.nav.sellers}
-          </Link>
-          <Link
-            href="/sell-with-us"
-            className="transition-colors hover:text-forest-700"
-          >
-            {t.nav.sellWithUs}
-          </Link>
-          <Link
+          </NavLink>
+
+          <NavLink
             href="/about"
-            className="transition-colors hover:text-forest-700"
+            className="whitespace-nowrap transition-colors hover:text-forest-700"
           >
             {t.nav.about}
-          </Link>
+          </NavLink>
         </nav>
 
-        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
-          <div className="hidden md:block">
-            <LanguageToggle />
+        {/* Right: clean, unboxed utility icons + single Account/Sign-in action */}
+        <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
+          <div className="hidden md:inline-flex">
+            <LanguageToggle variant="compact" />
           </div>
+
           <SearchCommand />
+
           <Link
             href="/wishlist"
             aria-label="Wishlist"
-            className="inline-flex size-9 items-center justify-center rounded-[var(--radius-md)] border border-beige-300 bg-cream-50 text-ink-900 transition-colors hover:bg-beige-200 sm:size-11"
+            title="Wishlist"
+            className="hidden size-10 items-center justify-center rounded-full text-ink-800 transition-colors hover:bg-beige-200/80 hover:text-forest-700 sm:inline-flex"
           >
             <Heart className="size-4" aria-hidden="true" />
           </Link>
+
           <Link
             href="/cart"
-            className="relative inline-flex size-9 items-center justify-center rounded-[var(--radius-md)] border border-beige-300 bg-cream-50 text-ink-900 transition-colors hover:bg-beige-200 sm:size-11"
+            title="Shopping cart"
+            className="relative inline-flex size-10 items-center justify-center rounded-full text-ink-800 transition-colors hover:bg-beige-200/80 hover:text-forest-700"
           >
             <ShoppingBag className="size-4" aria-hidden="true" />
             <span className="sr-only">Shopping cart (</span>
             {cartState.count > 0 ? (
-              <span className="absolute -top-1.5 -right-1.5 inline-flex min-w-5 items-center justify-center rounded-full bg-forest-700 px-1.5 py-0.5 text-[11px] leading-none font-bold text-cream-50 tabular-nums">
+              <span className="absolute top-0.5 right-0.5 inline-flex min-w-4.5 items-center justify-center rounded-full bg-forest-700 px-1 py-0.5 text-[10px] leading-none font-bold text-cream-50 tabular-nums">
                 {cartState.count > 99 ? "99+" : cartState.count}
               </span>
             ) : (
@@ -322,38 +379,80 @@ export function SiteHeaderClient({
             )}
             <span className="sr-only"> items)</span>
           </Link>
+
           {userName ? (
-            <>
-              <Link
-                href="/account/notifications"
-                className="relative hidden size-11 items-center justify-center rounded-[var(--radius-md)] border border-beige-300 bg-cream-50 text-ink-900 transition-colors hover:bg-beige-200 sm:inline-flex"
-              >
-                <Bell className="size-4" aria-hidden="true" />
-                <span className="sr-only">Notifications (</span>
-                {unreadNotifications > 0 ? (
-                  <span className="absolute -top-1.5 -right-1.5 inline-flex min-w-5 items-center justify-center rounded-full bg-terracotta-600 px-1.5 py-0.5 text-[11px] leading-none font-bold text-cream-50 tabular-nums">
-                    {unreadNotifications > 99 ? "99+" : unreadNotifications}
-                  </span>
-                ) : (
-                  <span className="sr-only">0</span>
-                )}
-                <span className="sr-only"> unread)</span>
-              </Link>
-              <Link
-                href="/account"
-                className="hidden min-h-11 items-center gap-2 rounded-[var(--radius-md)] border border-beige-300 bg-cream-50 px-3 text-sm font-medium text-ink-900 transition-colors hover:bg-beige-200 sm:inline-flex"
-              >
-                <User className="size-4 text-forest-700" aria-hidden="true" />
-                <span className="sr-only">Account for </span>
-                <span className="max-w-28 truncate">{userName}</span>
-              </Link>
-            </>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  aria-label={`Account menu for ${userName}`}
+                  className="relative hidden h-9 cursor-pointer items-center gap-1.5 rounded-full border border-beige-300 bg-cream-50 px-3 text-sm font-medium text-ink-900 transition-colors hover:bg-beige-200 sm:inline-flex"
+                >
+                  <User className="size-4 text-forest-700" aria-hidden="true" />
+                  <span className="max-w-24 truncate">{firstName}</span>
+                  <ChevronDown className="size-3.5 text-ink-500" aria-hidden="true" />
+                  {unreadNotifications > 0 ? (
+                    <span
+                      aria-label={`${unreadNotifications} unread notifications`}
+                      className="absolute -top-0.5 -right-0.5 size-2.5 rounded-full bg-terracotta-600 ring-2 ring-cream-100"
+                    />
+                  ) : null}
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56">
+                <DropdownMenuLabel className="truncate text-xs text-ink-600">
+                  {userName}
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link href="/account">
+                    <User className="size-4 text-forest-700" aria-hidden="true" />
+                    <span>{t.nav.account}</span>
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/account/orders">
+                    <Package className="size-4 text-forest-700" aria-hidden="true" />
+                    <span>{t.nav.orders}</span>
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link
+                    href="/account/notifications"
+                    className="flex items-center justify-between"
+                  >
+                    <span className="inline-flex items-center gap-2">
+                      <Bell className="size-4 text-forest-700" aria-hidden="true" />
+                      <span>{t.nav.notifications}</span>
+                    </span>
+                    {unreadNotifications > 0 ? (
+                      <span className="rounded-full bg-terracotta-600 px-1.5 py-0.5 text-[10px] leading-none font-bold text-cream-50 tabular-nums">
+                        {unreadNotifications > 99 ? "99+" : unreadNotifications}
+                      </span>
+                    ) : null}
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/wishlist">
+                    <Heart className="size-4 text-terracotta-600" aria-hidden="true" />
+                    <span>{t.nav.wishlist}</span>
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link href="/sell-with-us">
+                    <Store className="size-4 text-forest-700" aria-hidden="true" />
+                    <span>{t.nav.sellWithUs}</span>
+                  </Link>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           ) : (
             <Link
               href="/login"
-              className="hidden min-h-11 items-center rounded-[var(--radius-md)] border border-beige-300 bg-cream-50 px-3.5 text-sm font-medium text-ink-900 transition-colors hover:bg-beige-200 sm:inline-flex"
+              className="hidden h-9 items-center rounded-full bg-forest-700 px-4 text-sm font-medium whitespace-nowrap text-cream-50 transition-colors hover:bg-forest-800 sm:inline-flex"
             >
-              Sign in
+              {t.nav.signIn}
             </Link>
           )}
         </div>

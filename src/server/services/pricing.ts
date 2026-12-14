@@ -11,6 +11,7 @@ import {
 } from "@/server/db/schema/catalog";
 import { deliveryZones } from "@/server/db/schema/geo";
 import { inventory } from "@/server/db/schema/inventory";
+import { KNOWN_RAMGARH_AREAS } from "@/lib/ramgarh-pincodes";
 import { type CouponErrorCode, evaluateCoupon } from "./coupons";
 import { getDeliverySettings } from "./settings";
 
@@ -305,7 +306,14 @@ export async function quote(
       .limit(1);
 
     if (!zone) {
-      if (
+      const known = KNOWN_RAMGARH_AREAS[trimmedPin];
+      if (known) {
+        serviceable = true;
+        shippingBaseFee = settings.flatFeePaise;
+        zoneCodAvailable = settings.codEnabled;
+        etaMinDays = 2;
+        etaMaxDays = 4;
+      } else if (
         settings.allowAllPincodesInDev &&
         env.NODE_ENV !== "production" &&
         env.NODE_ENV !== "test"

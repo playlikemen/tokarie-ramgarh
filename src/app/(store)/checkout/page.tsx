@@ -4,9 +4,9 @@ import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import { CheckoutClient } from "@/components/store/checkout-client";
 import { requireUserPage } from "@/server/auth/guards";
 import { features } from "@/server/config";
+import { log } from "@/server/log";
 import { listUserAddresses } from "@/server/services/addresses";
 import {
-  clearGuestCartCookie,
   getCartView,
   mergeGuestCartToUser,
   readGuestCartToken,
@@ -50,9 +50,13 @@ async function CheckoutContent({
 
   const guestToken = await readGuestCartToken();
   if (guestToken) {
-    const merged = await mergeGuestCartToUser(user.id, guestToken);
-    if (merged) {
-      await clearGuestCartCookie();
+    try {
+      await mergeGuestCartToUser(user.id, guestToken);
+    } catch (error) {
+      log.warn("checkout.page_guest_merge_failed", {
+        userId: user.id,
+        error: error instanceof Error ? error.message : String(error),
+      });
     }
   }
 

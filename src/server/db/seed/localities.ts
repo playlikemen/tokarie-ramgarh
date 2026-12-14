@@ -67,6 +67,8 @@ const RAMGARH_PIN_ZONES: Array<{
   { pincode: "825101", blockSlug: "chitarpur", areaName: "Chitarpur / Rajrappa", etaMinDays: 2, etaMaxDays: 4 },
   { pincode: "829149", blockSlug: "chitarpur", areaName: "Chitarpur Bazaar", etaMinDays: 2, etaMaxDays: 4 },
   { pincode: "829150", blockSlug: "dulmi", areaName: "Dulmi", etaMinDays: 2, etaMaxDays: 5 },
+  { pincode: "822012", blockSlug: "ramgarh-block", areaName: "Mesra / Ramgarh Corridor", etaMinDays: 2, etaMaxDays: 4 },
+  { pincode: "825330", blockSlug: "mandu", areaName: "Ramgarh / Kuju Corridor", etaMinDays: 2, etaMaxDays: 4 },
 ];
 
 /**

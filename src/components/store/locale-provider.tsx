@@ -92,13 +92,36 @@ export function useTokrieLocale(): LocaleContextValue {
 
 export function LanguageToggle({
   tone = "light",
+  variant = "segmented",
   className,
 }: {
   tone?: "light" | "dark";
+  variant?: "segmented" | "compact";
   className?: string;
 }) {
   const { locale, setLocale } = useTokrieLocale();
   const isDark = tone === "dark";
+
+  if (variant === "compact") {
+    const nextLocale = locale === "en" ? "hi" : "en";
+    return (
+      <button
+        type="button"
+        onClick={() => setLocale(nextLocale)}
+        aria-label={
+          locale === "en" ? "Switch language to Hindi" : "Switch language to English"
+        }
+        title={locale === "en" ? "हिन्दी में देखें" : "View in English"}
+        className={cn(
+          "inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-xs font-semibold text-ink-700 transition-colors hover:bg-beige-200/80 hover:text-ink-900",
+          className,
+        )}
+      >
+        <Globe className="size-4 text-forest-700" aria-hidden="true" />
+        <span>{locale === "en" ? "हिं" : "EN"}</span>
+      </button>
+    );
+  }
 
   return (
     <div

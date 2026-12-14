@@ -22,6 +22,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { formatINR } from "@/lib/money";
+import { SAMPLE_SERVICEABLE_PINCODES } from "@/lib/ramgarh-pincodes";
 import { cn } from "@/lib/utils";
 import {
   markRazorpayFailedClientAction,
@@ -89,7 +90,10 @@ export function CheckoutClient({
     initialAddresses.length === 0,
   );
   const [editingAddressId, setEditingAddressId] = useState<string | null>(null);
-  const [pinStatusHint, setPinStatusHint] = useState<string | null>(null);
+  const [pinStatusHint, setPinStatusHint] = useState<{
+    message: string;
+    serviceable: boolean;
+  } | null>(null);
   const [quote, setQuote] = useState<QuoteResult>(initialQuote);
   const [couponInput, setCouponInput] = useState(initialQuote.coupon?.code ?? "");
   const [deliveryInstructions, setDeliveryInstructions] = useState("");
@@ -178,13 +182,22 @@ export function CheckoutClient({
       const resp = await fetch(`/api/pincode?pincode=${encodeURIComponent(clean)}`);
       const json = (await resp.json()) as {
         ok: boolean;
-        data?: { areaName: string | null; district: string | null; state: string | null; message: string };
+        data?: {
+          serviceable: boolean;
+          areaName: string | null;
+          district: string | null;
+          state: string | null;
+          message: string;
+        };
       };
       if (resp.ok && json.ok && json.data) {
         if (json.data.areaName) setAddrCity(json.data.areaName);
         if (json.data.district) setAddrDistrict(json.data.district);
         if (json.data.state) setAddrState(json.data.state);
-        setPinStatusHint(json.data.message);
+        setPinStatusHint({
+          message: json.data.message,
+          serviceable: json.data.serviceable,
+        });
       }
     } catch {
       // ignore offline
@@ -474,6 +487,12 @@ export function CheckoutClient({
                   <li key={`${issue.code}-${idx}`}>{issue.message}</li>
                 ))}
               </ul>
+              {quote.issues.some((i) => i.code === "NOT_SERVICEABLE") ? (
+                <p className="text-xs text-ink-700">
+                  Tip: Edit or add a shipping address with a serviceable Ramgarh PIN code (sample PINs:{" "}
+                  <span className="font-semibold">829122, 822012, 829119</span>).
+                </p>
+              ) : null}
             </div>
           ) : null}
 
@@ -662,10 +681,30 @@ export function CheckoutClient({
                   </Field>
                 </div>
                 {pinStatusHint ? (
-                  <p className="text-xs font-medium text-forest-700" aria-live="polite">
-                    {pinStatusHint}
+                  <p
+                    className={cn(
+                      "text-xs font-medium",
+                      pinStatusHint.serviceable ? "text-forest-700" : "text-danger",
+                    )}
+                    aria-live="polite"
+                  >
+                    {pinStatusHint.message}
                   </p>
                 ) : null}
+
+                <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-ink-600">
+                  <span>Sample serviceable PINs:</span>
+                  {SAMPLE_SERVICEABLE_PINCODES.map((sample) => (
+                    <button
+                      key={sample.pincode}
+                      type="button"
+                      onClick={() => void handleCheckoutPincodeChange(sample.pincode)}
+                      className="cursor-pointer rounded-full border border-beige-300 bg-cream-50 px-2 py-0.5 font-medium text-ink-800 transition-colors hover:border-forest-700 hover:bg-beige-200"
+                    >
+                      {sample.pincode} ({sample.label})
+                    </button>
+                  ))}
+                </div>
 
                 <Field id="addr-landmark" label="Landmark (optional)">
                   <Input

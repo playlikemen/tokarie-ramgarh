@@ -28,24 +28,29 @@ export function PdpCartActions({
   async function handleAddToCart() {
     if (isOutOfStock || adding) return;
     setAdding(true);
-    const res = await addToCartAction({
-      variantId: variant.id,
-      quantity,
-    });
-    setAdding(false);
+    try {
+      const res = await addToCartAction({
+        variantId: variant.id,
+        quantity,
+      });
 
-    if (!res.ok) {
-      toast.error(res.error.message);
-      return;
+      if (!res.ok) {
+        toast.error(res.error.message);
+        return;
+      }
+
+      setCartCount(res.data.itemCount);
+      toast.success(`${productName} (${variant.name}) added to cart`, {
+        action: {
+          label: "View cart",
+          onClick: () => router.push("/cart"),
+        },
+      });
+    } catch {
+      toast.error("Unable to add item to cart right now. Please try again.");
+    } finally {
+      setAdding(false);
     }
-
-    setCartCount(res.data.itemCount);
-    toast.success(`${productName} (${variant.name}) added to cart`, {
-      action: {
-        label: "View cart",
-        onClick: () => router.push("/cart"),
-      },
-    });
   }
 
   function handleBuyNow() {

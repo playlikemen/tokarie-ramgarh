@@ -32,21 +32,26 @@ export function AddToCartButton({
     if (isOutOfStock || !variantId || loading) return;
 
     setLoading(true);
-    const res = await addToCartAction({ variantId, quantity: 1 });
-    setLoading(false);
+    try {
+      const res = await addToCartAction({ variantId, quantity: 1 });
 
-    if (!res.ok) {
-      toast.error(res.error.message);
-      return;
+      if (!res.ok) {
+        toast.error(res.error.message);
+        return;
+      }
+
+      setCartCount(res.data.itemCount);
+      toast.success(`${productName} added to cart`, {
+        action: {
+          label: "View cart",
+          onClick: () => router.push("/cart"),
+        },
+      });
+    } catch {
+      toast.error("Unable to update cart right now. Please try again.");
+    } finally {
+      setLoading(false);
     }
-
-    setCartCount(res.data.itemCount);
-    toast.success(`${productName} added to cart`, {
-      action: {
-        label: "View cart",
-        onClick: () => router.push("/cart"),
-      },
-    });
   }
 
   if (isOutOfStock) {

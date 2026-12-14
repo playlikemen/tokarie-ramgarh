@@ -34,62 +34,74 @@ export function CartViewClient({ initialView }: CartViewClientProps) {
 
   async function handleQuantityChange(variantId: string, nextQty: number) {
     setBusyVariant(variantId);
-    const res = await updateCartItemAction({ variantId, quantity: nextQty });
-    setBusyVariant(null);
-
-    if (!res.ok) {
-      toast.error(res.error.message);
-      return;
+    try {
+      const res = await updateCartItemAction({ variantId, quantity: nextQty });
+      if (!res.ok) {
+        toast.error(res.error.message);
+        return;
+      }
+      setView(res.data);
+      setCartCount(res.data.itemCount);
+    } catch {
+      toast.error("Unable to update quantity right now. Please try again.");
+    } finally {
+      setBusyVariant(null);
     }
-
-    setView(res.data);
-    setCartCount(res.data.itemCount);
   }
 
   async function handleRemove(variantId: string) {
     setBusyVariant(variantId);
-    const res = await removeCartItemAction({ variantId });
-    setBusyVariant(null);
-
-    if (!res.ok) {
-      toast.error(res.error.message);
-      return;
+    try {
+      const res = await removeCartItemAction({ variantId });
+      if (!res.ok) {
+        toast.error(res.error.message);
+        return;
+      }
+      setView(res.data);
+      setCartCount(res.data.itemCount);
+      toast.success("Item removed from cart");
+    } catch {
+      toast.error("Unable to remove item right now. Please try again.");
+    } finally {
+      setBusyVariant(null);
     }
-
-    setView(res.data);
-    setCartCount(res.data.itemCount);
-    toast.success("Item removed from cart");
   }
 
   async function handleApplyCoupon(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!couponInput.trim() || couponBusy) return;
     setCouponBusy(true);
-    const res = await applyCouponAction({ code: couponInput.trim() });
-    setCouponBusy(false);
-
-    if (!res.ok) {
-      toast.error(res.error.message);
-      return;
+    try {
+      const res = await applyCouponAction({ code: couponInput.trim() });
+      if (!res.ok) {
+        toast.error(res.error.message);
+        return;
+      }
+      setView(res.data);
+      setCouponInput("");
+      toast.success(`Coupon ${res.data.quote.coupon?.code ?? ""} applied`);
+    } catch {
+      toast.error("Unable to apply coupon right now. Please try again.");
+    } finally {
+      setCouponBusy(false);
     }
-
-    setView(res.data);
-    setCouponInput("");
-    toast.success(`Coupon ${res.data.quote.coupon?.code ?? ""} applied`);
   }
 
   async function handleRemoveCoupon() {
     setCouponBusy(true);
-    const res = await removeCouponAction({});
-    setCouponBusy(false);
-
-    if (!res.ok) {
-      toast.error(res.error.message);
-      return;
+    try {
+      const res = await removeCouponAction({});
+      if (!res.ok) {
+        toast.error(res.error.message);
+        return;
+      }
+      setView(res.data);
+      toast.success("Coupon removed");
+    } catch {
+      toast.error("Unable to remove coupon right now. Please try again.");
+    } finally {
+      setCouponBusy(false);
     }
-
-    setView(res.data);
-    toast.success("Coupon removed");
   }
 
   if (quote.lines.length === 0 && quote.issues.length === 0) {

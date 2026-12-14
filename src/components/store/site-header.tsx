@@ -1,17 +1,21 @@
 import { Suspense } from "react";
 import { getSession } from "@/server/auth/guards";
-import { getCategoriesWithCounts } from "@/server/services/catalog";
+import {
+  type CategorySummary,
+  getCategoriesWithCounts,
+} from "@/server/services/catalog";
 import { getUnreadNotificationCount } from "@/server/services/notifications";
 import { SiteHeaderClient } from "./site-header-client";
 
-async function HeaderWithSession() {
-  const [categories, session] = await Promise.all([
-    getCategoriesWithCounts(),
-    getSession(),
-  ]);
+async function HeaderWithSession({
+  categories,
+}: {
+  categories: CategorySummary[];
+}) {
+  const session = await getSession();
 
   const unreadNotifications = session
-    ? await getUnreadNotificationCount(session.user.id)
+    ? await getUnreadNotificationCount(session.user.id).catch(() => 0)
     : 0;
 
   return (
@@ -23,19 +27,23 @@ async function HeaderWithSession() {
   );
 }
 
-export async function SiteHeader() {
-  const categories = await getCategoriesWithCounts();
+export async function SiteHeader({
+  categories,
+}: {
+  categories?: CategorySummary[];
+} = {}) {
+  const resolvedCategories = categories ?? (await getCategoriesWithCounts());
   return (
     <Suspense
       fallback={
         <SiteHeaderClient
-          categories={categories}
+          categories={resolvedCategories}
           userName={null}
           unreadNotifications={0}
         />
       }
     >
-      <HeaderWithSession />
+      <HeaderWithSession categories={resolvedCategories} />
     </Suspense>
   );
 }
