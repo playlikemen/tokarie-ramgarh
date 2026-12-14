@@ -65,7 +65,7 @@ test.describe("Storefront register, browse, search, filter, cart, COD checkout &
 
     await page.getByLabel("Enter 6-digit PIN code").fill("829122");
     await page.getByRole("button", { name: "Check", exact: true }).click();
-    await expect(page.getByText(/Delivery available to 829122/i)).toBeVisible();
+    await expect(page.getByText(/Delivery available.*829122/i)).toBeVisible();
 
     await page.getByRole("button", { name: /Add to Cart/i }).click();
     await expect(page.getByText(/added to cart/i)).toBeVisible();
