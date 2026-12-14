@@ -136,7 +136,7 @@ export function SiteHeaderClient({
         )}
       >
         {/* Left: mobile drawer trigger + clean wordmark */}
-        <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
             <SheetTrigger asChild>
               <Button
