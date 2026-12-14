@@ -84,7 +84,6 @@
   html {
     background-color: var(--color-cream-100);
     color: var(--color-ink-900);
-    scroll-behavior: smooth;
     scroll-padding-top: 5.5rem;
     scroll-padding-bottom: 6rem;
   }
@@ -159,9 +158,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
   *,
   *::before,
   *::after {
