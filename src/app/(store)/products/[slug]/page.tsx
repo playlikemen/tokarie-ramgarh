@@ -219,7 +219,7 @@ async function ProductDetailContent({
   ];
 
   return (
-    <div className="mx-auto max-w-[1280px] space-y-12 px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
+    <div className="mx-auto max-w-[1280px] space-y-12 px-4 pt-6 pb-20 sm:px-6 sm:pt-8 sm:pb-24 lg:px-8 lg:py-10">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}

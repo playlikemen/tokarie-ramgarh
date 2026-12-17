@@ -108,6 +108,20 @@ export const deleteBannerSchema = z
   })
   .strict();
 
+export const toggleBannerActiveSchema = z
+  .object({
+    id: z.string().uuid("Invalid banner ID."),
+    isActive: z.boolean(),
+  })
+  .strict();
+
+export const reorderBannerSchema = z
+  .object({
+    id: z.string().uuid("Invalid banner ID."),
+    direction: z.enum(["up", "down"]),
+  })
+  .strict();
+
 export const updateContentPageSchema = z
   .object({
     slug: z

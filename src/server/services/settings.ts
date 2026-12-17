@@ -5,11 +5,13 @@ import { db, type DbOrTx } from "@/server/db/client";
 import { storeSettings } from "@/server/db/schema/content";
 import {
   type AnnouncementSettingsValue,
+  type BannerSettingsValue,
   type DeliverySettingsValue,
   type HomepageSettingsValue,
   type SocialSettingsValue,
   type StoreSettingsValue,
   announcementSettingsValueSchema,
+  bannerSettingsValueSchema,
   deliverySettingsValueSchema,
   homepageSettingsValueSchema,
   socialSettingsValueSchema,
@@ -73,4 +75,10 @@ export async function getSocialSettings(): Promise<SocialSettingsValue> {
   const raw = await readSettingRow("social");
   const parsed = socialSettingsValueSchema.safeParse(raw);
   return parsed.success ? parsed.data : socialSettingsValueSchema.parse({});
+}
+
+export async function getBannerSettings(): Promise<BannerSettingsValue> {
+  const raw = await readSettingRow("banners");
+  const parsed = bannerSettingsValueSchema.safeParse(raw);
+  return parsed.success ? parsed.data : bannerSettingsValueSchema.parse({});
 }

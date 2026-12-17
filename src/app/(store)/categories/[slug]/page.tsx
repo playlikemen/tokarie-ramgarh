@@ -4,15 +4,18 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import { ProductGridSkeleton } from "@/components/shared/skeletons";
+import { BannerCarousel } from "@/components/store/banner-carousel";
 import { CatalogListingView } from "@/components/store/catalog-listing-view";
 import { env } from "@/env";
 import { buildCatalogHref, parseCatalogFilters } from "@/lib/catalog-filters";
 import { cn } from "@/lib/utils";
+import { getActiveBanners } from "@/server/services/banners";
 import {
   getCategoriesWithCounts,
   getCategoryBySlug,
   listProducts,
 } from "@/server/services/catalog";
+import { getBannerSettings } from "@/server/services/settings";
 
 export async function generateStaticParams() {
   try {
@@ -55,10 +58,13 @@ async function CategoryContent({
   paramsPromise: Promise<{ slug: string }>;
   searchParamsPromise: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const [{ slug }, rawSearch] = await Promise.all([
-    paramsPromise,
-    searchParamsPromise,
-  ]);
+  const [{ slug }, rawSearch, categoryTopBanners, bannerSettings] =
+    await Promise.all([
+      paramsPromise,
+      searchParamsPromise,
+      getActiveBanners("category_top"),
+      getBannerSettings(),
+    ]);
   const category = await getCategoryBySlug(slug);
   if (!category) {
     notFound();
@@ -149,6 +155,15 @@ async function CategoryContent({
           </div>
         ) : null}
       </div>
+
+      {bannerSettings.categoryTopEnabled && categoryTopBanners.length > 0 ? (
+        <BannerCarousel
+          slides={categoryTopBanners}
+          settings={bannerSettings}
+          variant="category"
+          ariaLabel="Category promotional flyers"
+        />
+      ) : null}
 
       <CatalogListingView
         basePath={basePath}

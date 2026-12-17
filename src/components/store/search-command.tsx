@@ -60,7 +60,11 @@ export function saveRecentSearch(term: string): string[] {
   return next;
 }
 
-export function SearchCommand() {
+export function SearchCommand({
+  triggerClassName,
+}: {
+  triggerClassName?: string;
+} = {}) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -92,8 +96,16 @@ export function SearchCommand() {
         });
       }
     };
+    const onOpenSearch = () => {
+      setRecent(readRecentSearches());
+      setOpen(true);
+    };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    window.addEventListener("tokrie:open-search", onOpenSearch);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("tokrie:open-search", onOpenSearch);
+    };
   }, []);
 
   useEffect(() => {
@@ -158,7 +170,10 @@ export function SearchCommand() {
         onClick={() => handleOpenChange(true)}
         aria-label="Search products, categories, or sellers"
         title="Search (Ctrl+K)"
-        className="size-10 rounded-full text-ink-800 hover:bg-beige-200/80 hover:text-forest-700 xl:w-auto xl:gap-2 xl:px-3"
+        className={
+          triggerClassName ??
+          "size-10 rounded-full text-ink-800 hover:bg-beige-200/80 hover:text-forest-700 xl:w-auto xl:gap-2 xl:px-3"
+        }
       >
         <Search className="size-4 shrink-0" aria-hidden="true" />
         <span className="hidden text-sm font-medium text-ink-600 xl:inline">

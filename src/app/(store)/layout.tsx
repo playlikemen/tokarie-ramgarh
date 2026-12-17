@@ -51,9 +51,9 @@ export default async function StoreLayout({
           <AnnouncementSlot />
         </Suspense>
 
-        <SiteHeader categories={categories} />
+        <SiteHeader categories={categories} store={store} />
 
-        <main id="main-content" className="flex-1 pb-20 lg:pb-0">
+        <main id="main-content" className="flex-1 pb-24 lg:pb-0">
           {children}
         </main>
 

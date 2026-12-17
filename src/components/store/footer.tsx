@@ -45,7 +45,13 @@ export async function Footer({
       <div className="mx-auto max-w-[1280px] px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid gap-10 md:grid-cols-12">
           <div className="space-y-4 md:col-span-4">
-            <Logo tone="light" showTagline />
+            <Logo
+              tone="light"
+              showTagline
+              name={store.name}
+              tagline={store.tagline}
+              logoUrl={store.logoUrl}
+            />
             <p className="max-w-md text-sm text-cream-100/80">
               Made in Ramgarh. Found on Tokrie. Connecting local businesses,
               artisans, farmers, and producers across Ramgarh district with

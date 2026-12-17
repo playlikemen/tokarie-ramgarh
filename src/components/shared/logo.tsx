@@ -5,28 +5,36 @@ interface LogoProps {
   className?: string;
   tone?: "dark" | "light";
   showTagline?: boolean;
+  name?: string;
+  tagline?: string;
+  logoUrl?: string | null;
 }
 
 export function Logo({
   className,
   tone = "dark",
   showTagline = false,
+  name = "Ramgarh की Tokrie",
+  tagline = "Ramgarh ka apna local bazaar",
+  logoUrl,
 }: LogoProps) {
   const textColor = tone === "light" ? "text-cream-50" : "text-forest-800";
   const subColor = tone === "light" ? "text-cream-100/80" : "text-ink-600";
+  const resolvedLogoUrl =
+    logoUrl && logoUrl.trim().length > 0
+      ? logoUrl.trim()
+      : "/images/tokrie-logo.png";
 
   return (
     <span className={cn("inline-flex items-center gap-2 sm:gap-2.5", className)}>
       <span
         className={cn(
           "relative inline-flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-sm)] bg-cream-50 p-0.5 sm:size-9",
-          tone === "light"
-            ? "shadow-xs"
-            : "ring-1 ring-beige-300/80",
+          tone === "light" ? "shadow-xs" : "ring-1 ring-beige-300/80",
         )}
       >
         <Image
-          src="/images/tokrie-logo.png"
+          src={resolvedLogoUrl}
           alt=""
           width={36}
           height={36}
@@ -41,7 +49,7 @@ export function Logo({
             textColor,
           )}
         >
-          Ramgarh की Tokrie
+          {name}
         </span>
         {showTagline ? (
           <span
@@ -50,7 +58,7 @@ export function Logo({
               subColor,
             )}
           >
-            Ramgarh ka apna local bazaar
+            {tagline}
           </span>
         ) : null}
       </span>

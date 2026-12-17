@@ -2,10 +2,13 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import { ProductGridSkeleton } from "@/components/shared/skeletons";
+import { BannerCarousel } from "@/components/store/banner-carousel";
 import { CatalogListingView } from "@/components/store/catalog-listing-view";
 import { env } from "@/env";
 import { parseCatalogFilters } from "@/lib/catalog-filters";
+import { getActiveBanners } from "@/server/services/banners";
 import { listProducts } from "@/server/services/catalog";
+import { getBannerSettings } from "@/server/services/settings";
 
 export const metadata: Metadata = {
   title: "Shop All Products",
@@ -21,16 +24,30 @@ async function ShopResults({
 }: {
   searchParamsPromise: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const raw = await searchParamsPromise;
+  const [raw, categoryTopBanners, bannerSettings] = await Promise.all([
+    searchParamsPromise,
+    getActiveBanners("category_top"),
+    getBannerSettings(),
+  ]);
   const filters = parseCatalogFilters(raw);
   const result = await listProducts(filters);
 
   return (
-    <CatalogListingView
-      basePath="/shop"
-      filters={filters}
-      result={result}
-    />
+    <div className="space-y-6">
+      {bannerSettings.categoryTopEnabled && categoryTopBanners.length > 0 ? (
+        <BannerCarousel
+          slides={categoryTopBanners}
+          settings={bannerSettings}
+          variant="category"
+          ariaLabel="Featured shop promotions"
+        />
+      ) : null}
+      <CatalogListingView
+        basePath="/shop"
+        filters={filters}
+        result={result}
+      />
+    </div>
   );
 }
 

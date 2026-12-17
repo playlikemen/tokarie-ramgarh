@@ -85,6 +85,20 @@ export const socialSettingsValueSchema = z
   })
   .strict();
 
+export const bannerSettingsValueSchema = z
+  .object({
+    autoPlay: z.boolean().default(true),
+    intervalSeconds: z.number().int().min(2).max(15).default(5),
+    showDots: z.boolean().default(true),
+    showArrows: z.boolean().default(true),
+    heroEnabled: z.boolean().default(true),
+    promoStripEnabled: z.boolean().default(true),
+    homepageMidEnabled: z.boolean().default(true),
+    categoryTopEnabled: z.boolean().default(true),
+    mobileHeroAspect: z.enum(["16/9", "4/3", "2/1"]).default("16/9"),
+  })
+  .strict();
+
 export type StoreSettingsValue = z.infer<typeof storeSettingsValueSchema>;
 export type AnnouncementSettingsValue = z.infer<
   typeof announcementSettingsValueSchema
@@ -92,3 +106,4 @@ export type AnnouncementSettingsValue = z.infer<
 export type HomepageSettingsValue = z.infer<typeof homepageSettingsValueSchema>;
 export type DeliverySettingsValue = z.infer<typeof deliverySettingsValueSchema>;
 export type SocialSettingsValue = z.infer<typeof socialSettingsValueSchema>;
+export type BannerSettingsValue = z.infer<typeof bannerSettingsValueSchema>;

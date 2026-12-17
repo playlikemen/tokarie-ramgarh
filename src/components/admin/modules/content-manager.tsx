@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import {
@@ -471,6 +472,19 @@ export function ContentManager({ overview }: ContentManagerProps) {
 
         {/* HOMEPAGE TAB */}
         <TabsContent value="homepage">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border border-forest-700/25 bg-forest-100/55 px-4 py-3 text-sm">
+            <div>
+              <p className="font-semibold text-forest-900">
+                Sliding Hero Flyers, Promo Strips &amp; Mid-Page Banners
+              </p>
+              <p className="text-xs text-ink-700">
+                Add multiple hero or promo flyer slides, configure auto-rotate timing, and upload mobile flyers.
+              </p>
+            </div>
+            <Button asChild size="sm" variant="primary">
+              <Link href="/admin/banners">Manage Banner &amp; Flyer Slides</Link>
+            </Button>
+          </div>
           <form onSubmit={handleSaveHomepage} className="space-y-6">
             <FormSection
               title="Hero Copy & Media"

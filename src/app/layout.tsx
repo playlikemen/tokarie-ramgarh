@@ -55,6 +55,11 @@ export const metadata: Metadata = {
     "Tokrie",
   ],
   category: "shopping",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "Tokrie",
+  },
   formatDetection: { telephone: false, email: false, address: false },
   twitter: {
     card: "summary_large_image",
@@ -77,6 +82,7 @@ export const viewport: Viewport = {
   themeColor: "#174C37",
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({

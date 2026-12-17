@@ -16,8 +16,10 @@ import { audit } from "@/server/services/audit";
 import { slugify } from "@/lib/slug";
 import {
   type AnnouncementSettingsValue,
+  type BannerSettingsValue,
   type HomepageSettingsValue,
   announcementSettingsValueSchema,
+  bannerSettingsValueSchema,
   homepageSettingsValueSchema,
 } from "@/server/validators/settings";
 import type {
@@ -677,5 +679,138 @@ export async function deleteBanner(ctx: StaffContext, id: string) {
     });
 
     return { id: existing.id };
+  });
+}
+
+export async function toggleBannerActive(
+  ctx: StaffContext,
+  id: string,
+  isActive: boolean,
+) {
+  assertCan(ctx, "content.write");
+
+  return db.transaction(async (tx) => {
+    const [existing] = await tx
+      .select()
+      .from(banners)
+      .where(eq(banners.id, id))
+      .limit(1);
+    if (!existing) {
+      throw AppError.notFound("Banner not found.");
+    }
+
+    const [updated] = await tx
+      .update(banners)
+      .set({ isActive, updatedAt: new Date() })
+      .where(eq(banners.id, id))
+      .returning();
+
+    if (!updated) {
+      throw AppError.internal("Failed to update banner status.");
+    }
+
+    await audit(tx, ctx, {
+      action: "banner.toggle",
+      entityType: "banner",
+      entityId: updated.id,
+      before: { isActive: existing.isActive },
+      after: { isActive: updated.isActive },
+    });
+
+    return updated;
+  });
+}
+
+export async function reorderBanner(
+  ctx: StaffContext,
+  id: string,
+  direction: "up" | "down",
+) {
+  assertCan(ctx, "content.write");
+
+  return db.transaction(async (tx) => {
+    const [target] = await tx
+      .select()
+      .from(banners)
+      .where(eq(banners.id, id))
+      .limit(1);
+    if (!target) {
+      throw AppError.notFound("Banner not found.");
+    }
+
+    const siblings = await tx
+      .select()
+      .from(banners)
+      .where(eq(banners.placement, target.placement))
+      .orderBy(asc(banners.sortOrder), desc(banners.createdAt));
+
+    const idx = siblings.findIndex((b) => b.id === id);
+    if (idx === -1) return { id };
+    const neighborIdx = direction === "up" ? idx - 1 : idx + 1;
+    if (neighborIdx < 0 || neighborIdx >= siblings.length) {
+      return { id };
+    }
+
+    const reordered = [...siblings];
+    const [moved] = reordered.splice(idx, 1);
+    reordered.splice(neighborIdx, 0, moved!);
+
+    const now = new Date();
+    for (let i = 0; i < reordered.length; i += 1) {
+      const row = reordered[i]!;
+      if (row.sortOrder !== i) {
+        await tx
+          .update(banners)
+          .set({ sortOrder: i, updatedAt: now })
+          .where(eq(banners.id, row.id));
+      }
+    }
+
+    await audit(tx, ctx, {
+      action: "banner.reorder",
+      entityType: "banner",
+      entityId: target.id,
+      after: { placement: target.placement, direction, newIndex: neighborIdx },
+    });
+
+    return { id: target.id };
+  });
+}
+
+export async function updateBannerSettings(
+  ctx: StaffContext,
+  input: BannerSettingsValue,
+) {
+  assertCan(ctx, "content.write");
+  const validated = bannerSettingsValueSchema.parse(input);
+
+  return db.transaction(async (tx) => {
+    const prev = await readSettingDirect(tx, "banners");
+    await tx
+      .insert(storeSettings)
+      .values({
+        key: "banners",
+        value: validated,
+        updatedBy: ctx.user.id,
+        updatedAt: new Date(),
+      })
+      .onConflictDoUpdate({
+        target: storeSettings.key,
+        set: {
+          value: validated,
+          updatedBy: ctx.user.id,
+          updatedAt: new Date(),
+        },
+      });
+
+    await audit(tx, ctx, {
+      action: "settings.banners_update",
+      entityType: "store_settings",
+      entityId: "banners",
+      before: prev?.value ?? null,
+      after: validated,
+    });
+
+    return validated;
   });
 }

@@ -85,7 +85,7 @@ export function CatalogListingView({
           />
         ) : (
           <>
-            <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:gap-6">
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-4 md:grid-cols-3 lg:gap-6">
               {result.items.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}

@@ -9,12 +9,15 @@ import {
   Heart,
   Menu,
   Package,
+  Search,
   ShoppingBag,
+  SlidersHorizontal,
   Store,
   User,
 } from "lucide-react";
 import { Logo } from "@/components/shared/logo";
 import { useCartCount } from "@/components/store/cart-store";
+import { HeaderPincodeBar } from "@/components/store/header-pincode-bar";
 import {
   LanguageToggle,
   useTokrieLocale,
@@ -48,6 +51,11 @@ interface SiteHeaderClientProps {
   categories: CategorySummary[];
   userName: string | null;
   unreadNotifications?: number;
+  store?: {
+    name?: string;
+    tagline?: string;
+    logoUrl?: string | null;
+  };
 }
 
 function ActiveNavLinkInner({
@@ -104,6 +112,7 @@ export function SiteHeaderClient({
   categories,
   userName,
   unreadNotifications = 0,
+  store,
 }: SiteHeaderClientProps) {
   const [condensed, setCondensed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -125,18 +134,18 @@ export function SiteHeaderClient({
   return (
     <header
       className={cn(
-        "sticky top-0 z-40 border-b border-beige-300 bg-cream-100 transition-all duration-150",
+        "sticky top-0 z-40 border-b border-beige-300 bg-cream-100/98 backdrop-blur-md transition-all duration-150",
         condensed && "shadow-[var(--shadow-card)]",
       )}
     >
       <div
         className={cn(
-          "mx-auto flex max-w-[1280px] items-center justify-between gap-3 px-3 transition-all duration-150 sm:px-6 lg:px-8",
-          condensed ? "h-14" : "h-16",
+          "mx-auto flex max-w-[1280px] items-center justify-between gap-2 px-3 transition-all duration-150 sm:gap-3 sm:px-6 lg:px-8",
+          condensed ? "h-13 lg:h-14" : "h-14 lg:h-16",
         )}
       >
         {/* Left: mobile drawer trigger + clean wordmark */}
-        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+        <div className="flex min-w-0 shrink-0 items-center gap-1.5 sm:gap-2">
           <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
             <SheetTrigger asChild>
               <Button
@@ -151,7 +160,7 @@ export function SiteHeaderClient({
             </SheetTrigger>
             <SheetContent side="left" className="w-80 overflow-y-auto">
               <SheetHeader>
-                <SheetTitle>Ramgarh की Tokrie</SheetTitle>
+                <SheetTitle>{store?.name || "Ramgarh की Tokrie"}</SheetTitle>
                 <div className="pt-2">
                   <LanguageToggle />
                 </div>
@@ -267,7 +276,12 @@ export function SiteHeaderClient({
           </Sheet>
 
           <Link href="/" className="shrink-0 rounded-[var(--radius-sm)] py-1">
-            <Logo showTagline={false} />
+            <Logo
+              showTagline={false}
+              name={store?.name}
+              tagline={store?.tagline}
+              logoUrl={store?.logoUrl}
+            />
             <span className="sr-only"> — Home</span>
           </Link>
         </div>
@@ -348,11 +362,11 @@ export function SiteHeaderClient({
 
         {/* Right: clean, unboxed utility icons + single Account/Sign-in action */}
         <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
-          <div className="hidden md:inline-flex">
+          <div className="inline-flex">
             <LanguageToggle variant="compact" />
           </div>
 
-          <SearchCommand />
+          <SearchCommand triggerClassName="hidden size-10 rounded-full text-ink-800 hover:bg-beige-200/80 hover:text-forest-700 lg:inline-flex xl:w-auto xl:gap-2 xl:px-3" />
 
           <Link
             href="/wishlist"
@@ -455,6 +469,36 @@ export function SiteHeaderClient({
               {t.nav.signIn}
             </Link>
           )}
+        </div>
+      </div>
+
+      {/* Flipkart-style sticky mobile search bar + Ramgarh delivery location strip */}
+      <div className="border-t border-beige-200/90 bg-cream-100/98 px-3 pt-2 pb-2 lg:hidden">
+        <div className="mx-auto flex max-w-[1280px] items-center gap-2">
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new Event("tokrie:open-search"))}
+            aria-label="Search for products, categories, or sellers"
+            className="flex min-h-10 min-w-0 flex-1 items-center gap-2.5 rounded-xl border border-beige-300 bg-cream-50 px-3.5 text-left text-sm text-ink-500 shadow-2xs transition-colors active:bg-beige-200/60"
+          >
+            <Search
+              className="size-4 shrink-0 text-forest-700"
+              aria-hidden="true"
+            />
+            <span className="truncate">
+              Search honey, bamboo craft, pickles...
+            </span>
+          </button>
+          <Link
+            href="/shop"
+            aria-label="Filter and browse all products"
+            className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl border border-beige-300 bg-cream-50 text-ink-800 shadow-2xs transition-colors hover:bg-beige-200"
+          >
+            <SlidersHorizontal className="size-4" aria-hidden="true" />
+          </Link>
+        </div>
+        <div className="mx-auto mt-1.5 max-w-[1280px] px-0.5">
+          <HeaderPincodeBar />
         </div>
       </div>
     </header>

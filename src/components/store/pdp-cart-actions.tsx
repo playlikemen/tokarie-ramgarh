@@ -70,29 +70,31 @@ export function PdpCartActions({
   }
 
   return (
-    <div className="grid grid-cols-2 gap-3">
-      <Button
-        type="button"
-        variant="secondary"
-        size="lg"
-        loading={adding}
-        onClick={handleAddToCart}
-        className="rounded-full border border-terracotta-600/35 bg-terracotta-100/80 font-semibold text-terracotta-700 hover:bg-terracotta-100"
-      >
-        <ShoppingBag className="size-4" aria-hidden="true" />
-        <span>Add to Cart</span>
-      </Button>
+    <div className="fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-30 border-t border-beige-300 bg-cream-50/98 px-3 py-2 shadow-[0_-4px_16px_rgba(11,42,30,0.08)] backdrop-blur-md lg:static lg:z-auto lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none lg:backdrop-blur-none">
+      <div className="mx-auto grid max-w-lg grid-cols-2 gap-2.5 sm:gap-3 lg:max-w-none">
+        <Button
+          type="button"
+          variant="secondary"
+          size="lg"
+          loading={adding}
+          onClick={handleAddToCart}
+          className="min-h-11 rounded-full border border-terracotta-600/35 bg-terracotta-100/80 font-semibold text-terracotta-700 hover:bg-terracotta-100"
+        >
+          <ShoppingBag className="size-4" aria-hidden="true" />
+          <span>Add to Cart</span>
+        </Button>
 
-      <Button
-        type="button"
-        variant="accent"
-        size="lg"
-        onClick={handleBuyNow}
-        className="rounded-full bg-terracotta-600 font-semibold text-cream-50 hover:bg-terracotta-700"
-      >
-        <span>Buy Now</span>
-        <ArrowRight className="size-4" aria-hidden="true" />
-      </Button>
+        <Button
+          type="button"
+          variant="accent"
+          size="lg"
+          onClick={handleBuyNow}
+          className="min-h-11 rounded-full bg-terracotta-600 font-semibold text-cream-50 hover:bg-terracotta-700"
+        >
+          <span>Buy Now</span>
+          <ArrowRight className="size-4" aria-hidden="true" />
+        </Button>
+      </div>
     </div>
   );
 }

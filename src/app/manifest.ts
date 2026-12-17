@@ -10,6 +10,7 @@ export default function manifest(): MetadataRoute.Manifest {
     display: "standalone",
     background_color: "#FAF7EF",
     theme_color: "#174C37",
+    orientation: "portrait",
     lang: "en-IN",
     categories: ["shopping", "food", "lifestyle"],
     icons: [{ src: "/images/tokrie-logo.png", sizes: "256x256", type: "image/png" }],

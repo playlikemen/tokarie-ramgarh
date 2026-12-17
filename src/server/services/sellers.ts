@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, desc, eq, isNull, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/server/db/client";
 import { products, sellers, sellerSubmissions, slugRedirects } from "@/server/db/schema/catalog";
@@ -63,6 +63,50 @@ export async function listFeaturedSellers(
     .limit(limit);
 
   return rows;
+}
+
+export async function listSellersByIds(
+  ids: string[],
+): Promise<PublicSellerCard[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("sellers", "homepage");
+
+  if (ids.length === 0) return [];
+
+  const rows = await db
+    .select({
+      id: sellers.id,
+      slug: sellers.slug,
+      businessName: sellers.businessName,
+      description: sellers.description,
+      story: sellers.story,
+      profileImageUrl: sellers.profileImageUrl,
+      logoUrl: sellers.logoUrl,
+      verification: sellers.verification,
+      isFeatured: sellers.isFeatured,
+      isDemo: sellers.isDemo,
+      localityName: localities.name,
+      localitySlug: localities.slug,
+      productCount: sql<number>`count(${products.id})::int`,
+    })
+    .from(sellers)
+    .leftJoin(localities, eq(sellers.localityId, localities.id))
+    .leftJoin(
+      products,
+      and(
+        eq(products.sellerId, sellers.id),
+        eq(products.status, "active"),
+        isNull(products.archivedAt),
+      ),
+    )
+    .where(and(eq(sellers.status, "active"), inArray(sellers.id, ids)))
+    .groupBy(sellers.id, localities.name, localities.slug);
+
+  const byId = new Map(rows.map((r) => [r.id, r]));
+  return ids
+    .map((id) => byId.get(id))
+    .filter((r): r is PublicSellerCard => Boolean(r));
 }
 
 export interface LocalitySummary {
