@@ -478,8 +478,7 @@ export function SiteHeaderClient({
           <button
             type="button"
             onClick={() => window.dispatchEvent(new Event("tokrie:open-search"))}
-            aria-label="Search for products, categories, or sellers"
-            className="flex min-h-10 min-w-0 flex-1 items-center gap-2.5 rounded-xl border border-beige-300 bg-cream-50 px-3.5 text-left text-sm text-ink-500 shadow-2xs transition-colors active:bg-beige-200/60"
+            className="flex min-h-10 min-w-0 flex-1 items-center gap-2.5 rounded-xl border border-beige-300 bg-cream-50 px-3.5 text-left text-sm text-ink-600 shadow-2xs transition-colors active:bg-beige-200/60"
           >
             <Search
               className="size-4 shrink-0 text-forest-700"

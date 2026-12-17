@@ -382,19 +382,19 @@ export default async function HomePage() {
           )}
 
           {/* Compact Trust Strip */}
-          <div className="-mx-3 flex items-center gap-2 overflow-x-auto px-3 pb-0.5 no-scrollbar sm:mx-0 sm:grid sm:grid-cols-4 sm:gap-3 sm:overflow-visible sm:px-0">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
             {TRUST_STRIP.map((item) => {
               const Icon = item.icon;
               return (
                 <div
                   key={item.label}
-                  className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-beige-300 bg-cream-50 px-3 py-2 text-xs font-semibold text-ink-800 shadow-2xs sm:justify-center"
+                  className="inline-flex items-center gap-2 rounded-xl border border-beige-300 bg-cream-50 px-3 py-2 text-xs font-semibold text-ink-800 shadow-2xs sm:justify-center"
                 >
                   <Icon
                     className="size-3.5 shrink-0 text-forest-700"
                     aria-hidden="true"
                   />
-                  <span className="whitespace-nowrap">{item.label}</span>
+                  <span className="truncate">{item.label}</span>
                 </div>
               );
             })}
