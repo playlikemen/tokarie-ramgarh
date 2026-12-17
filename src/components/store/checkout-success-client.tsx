@@ -70,18 +70,26 @@ export function CheckoutSuccessClient({ order }: CheckoutSuccessClientProps) {
   const isFailed = paymentStatus === "failed" || status === "cancelled";
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6 rounded-[var(--radius-lg)] border border-beige-300 bg-cream-50 p-6 shadow-[var(--shadow-card)] sm:p-8">
-      <div className="flex items-start gap-4">
-        {isFailed ? (
-          <XCircle className="mt-1 size-8 shrink-0 text-danger" aria-hidden="true" />
-        ) : isWaitingGateway ? (
-          <Clock className="mt-1 size-8 shrink-0 text-warning" aria-hidden="true" />
-        ) : (
-          <CheckCircle2
-            className="mt-1 size-8 shrink-0 text-forest-700"
-            aria-hidden="true"
-          />
-        )}
+    <div className="mx-auto max-w-2xl space-y-6 rounded-[24px] border border-beige-300 bg-cream-50 p-6 shadow-[var(--shadow-card)] sm:p-8">
+      <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+        <div
+          className={
+            isFailed
+              ? "inline-flex size-14 shrink-0 items-center justify-center rounded-full bg-danger/10 text-danger ring-4 ring-danger/5"
+              : isWaitingGateway
+                ? "inline-flex size-14 shrink-0 items-center justify-center rounded-full bg-warning/15 text-warning ring-4 ring-warning/10"
+                : "inline-flex size-14 shrink-0 items-center justify-center rounded-full bg-forest-100 text-forest-700 ring-4 ring-forest-100/50"
+          }
+          aria-hidden="true"
+        >
+          {isFailed ? (
+            <XCircle className="size-7" aria-hidden="true" />
+          ) : isWaitingGateway ? (
+            <Clock className="size-7" aria-hidden="true" />
+          ) : (
+            <CheckCircle2 className="size-7" aria-hidden="true" />
+          )}
+        </div>
 
         <div className="space-y-1.5">
           <p className="text-eyebrow text-terracotta-600">
@@ -117,7 +125,7 @@ export function CheckoutSuccessClient({ order }: CheckoutSuccessClientProps) {
         </Badge>
       </div>
 
-      <div className="divide-y divide-beige-300 rounded-[var(--radius-md)] border border-beige-300 bg-beige-200/30 px-4">
+      <div className="divide-y divide-beige-300 rounded-[18px] border border-beige-300 bg-beige-200/35 px-4 sm:px-5">
         {order.items.map((item) => (
           <div
             key={item.id}
@@ -132,17 +140,17 @@ export function CheckoutSuccessClient({ order }: CheckoutSuccessClientProps) {
             <Price pricePaise={item.lineTotalPaise} size="sm" />
           </div>
         ))}
-        <div className="flex items-center justify-between py-3 text-sm font-bold text-ink-900">
+        <div className="flex items-center justify-between border-t border-dashed border-beige-300 py-3.5 text-sm font-bold text-ink-900">
           <span>Order Total</span>
-          <Price pricePaise={order.totalPaise} size="md" />
+          <Price pricePaise={order.totalPaise} size="md" className="text-terracotta-700" />
         </div>
       </div>
 
       <div className="flex flex-wrap gap-3">
-        <Button asChild variant="primary">
+        <Button asChild variant="primary" className="rounded-full bg-terracotta-600 px-6 text-cream-50 hover:bg-terracotta-700">
           <Link href={`/account/orders/${order.id}`}>View Order Details</Link>
         </Button>
-        <Button asChild variant="outline">
+        <Button asChild variant="outline" className="rounded-full px-6">
           <Link href="/shop">Continue Shopping</Link>
         </Button>
       </div>

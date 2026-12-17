@@ -11,6 +11,21 @@
   "services": [
     { "binding": "WORKER_SELF_REFERENCE", "service": "tokarie-ramgarh" }
   ],
+  "kv_namespaces": [
+    { "binding": "NEXT_INC_CACHE_KV", "id": "946b95cd6f454cd1bedb5d0708ca52bc" }
+  ],
+  "durable_objects": {
+    "bindings": [
+      { "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" },
+      { "name": "NEXT_TAG_CACHE_DO_SHARDED", "class_name": "DOShardedTagCache" }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["DOQueueHandler", "DOShardedTagCache"]
+    }
+  ],
   "images": { "binding": "IMAGES" },
   "routes": [
     { "pattern": "tokrie.in", "custom_domain": true },

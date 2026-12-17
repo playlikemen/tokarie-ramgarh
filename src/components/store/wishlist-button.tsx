@@ -75,8 +75,8 @@ export function WishlistButton({
         disabled={busy}
         aria-pressed={wishlisted}
         className={cn(
-          "inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-md)] border border-beige-300 bg-cream-50 px-4 text-sm font-medium text-ink-900 transition-colors hover:bg-beige-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-700 disabled:opacity-60",
-          wishlisted && "border-terracotta-500 bg-terracotta-50 text-terracotta-700",
+          "inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-beige-300 bg-cream-50 px-5 text-sm font-medium text-ink-900 transition-colors hover:bg-beige-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-700 disabled:opacity-60",
+          wishlisted && "border-terracotta-600 bg-terracotta-50 text-terracotta-700",
           className,
         )}
       >

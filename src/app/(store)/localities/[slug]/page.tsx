@@ -8,7 +8,19 @@ import { ProductCard } from "@/components/store/product-card";
 import { SellerCard } from "@/components/store/seller-card";
 import { Badge } from "@/components/ui/badge";
 import { env } from "@/env";
-import { getLocalityDetailBySlug } from "@/server/services/localities";
+import {
+  getLocalityDetailBySlug,
+  listAllActiveLocalities,
+} from "@/server/services/localities";
+
+export async function generateStaticParams() {
+  try {
+    const rows = await listAllActiveLocalities();
+    return rows.map((loc) => ({ slug: loc.slug }));
+  } catch {
+    return [];
+  }
+}
 
 const showDemoBadges = process.env.NEXT_PUBLIC_SHOW_DEMO_BADGES !== "false";
 

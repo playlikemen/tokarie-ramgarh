@@ -87,7 +87,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${youngSerif.variable} ${plusJakarta.variable} ${notoDevanagari.variable} ${jetbrainsMono.variable} h-full font-sans`}
+      className={`${youngSerif.variable} ${plusJakarta.variable} ${notoDevanagari.variable} ${jetbrainsMono.variable} min-h-full font-sans`}
     >
       <body className="min-h-full flex flex-col bg-cream-100 text-ink-900 font-sans antialiased">
         <TooltipProvider>

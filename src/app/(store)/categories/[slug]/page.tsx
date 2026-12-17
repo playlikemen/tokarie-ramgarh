@@ -9,9 +9,23 @@ import { env } from "@/env";
 import { buildCatalogHref, parseCatalogFilters } from "@/lib/catalog-filters";
 import { cn } from "@/lib/utils";
 import {
+  getCategoriesWithCounts,
   getCategoryBySlug,
   listProducts,
 } from "@/server/services/catalog";
+
+export async function generateStaticParams() {
+  try {
+    const roots = await getCategoriesWithCounts();
+    const slugs = roots.flatMap((root) => [
+      root.slug,
+      ...root.children.map((child) => child.slug),
+    ]);
+    return [...new Set(slugs)].map((slug) => ({ slug }));
+  } catch {
+    return [];
+  }
+}
 
 export async function generateMetadata({
   params,

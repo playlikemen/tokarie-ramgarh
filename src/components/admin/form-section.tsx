@@ -18,7 +18,7 @@ export function FormSection({
   return (
     <section
       className={cn(
-        "space-y-4 rounded-[var(--radius-md)] border border-beige-300 bg-cream-50 p-5 shadow-[var(--shadow-card)] sm:p-6",
+        "min-w-0 space-y-4 rounded-[var(--radius-md)] border border-beige-300 bg-cream-50 p-5 shadow-[var(--shadow-card)] sm:p-6",
         className,
       )}
     >

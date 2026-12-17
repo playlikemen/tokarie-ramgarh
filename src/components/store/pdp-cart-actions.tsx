@@ -70,13 +70,14 @@ export function PdpCartActions({
   }
 
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div className="grid grid-cols-2 gap-3">
       <Button
         type="button"
-        variant="primary"
+        variant="secondary"
         size="lg"
         loading={adding}
         onClick={handleAddToCart}
+        className="rounded-full border border-terracotta-600/35 bg-terracotta-100/80 font-semibold text-terracotta-700 hover:bg-terracotta-100"
       >
         <ShoppingBag className="size-4" aria-hidden="true" />
         <span>Add to Cart</span>
@@ -87,6 +88,7 @@ export function PdpCartActions({
         variant="accent"
         size="lg"
         onClick={handleBuyNow}
+        className="rounded-full bg-terracotta-600 font-semibold text-cream-50 hover:bg-terracotta-700"
       >
         <span>Buy Now</span>
         <ArrowRight className="size-4" aria-hidden="true" />

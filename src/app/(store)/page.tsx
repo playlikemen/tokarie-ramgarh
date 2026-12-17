@@ -107,40 +107,115 @@ export default async function HomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(orgSchema).replace(/</g, "\\u003c") }}
       />
-      {/* Editorial Asymmetric Hero */}
-      <section className="border-b border-beige-300 bg-cream-100 py-10 sm:py-14 lg:py-20">
-        <div className="mx-auto grid max-w-[1280px] items-center gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
-          <div className="space-y-5 lg:col-span-6">
-            <p className="text-eyebrow text-terracotta-600">{hero.eyebrow}</p>
-            <h1 className="text-display text-ink-900">{hero.title}</h1>
-            <p className="max-w-xl text-base text-ink-600 sm:text-lg">
-              {hero.subtitle}
-            </p>
-            <div className="flex flex-wrap gap-3 pt-2">
-              <Button asChild variant="primary" size="lg">
-                <Link href="/shop">
-                  <span>{hero.primaryCtaLabel}</span>
-                  <ArrowRight className="size-4" aria-hidden="true" />
+      {/* Quick Discovery Strip & Asymmetric Hero (inspired by mobile marketplace clarity) */}
+      <section className="border-b border-beige-300 bg-cream-100 pt-5 pb-10 sm:pt-8 sm:pb-14 lg:py-16">
+        <div className="mx-auto max-w-[1280px] space-y-6 px-4 sm:px-6 lg:px-8">
+          {/* Quick Search + Scrollable Category Filter Pills */}
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <form
+              action="/shop"
+              method="get"
+              role="search"
+              aria-label="Quick search marketplace products"
+              className="flex w-full max-w-md items-center gap-2 rounded-full border border-beige-300 bg-cream-50 px-4 py-2 shadow-xs focus-within:border-terracotta-600 focus-within:ring-2 focus-within:ring-terracotta-600/15"
+            >
+              <svg
+                className="size-4 shrink-0 text-ink-500"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.3-4.3" />
+              </svg>
+              <input
+                type="search"
+                name="q"
+                placeholder="Search honey, bamboo craft, staples..."
+                aria-label="Search products"
+                className="min-w-0 flex-1 bg-transparent text-sm text-ink-900 placeholder:text-ink-500 focus:outline-none"
+              />
+              <button
+                type="submit"
+                className="shrink-0 rounded-full bg-terracotta-600 px-3.5 py-1 text-xs font-semibold text-cream-50 transition-colors hover:bg-terracotta-700"
+              >
+                Find
+              </button>
+            </form>
+
+            {categories.length > 0 ? (
+              <nav
+                aria-label="Quick category links"
+                className="flex min-w-0 max-w-full items-center gap-2 overflow-x-auto pb-1"
+              >
+                <Link
+                  href="/shop"
+                  className="shrink-0 rounded-full bg-terracotta-600 px-4 py-1.5 text-xs font-semibold text-cream-50 shadow-xs transition-colors hover:bg-terracotta-700"
+                >
+                  All Products
                 </Link>
-              </Button>
-              <Button asChild variant="outline" size="lg">
-                <Link href="/sellers">
-                  {hero.secondaryCtaLabel}
-                </Link>
-              </Button>
-            </div>
+                {categories.slice(0, 8).map((cat) => (
+                  <Link
+                    key={cat.id}
+                    href={`/categories/${cat.slug}`}
+                    className="shrink-0 rounded-full border border-beige-300 bg-cream-50 px-3.5 py-1.5 text-xs font-medium text-ink-800 transition-colors hover:border-terracotta-600/40 hover:bg-terracotta-50 hover:text-terracotta-700"
+                  >
+                    {cat.name}
+                  </Link>
+                ))}
+              </nav>
+            ) : null}
           </div>
 
-          <div className="lg:col-span-6">
-            <div className="relative aspect-[15/8] w-full overflow-hidden rounded-[var(--radius-lg)] border border-beige-300 bg-beige-200 shadow-[var(--shadow-card)]">
-              <Image
-                src={hero.imageUrl || "/images/products/hero-bazaar.jpg"}
-                alt="Ramgarh की Tokrie local spice and craft marketplace"
-                fill
-                priority
-                sizes="(max-width: 1024px) 100vw, 50vw"
-                className="object-cover"
-              />
+          <div className="grid items-center gap-8 rounded-[24px] border border-beige-300/80 bg-gradient-to-br from-cream-50 via-cream-100 to-terracotta-100/45 p-6 shadow-[var(--shadow-card)] sm:p-8 lg:grid-cols-12 lg:gap-10 lg:p-10">
+            <div className="space-y-4 lg:col-span-6">
+              <span className="inline-flex items-center rounded-full border border-terracotta-600/25 bg-terracotta-100/75 px-3 py-1 text-[11px] font-bold tracking-[0.08em] text-terracotta-700 uppercase">
+                {hero.eyebrow}
+              </span>
+              <h1 className="text-display text-ink-900">{hero.title}</h1>
+              <p className="max-w-xl text-base text-ink-700 sm:text-lg">
+                {hero.subtitle}
+              </p>
+              <div className="flex flex-wrap gap-3 pt-2">
+                <Button
+                  asChild
+                  variant="accent"
+                  size="lg"
+                  className="rounded-full bg-terracotta-600 px-7 text-cream-50 hover:bg-terracotta-700"
+                >
+                  <Link href="/shop">
+                    <span>{hero.primaryCtaLabel}</span>
+                    <ArrowRight className="size-4" aria-hidden="true" />
+                  </Link>
+                </Button>
+                <Button
+                  asChild
+                  variant="outline"
+                  size="lg"
+                  className="rounded-full bg-cream-50 px-6"
+                >
+                  <Link href="/sellers">
+                    {hero.secondaryCtaLabel}
+                  </Link>
+                </Button>
+              </div>
+            </div>
+
+            <div className="lg:col-span-6">
+              <div className="relative aspect-[15/9] w-full overflow-hidden rounded-[20px] border border-beige-300 bg-beige-200 shadow-[var(--shadow-card)]">
+                <Image
+                  src={hero.imageUrl || "/images/products/hero-bazaar.jpg"}
+                  alt="Ramgarh की Tokrie local spice and craft marketplace"
+                  fill
+                  priority
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  className="object-cover"
+                />
+              </div>
             </div>
           </div>
         </div>
@@ -157,18 +232,18 @@ export default async function HomePage() {
               <section
                 key={section.key}
                 id="categories"
-                className="mx-auto max-w-[1280px] px-4 py-14 sm:px-6 lg:px-8 lg:py-20"
+                className="mx-auto max-w-[1280px] px-4 py-12 sm:px-6 lg:px-8 lg:py-16"
               >
                 <SectionHeader
                   eyebrow="Categories"
                   title={section.title}
                   subtitle={section.subtitle}
                   href="/categories"
-                  linkLabel="All categories"
+                  linkLabel="View all"
                 />
-                <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="mt-6 grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6 lg:gap-5">
                   {categories.map((cat) => (
-                    <CategoryTile key={cat.id} category={cat} />
+                    <CategoryTile key={cat.id} category={cat} variant="circle" />
                   ))}
                 </div>
               </section>

@@ -43,7 +43,7 @@ function SelectTrigger({
       data-slot="select-trigger"
       data-size={size}
       className={cn(
-        "flex w-full items-center justify-between gap-2 rounded-[var(--radius-sm)] border border-beige-300 bg-cream-50 px-3 py-2 text-sm whitespace-nowrap text-ink-900 transition-colors outline-none focus-visible:border-forest-700 focus-visible:outline-2 focus-visible:outline-forest-700 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-danger-600 data-placeholder:text-ink-500 data-[size=default]:min-h-11 data-[size=sm]:min-h-9 *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "flex w-full min-w-0 items-center justify-between gap-2 overflow-hidden rounded-[var(--radius-sm)] border border-beige-300 bg-cream-50 px-3 py-2 text-sm text-ink-900 transition-colors outline-none focus-visible:border-forest-700 focus-visible:outline-2 focus-visible:outline-forest-700 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-danger-600 data-placeholder:text-ink-500 data-[size=default]:min-h-11 data-[size=sm]:min-h-9 *:data-[slot=select-value]:min-w-0 *:data-[slot=select-value]:truncate [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className,
       )}
       {...props}
@@ -68,7 +68,7 @@ function SelectContent({
       <SelectPrimitive.Content
         data-slot="select-content"
         className={cn(
-          "relative z-50 max-h-(--radix-select-content-available-height) min-w-36 origin-(--radix-select-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-[var(--radius-md)] border border-beige-300 bg-cream-50 p-1 text-ink-900 shadow-[var(--shadow-card-hover)]",
+          "relative z-50 max-h-(--radix-select-content-available-height) max-w-[calc(100vw-2rem)] min-w-36 origin-(--radix-select-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-[var(--radius-md)] border border-beige-300 bg-cream-50 p-1 text-ink-900 shadow-[var(--shadow-card-hover)]",
           position === "popper" &&
             "data-[side=bottom]:translate-y-1 data-[side=top]:-translate-y-1",
           className,
@@ -115,7 +115,7 @@ function SelectItem({
     <SelectPrimitive.Item
       data-slot="select-item"
       className={cn(
-        "relative flex w-full cursor-pointer items-center gap-2 rounded-[var(--radius-sm)] py-2 pr-8 pl-2.5 text-sm outline-hidden select-none focus:bg-beige-200 focus:text-ink-900 data-disabled:pointer-events-none data-disabled:opacity-50",
+        "relative flex w-full min-w-0 cursor-pointer items-center gap-2 rounded-[var(--radius-sm)] py-2 pr-8 pl-2.5 text-sm break-words outline-hidden select-none focus:bg-beige-200 focus:text-ink-900 data-disabled:pointer-events-none data-disabled:opacity-50",
         className,
       )}
       {...props}

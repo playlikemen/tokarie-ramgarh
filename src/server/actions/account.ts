@@ -1,7 +1,7 @@
 "use server";
 
 import { eq } from "drizzle-orm";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { headers } from "next/headers";
 import { action } from "@/server/action";
 import { auth } from "@/server/auth/auth";
@@ -218,6 +218,11 @@ export const cancelCustomerOrderAction = action(
       },
     });
 
+    if (isDirectCancel) {
+      updateTag("products");
+      updateTag("categories");
+      updateTag("homepage");
+    }
     revalidatePath("/account");
     revalidatePath("/account/orders");
     revalidatePath(`/account/orders/${order.id}`);

@@ -20,7 +20,7 @@ export function OrderSummary({
   );
 
   return (
-    <div className="space-y-4 rounded-[var(--radius-lg)] border border-beige-300 bg-cream-50 p-5 shadow-[var(--shadow-card)]">
+    <div className="space-y-4 rounded-[18px] border border-beige-300 bg-cream-50 p-5 shadow-[var(--shadow-card)]">
       <h2 className="font-display text-xl text-ink-900">{title}</h2>
 
       <dl className="space-y-2.5 text-sm">
@@ -63,9 +63,9 @@ export function OrderSummary({
           </div>
         ) : null}
 
-        <div className="flex items-center justify-between border-t border-beige-300 pt-3 text-base font-bold text-ink-900">
+        <div className="flex items-center justify-between border-t border-dashed border-beige-300 pt-3 text-base font-bold text-ink-900">
           <dt>Total</dt>
-          <dd className="tabular-nums">{formatINR(quote.totalPaise)}</dd>
+          <dd className="text-terracotta-700 tabular-nums">{formatINR(quote.totalPaise)}</dd>
         </div>
       </dl>
 

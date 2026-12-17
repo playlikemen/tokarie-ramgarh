@@ -1,7 +1,7 @@
 "use server";
 
 import { and, asc, eq } from "drizzle-orm";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { headers } from "next/headers";
 import { z } from "zod";
 import { action } from "@/server/action";
@@ -170,6 +170,9 @@ export const placeOrderAction = action(placeOrderSchema, async (input) => {
     userAgent: hdrs.get("user-agent"),
   });
 
+  updateTag("products");
+  updateTag("categories");
+  updateTag("homepage");
   revalidatePath("/cart");
   revalidatePath("/checkout");
   return outcome;

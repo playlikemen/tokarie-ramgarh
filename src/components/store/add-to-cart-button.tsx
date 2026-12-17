@@ -61,7 +61,7 @@ export function AddToCartButton({
         variant="outline"
         size="sm"
         disabled
-        className={className ?? "w-full"}
+        className={className ?? "w-full rounded-full"}
       >
         Out of stock
       </Button>
@@ -75,7 +75,7 @@ export function AddToCartButton({
       size="sm"
       loading={loading}
       onClick={handleAdd}
-      className={className ?? "w-full"}
+      className={className ?? "w-full rounded-full"}
     >
       <ShoppingBag className="size-4" aria-hidden="true" />
       <span>Add to Cart</span>

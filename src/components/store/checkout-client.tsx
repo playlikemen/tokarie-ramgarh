@@ -497,10 +497,12 @@ export function CheckoutClient({
           ) : null}
 
           {/* Step 1: Address Selection */}
-          <section className="space-y-4 rounded-[var(--radius-lg)] border border-beige-300 bg-cream-50 p-5 shadow-[var(--shadow-card)] sm:p-6">
+          <section className="space-y-4 rounded-[18px] border border-beige-300 bg-cream-50 p-5 shadow-[var(--shadow-card)] sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <MapPin className="size-4 text-terracotta-600" aria-hidden="true" />
+              <div className="flex items-center gap-3">
+                <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-forest-100 text-forest-700" aria-hidden="true">
+                  <MapPin className="size-4" aria-hidden="true" />
+                </span>
                 <h2 className="font-display text-xl text-ink-900">
                   1. Delivery Address
                 </h2>
@@ -735,10 +737,15 @@ export function CheckoutClient({
           </section>
 
           {/* Step 2: Delivery Notes */}
-          <section className="space-y-3 rounded-[var(--radius-lg)] border border-beige-300 bg-cream-50 p-5 shadow-[var(--shadow-card)] sm:p-6">
-            <h2 className="font-display text-xl text-ink-900">
-              2. Delivery Instructions (Optional)
-            </h2>
+          <section className="space-y-3 rounded-[18px] border border-beige-300 bg-cream-50 p-5 shadow-[var(--shadow-card)] sm:p-6">
+            <div className="flex items-center gap-3">
+              <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-beige-200 text-ink-800 text-sm font-bold" aria-hidden="true">
+                2
+              </span>
+              <h2 className="font-display text-xl text-ink-900">
+                2. Delivery Instructions (Optional)
+              </h2>
+            </div>
             <Textarea
               rows={2}
               maxLength={500}
@@ -749,10 +756,15 @@ export function CheckoutClient({
           </section>
 
           {/* Step 3: Payment Method */}
-          <section className="space-y-4 rounded-[var(--radius-lg)] border border-beige-300 bg-cream-50 p-5 shadow-[var(--shadow-card)] sm:p-6">
-            <h2 className="font-display text-xl text-ink-900">
-              3. Payment Method
-            </h2>
+          <section className="space-y-4 rounded-[18px] border border-beige-300 bg-cream-50 p-5 shadow-[var(--shadow-card)] sm:p-6">
+            <div className="flex items-center gap-3">
+              <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-terracotta-100 text-terracotta-700 text-sm font-bold" aria-hidden="true">
+                3
+              </span>
+              <h2 className="font-display text-xl text-ink-900">
+                3. Payment Method
+              </h2>
+            </div>
 
             <div className="grid gap-3 sm:grid-cols-2">
               {codEnabled ? (
@@ -819,7 +831,7 @@ export function CheckoutClient({
         </div>
 
         <aside className="space-y-5 lg:col-span-4">
-          <div className="space-y-3 rounded-[var(--radius-lg)] border border-beige-300 bg-cream-50 p-5 shadow-[var(--shadow-card)]">
+          <div className="space-y-3 rounded-[18px] border border-beige-300 bg-cream-50 p-5 shadow-[var(--shadow-card)]">
             <h2 className="font-display text-lg text-ink-900">
               Items ({quote.lines.reduce((s, l) => s + l.quantity, 0)})
             </h2>
@@ -874,12 +886,12 @@ export function CheckoutClient({
 
           <Button
             type="button"
-            variant="primary"
+            variant="accent"
             size="lg"
             loading={placing}
             disabled={!canPlaceOrder}
             onClick={handlePlaceOrder}
-            className="w-full"
+            className="w-full rounded-full bg-terracotta-600 font-semibold text-cream-50 hover:bg-terracotta-700"
           >
             {paymentMethod === "razorpay"
               ? `Pay ${formatINR(quote.totalPaise)} Online`

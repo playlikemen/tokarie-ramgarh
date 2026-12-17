@@ -153,6 +153,10 @@ test.describe("Admin workflows: product creation visibility and order status tim
           requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
         ),
     );
+    const hasHorizontalOverflow = await adminPage.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth + 1,
+    );
+    expect(hasHorizontalOverflow).toBe(false);
     await createProductButton.click();
     await adminPage.waitForURL(/\/admin\/products\/[0-9a-f-]+$/, {
       waitUntil: "commit",

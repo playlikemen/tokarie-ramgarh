@@ -26,17 +26,34 @@ if [[ -f "$ROOT/.env" ]]; then
   fi
 fi
 
-if [[ ! -f "$ROOT/.env.production.local" ]]; then
-  echo "Missing $ROOT/.env.production.local (needs DATABASE_URL etc. for the build)" >&2
+if [[ -f "$ROOT/.env.production.local" ]]; then
+  set -a
+  # shellcheck disable=SC1091
+  source "$ROOT/.env.production.local"
+  set +a
+elif [[ -z "${DATABASE_URL:-}" || -z "${BETTER_AUTH_SECRET:-}" ]]; then
+  echo "Missing $ROOT/.env.production.local and build env vars (DATABASE_URL, BETTER_AUTH_SECRET)" >&2
   exit 1
 fi
 
+export NODE_ENV=production
+export NEXT_PUBLIC_APP_URL="${NEXT_PUBLIC_APP_URL_PROD:-https://tokrie.in}"
+export BETTER_AUTH_URL="${BETTER_AUTH_URL_PROD:-https://tokrie.in}"
+export NEXT_PUBLIC_APP_NAME="${NEXT_PUBLIC_APP_NAME:-Ramgarh की Tokrie}"
+
 echo "==> worktree of $(git -C "$ROOT" rev-parse --short HEAD) at $WORK"
 git -C "$ROOT" worktree add --detach "$WORK" HEAD >/dev/null
-cp "$ROOT/.env.production.local" "$WORK/.env.production.local"
+if [[ -f "$ROOT/.env.production.local" ]]; then
+  cp "$ROOT/.env.production.local" "$WORK/.env.production.local"
+fi
+# Always install non-symlinked dependencies inside $WORK so @opennextjs/aws copyTracedFiles
+# copies real package files and applies server patches (such as patchNextServer).
+(cd "$WORK" && pnpm install --frozen-lockfile)
 
 cd "$WORK"
-pnpm install --frozen-lockfile
 node scripts/cf-strip-cache-components.mjs "$WORK"
-pnpm exec opennextjs-cloudflare build
-pnpm exec opennextjs-cloudflare deploy
+node ./node_modules/@opennextjs/cloudflare/dist/cli/index.js build
+rm -f "$WORK/.env.production.local"
+if [[ "${CF_BUILD_ONLY:-0}" != "1" ]]; then
+  node ./node_modules/@opennextjs/cloudflare/dist/cli/index.js deploy
+fi

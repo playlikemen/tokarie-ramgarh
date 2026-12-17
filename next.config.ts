@@ -20,7 +20,15 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   serverExternalPackages: ["@vercel/blob"],
   allowedDevOrigins: ["127.0.0.1", "localhost"],
+  experimental: {
+    staleTimes: {
+      dynamic: 30,
+      static: 180,
+    },
+    optimizePackageImports: ["lucide-react"],
+  },
   images: {
+    formats: ["image/avif", "image/webp"],
     remotePatterns: [
       {
         protocol: "https",

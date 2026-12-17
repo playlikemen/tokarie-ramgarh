@@ -16,17 +16,30 @@ import { ReviewForm } from "@/components/store/review-form";
 import { Badge } from "@/components/ui/badge";
 import { env } from "@/env";
 import { getSession } from "@/server/auth/guards";
-import { getProductDetailBySlug, type ProductDetail } from "@/server/services/pdp";
+import {
+  getProductDetailBySlug,
+  listActiveProductSlugs,
+  type ProductDetail,
+} from "@/server/services/pdp";
 import { getUserReviewEligibility } from "@/server/services/reviews";
+
+export async function generateStaticParams() {
+  try {
+    const slugs = await listActiveProductSlugs(100);
+    return slugs.map((slug) => ({ slug }));
+  } catch {
+    return [];
+  }
+}
 
 const showDemoBadges = process.env.NEXT_PUBLIC_SHOW_DEMO_BADGES !== "false";
 
-function formatDate(date: Date): string {
+function formatDate(date: Date | string): string {
   return new Intl.DateTimeFormat("en-IN", {
     year: "numeric",
     month: "short",
     day: "numeric",
-  }).format(date);
+  }).format(new Date(date));
 }
 
 export async function generateMetadata({
@@ -322,9 +335,9 @@ async function ProductDetailContent({
             </div>
           ) : null}
 
-          <div className="rounded-[var(--radius-md)] border border-beige-300 bg-cream-50 p-5">
-            <div className="flex items-start gap-3">
-              <div className="relative size-12 shrink-0 overflow-hidden rounded-[var(--radius-sm)] border border-beige-300 bg-beige-200">
+          <div className="rounded-[18px] border border-beige-300 bg-cream-50 p-5 shadow-[var(--shadow-card)]">
+            <div className="flex items-start gap-3.5">
+              <div className="relative size-12 shrink-0 overflow-hidden rounded-full border border-beige-300 bg-beige-200 ring-2 ring-terracotta-600/15">
                 <Image
                   src={
                     product.seller.profileImageUrl ??

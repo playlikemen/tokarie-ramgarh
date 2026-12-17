@@ -18,46 +18,56 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${baseUrl}/sell-with-us`, changeFrequency: "monthly", priority: 0.6 },
   ];
 
-  const [catRows, prodRows, sellerRows, locRows, pageRows] = await Promise.all([
-    db
-      .select({ slug: categories.slug, updatedAt: categories.updatedAt })
-      .from(categories)
-      .where(eq(categories.isActive, true)),
-    db
-      .select({
-        slug: products.slug,
-        updatedAt: products.updatedAt,
-        isDemo: products.isDemo,
-      })
-      .from(products)
-      .innerJoin(sellers, eq(products.sellerId, sellers.id))
-      .where(
-        and(
-          eq(products.status, "active"),
-          isNull(products.archivedAt),
-          eq(sellers.status, "active"),
+  let catRows: Array<{ slug: string; updatedAt: Date }> = [];
+  let prodRows: Array<{ slug: string; updatedAt: Date; isDemo: boolean }> = [];
+  let sellerRows: Array<{ slug: string; updatedAt: Date; isDemo: boolean }> = [];
+  let locRows: Array<{ slug: string; updatedAt: Date; isDemo: boolean }> = [];
+  let pageRows: Array<{ slug: string; updatedAt: Date }> = [];
+
+  try {
+    [catRows, prodRows, sellerRows, locRows, pageRows] = await Promise.all([
+      db
+        .select({ slug: categories.slug, updatedAt: categories.updatedAt })
+        .from(categories)
+        .where(eq(categories.isActive, true)),
+      db
+        .select({
+          slug: products.slug,
+          updatedAt: products.updatedAt,
+          isDemo: products.isDemo,
+        })
+        .from(products)
+        .innerJoin(sellers, eq(products.sellerId, sellers.id))
+        .where(
+          and(
+            eq(products.status, "active"),
+            isNull(products.archivedAt),
+            eq(sellers.status, "active"),
+          ),
         ),
-      ),
-    db
-      .select({
-        slug: sellers.slug,
-        updatedAt: sellers.updatedAt,
-        isDemo: sellers.isDemo,
-      })
-      .from(sellers)
-      .where(eq(sellers.status, "active")),
-    db
-      .select({
-        slug: localities.slug,
-        updatedAt: localities.updatedAt,
-        isDemo: localities.isDemo,
-      })
-      .from(localities)
-      .where(eq(localities.isActive, true)),
-    db
-      .select({ slug: contentPages.slug, updatedAt: contentPages.updatedAt })
-      .from(contentPages),
-  ]);
+      db
+        .select({
+          slug: sellers.slug,
+          updatedAt: sellers.updatedAt,
+          isDemo: sellers.isDemo,
+        })
+        .from(sellers)
+        .where(eq(sellers.status, "active")),
+      db
+        .select({
+          slug: localities.slug,
+          updatedAt: localities.updatedAt,
+          isDemo: localities.isDemo,
+        })
+        .from(localities)
+        .where(eq(localities.isActive, true)),
+      db
+        .select({ slug: contentPages.slug, updatedAt: contentPages.updatedAt })
+        .from(contentPages),
+    ]);
+  } catch {
+    // Allow offline static build if database is unreachable
+  }
 
   const categoryUrls: MetadataRoute.Sitemap = catRows.map((c) => ({
     url: `${baseUrl}/categories/${c.slug}`,

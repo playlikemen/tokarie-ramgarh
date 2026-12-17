@@ -9,7 +9,19 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { ProductCard } from "@/components/store/product-card";
 import { Badge } from "@/components/ui/badge";
 import { env } from "@/env";
-import { getSellerDetailBySlug } from "@/server/services/sellers";
+import {
+  getSellerDetailBySlug,
+  listActiveSellers,
+} from "@/server/services/sellers";
+
+export async function generateStaticParams() {
+  try {
+    const rows = await listActiveSellers();
+    return rows.map((seller) => ({ slug: seller.slug }));
+  } catch {
+    return [];
+  }
+}
 
 const showDemoBadges = process.env.NEXT_PUBLIC_SHOW_DEMO_BADGES !== "false";
 

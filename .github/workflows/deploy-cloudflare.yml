@@ -1,0 +1,83 @@
+name: Deploy to Cloudflare
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tokarie-ramgarh-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build and deploy production Worker
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+    steps:
+      - name: Check Cloudflare secrets
+        shell: bash
+        run: |
+          if [[ -z "$CLOUDFLARE_API_TOKEN" ]]; then
+            echo "::error::Add CLOUDFLARE_API_TOKEN in GitHub Actions secrets."
+            exit 1
+          fi
+          if [[ -z "$CLOUDFLARE_ACCOUNT_ID" ]]; then
+            echo "::error::Add CLOUDFLARE_ACCOUNT_ID in GitHub Actions secrets."
+            exit 1
+          fi
+
+      - name: Check out main
+        uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Rewrite Cache Components for OpenNext Workers
+        run: node scripts/cf-strip-cache-components.mjs "$GITHUB_WORKSPACE"
+
+      - name: Build OpenNext Cloudflare Worker
+        env:
+          NODE_ENV: production
+          NEXT_PUBLIC_APP_URL: https://tokrie.in
+          NEXT_PUBLIC_APP_NAME: Ramgarh की Tokrie
+          BETTER_AUTH_URL: https://tokrie.in
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DATABASE_URL_UNPOOLED: ${{ secrets.DATABASE_URL_UNPOOLED }}
+          BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: pnpm exec opennextjs-cloudflare build
+
+      - name: Deploy Worker and populate ISR cache
+        run: pnpm exec opennextjs-cloudflare deploy
+
+      - name: Check production URL
+        shell: bash
+        run: |
+          url="https://tokrie.in/"
+          for attempt in {1..12}; do
+            if curl --fail --silent --show-error --location --max-time 20 "$url" --output /dev/null; then
+              echo "Production URL is responding."
+              exit 0
+            fi
+            echo "Production URL is not ready yet (attempt $attempt/12)."
+            sleep 5
+          done
+          echo "::error::Deployment finished, but $url did not pass the health check."
+          exit 1

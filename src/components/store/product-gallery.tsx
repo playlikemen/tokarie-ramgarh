@@ -84,7 +84,7 @@ export function ProductGallery({ images, productName }: ProductGalleryProps) {
         onMouseLeave={() => {
           if (zoomed) setZoomed(false);
         }}
-        className="group relative mx-auto aspect-[4/5] w-full max-w-[520px] overflow-hidden rounded-[var(--radius-lg)] border border-beige-300 bg-beige-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-700"
+        className="group relative mx-auto aspect-[4/5] w-full max-w-[520px] overflow-hidden rounded-[24px] border border-beige-300 bg-beige-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-700"
       >
         <Image
           src={activeImage.url}
@@ -156,9 +156,9 @@ export function ProductGallery({ images, productName }: ProductGalleryProps) {
                 setActiveIndex(idx);
               }}
               className={cn(
-                "relative size-16 shrink-0 overflow-hidden rounded-[var(--radius-sm)] border bg-beige-200 transition-all sm:size-20",
+                "relative size-16 shrink-0 overflow-hidden rounded-[14px] border bg-beige-200 transition-all sm:size-20",
                 idx === safeIndex
-                  ? "border-2 border-forest-700"
+                  ? "border-2 border-terracotta-600 ring-2 ring-terracotta-600/15"
                   : "border-beige-300 opacity-75 hover:opacity-100",
               )}
             >

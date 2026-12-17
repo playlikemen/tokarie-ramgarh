@@ -53,11 +53,11 @@ export function ProductCard({
   return (
     <article
       className={cn(
-        "group flex flex-col overflow-hidden rounded-[var(--radius-md)] border border-beige-300 bg-cream-50 shadow-[var(--shadow-card)] transition-shadow duration-150 hover:shadow-[var(--shadow-card-hover)]",
+        "group flex flex-col overflow-hidden rounded-[18px] border border-beige-300 bg-cream-50 shadow-[var(--shadow-card)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[var(--shadow-card-hover)]",
         className,
       )}
     >
-      <div className="relative aspect-[4/5] w-full overflow-hidden bg-beige-200">
+      <div className="relative m-2 mb-0 aspect-[4/5] overflow-hidden rounded-[14px] bg-beige-200/75">
         <Link href={resolvedHref} className="relative block size-full">
           <Image
             src={product.imageUrl ?? "/images/placeholders/basket-weave.svg"}

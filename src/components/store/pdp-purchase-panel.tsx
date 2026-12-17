@@ -70,13 +70,13 @@ export function PdpPurchasePanel({
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-beige-300 pb-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-3 rounded-[18px] border border-beige-300/80 bg-beige-200/45 px-4 py-3.5">
         <Price
           pricePaise={activeVariant.pricePaise}
           mrpPaise={activeVariant.mrpPaise}
           size="lg"
         />
-        <span className="text-xs text-ink-600 tabular-nums">
+        <span className="text-xs font-medium text-ink-600 tabular-nums">
           SKU: {activeVariant.sku}
         </span>
       </div>
@@ -103,7 +103,7 @@ export function PdpPurchasePanel({
 
       {/* Variant selector */}
       {variants.length > 1 ? (
-        <div className="space-y-2">
+        <div className="space-y-2.5">
           <p className="text-sm font-semibold text-ink-900">
             Select option:{" "}
             <span className="font-normal text-ink-700">
@@ -124,10 +124,10 @@ export function PdpPurchasePanel({
                   }}
                   aria-pressed={selected}
                   className={cn(
-                    "min-h-11 rounded-[var(--radius-md)] border px-3.5 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-700",
+                    "min-h-11 rounded-xl border px-3.5 py-2 text-sm font-medium transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terracotta-600",
                     selected
-                      ? "border-forest-700 bg-forest-100/70 text-forest-800"
-                      : "border-beige-300 bg-cream-50 text-ink-800 hover:bg-beige-200/70",
+                      ? "border-2 border-terracotta-600 bg-terracotta-100/65 text-ink-900 shadow-xs"
+                      : "border-beige-300 bg-cream-50 text-ink-800 hover:border-terracotta-600/40 hover:bg-beige-200/70",
                     oos && "opacity-60",
                   )}
                 >

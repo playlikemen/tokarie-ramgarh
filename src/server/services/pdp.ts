@@ -411,3 +411,30 @@ export async function getProductDetailBySlug(
     },
   };
 }
+
+/**
+ * Returns active product slugs for ISR / static shell generation.
+ */
+export async function listActiveProductSlugs(
+  limit = 100,
+): Promise<string[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("products");
+
+  const rows = await db
+    .select({ slug: products.slug })
+    .from(products)
+    .innerJoin(sellers, eq(products.sellerId, sellers.id))
+    .where(
+      and(
+        eq(products.status, "active"),
+        isNull(products.archivedAt),
+        eq(sellers.status, "active"),
+      ),
+    )
+    .orderBy(desc(products.isFeatured), desc(products.soldCount), desc(products.createdAt))
+    .limit(limit);
+
+  return rows.map((r) => r.slug);
+}
