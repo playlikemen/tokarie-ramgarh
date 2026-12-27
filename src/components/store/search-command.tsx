@@ -184,7 +184,7 @@ export function SearchCommand({
       <Dialog open={open} onOpenChange={handleOpenChange}>
         <DialogContent className="top-[14%] translate-y-0 gap-0 p-0 sm:max-w-xl">
           <DialogHeader className="sr-only">
-            <DialogTitle>Search Tokrie Ramgarh</DialogTitle>
+            <DialogTitle>Search Ramgarh की Tokrie</DialogTitle>
             <DialogDescription>
               Search products, categories, and local sellers.
             </DialogDescription>

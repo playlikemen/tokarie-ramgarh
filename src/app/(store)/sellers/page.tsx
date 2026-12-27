@@ -14,7 +14,7 @@ import { listActiveSellers } from "@/server/services/sellers";
 export const metadata: Metadata = {
   title: "Local Sellers",
   description:
-    "Discover verified local businesses, artisans, farmers, and self-help groups selling on Tokrie Ramgarh.",
+    "Discover verified local businesses, artisans, farmers, and self-help groups selling on Ramgarh की Tokrie.",
   alternates: {
     canonical: `${env.NEXT_PUBLIC_APP_URL}/sellers`,
   },
@@ -51,7 +51,7 @@ async function SellersDirectoryContent({
           </p>
         </div>
         <Button asChild variant="outline">
-          <Link href="/sell-with-us">Sell on Tokrie Ramgarh</Link>
+          <Link href="/sell-with-us">Sell on Ramgarh की Tokrie</Link>
         </Button>
       </div>
 

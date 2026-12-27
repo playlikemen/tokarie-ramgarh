@@ -18,12 +18,33 @@ import {
   storeSettingsValueSchema,
 } from "@/server/validators/settings";
 
-async function readSettingRow(key: string): Promise<unknown> {
+async function readAllSettingRows(): Promise<Record<string, unknown>> {
   "use cache";
   cacheLife("hours");
-  cacheTag("settings", `settings:${key}`);
+  cacheTag(
+    "settings",
+    "settings:store",
+    "settings:social",
+    "settings:delivery",
+    "settings:homepage",
+    "settings:announcement",
+    "settings:banners",
+  );
 
-  return readSettingRowDirect(db, key);
+  const rows = await db
+    .select({ key: storeSettings.key, value: storeSettings.value })
+    .from(storeSettings);
+
+  const out: Record<string, unknown> = {};
+  for (const row of rows) {
+    out[row.key] = row.value;
+  }
+  return out;
+}
+
+async function readSettingRow(key: string): Promise<unknown> {
+  const rows = await readAllSettingRows();
+  return rows[key] ?? {};
 }
 
 async function readSettingRowDirect(

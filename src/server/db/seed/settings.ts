@@ -4,7 +4,7 @@ import { contentPages, storeSettings } from "@/server/db/schema/content";
 
 export const DEFAULT_SETTINGS: Record<string, Record<string, unknown>> = {
   store: {
-    name: "Tokrie Ramgarh",
+    name: "Ramgarh की Tokrie",
     tagline: "Ramgarh ka apna local bazaar.",
     logoUrl: "/images/tokrie-logo.png",
     supportEmail: "support@tokrie.in",
@@ -16,7 +16,7 @@ export const DEFAULT_SETTINGS: Record<string, Record<string, unknown>> = {
     enabled: true,
     messages: [
       {
-        text: "Welcome to Tokrie Ramgarh — Ramgarh ka apna local bazaar (Demo catalog)",
+        text: "Welcome to Ramgarh की Tokrie — Ramgarh ka apna local bazaar (Demo catalog)",
         href: "/shop",
       },
       {
@@ -83,7 +83,7 @@ export const DEFAULT_SETTINGS: Record<string, Record<string, unknown>> = {
       {
         key: "why_tokrie",
         enabled: true,
-        title: "Why Shop With Tokrie Ramgarh",
+        title: "Why Shop With Ramgarh की Tokrie",
         subtitle: "Built for trust, local discovery, and honest pricing.",
       },
       {
@@ -120,11 +120,11 @@ export const DEFAULT_SETTINGS: Record<string, Record<string, unknown>> = {
 const SEED_CONTENT_PAGES = [
   {
     slug: "about",
-    title: "About Tokrie Ramgarh",
-    body: `Tokrie Ramgarh (*"Ramgarh ka apna local bazaar"*) is the district marketplace initiative connecting Ramgarh's verified Self Help Groups (SHGs), Farmer Producer Organizations (FPOs), village artisans, and local micro-enterprises directly with buyers across Ramgarh and India.
+    title: "About Ramgarh की Tokrie",
+    body: `Ramgarh की Tokrie (*"Ramgarh ka apna local bazaar"*) is the district marketplace initiative connecting Ramgarh's verified Self Help Groups (SHGs), Farmer Producer Organizations (FPOs), village artisans, and local micro-enterprises directly with buyers across Ramgarh and India.
 
 ## Mission & District Identity
-Ramgarh's six blocks — Ramgarh, Patratu, Mandu, Gola, Chitarpur, and Dulmi — are home to authentic forest honey, bamboo and Sohrai crafts, traditional handloom, stone-ground spices, and artisanal foods. Tokrie Ramgarh gives local makers an organized digital storefront with honest pricing and reliable fulfilment.
+Ramgarh's six blocks — Ramgarh, Patratu, Mandu, Gola, Chitarpur, and Dulmi — are home to authentic forest honey, bamboo and Sohrai crafts, traditional handloom, stone-ground spices, and artisanal foods. Ramgarh की Tokrie gives local makers an organized digital storefront with honest pricing and reliable fulfilment.
 
 ## Verified Seller Standards
 Every seller listed on Tokrie undergoes identity, block-level location, and registration/certification verification (including Udyam, SHG, FSSAI, Craftmark, or Handloom Mark where applicable) before products go live.
@@ -132,7 +132,7 @@ Every seller listed on Tokrie undergoes identity, block-level location, and regi
 ## Transparent Payments & Dispatch
 Shoppers can pay securely via UPI, card, or netbanking powered by Razorpay, or choose Cash on Delivery on serviceable PIN codes across Ramgarh district.`,
     seoTitle: "About Us",
-    seoDescription: "Learn about Tokrie Ramgarh and our mission for local makers across Ramgarh's six blocks.",
+    seoDescription: "Learn about Ramgarh की Tokrie and our mission for local makers across Ramgarh's six blocks.",
   },
   {
     slug: "faq",
@@ -151,12 +151,12 @@ Submit the **Sell With Us** application with your organization type (SHG, FPO, A
 ## How are returns and refunds handled?
 Eligible non-perishable items can be requested for return within 7 days of delivery from your **My Orders** page. Refunds for prepaid orders return to your original UPI/card payment instrument; COD refunds are settled directly.`,
     seoTitle: "FAQ",
-    seoDescription: "Answers to common questions about ordering and selling on Tokrie Ramgarh.",
+    seoDescription: "Answers to common questions about ordering and selling on Ramgarh की Tokrie.",
   },
   {
     slug: "shipping-policy",
     title: "Shipping Policy",
-    body: `Every order on Tokrie Ramgarh is packed carefully by the originating producer or cluster packaging hub and dispatched with transparent tracking.
+    body: `Every order on Ramgarh की Tokrie is packed carefully by the originating producer or cluster packaging hub and dispatched with transparent tracking.
 
 ## Serviceable Zones & PIN Auto-Detection
 Entering your 6-digit PIN code automatically identifies your Ramgarh locality, block, shipping fee, and estimated arrival window before checkout.
@@ -183,28 +183,28 @@ If a parcel arrives damaged in transit or differs from the listing, raise a requ
 ## Refund Timelines
 Approved refunds are initiated promptly. Razorpay UPI, card, and netbanking refunds reflect within 5–7 bank working days; Cash on Delivery orders are refunded via bank transfer/UPI after confirmation.`,
     seoTitle: "Return & Refund Policy",
-    seoDescription: "Return eligibility, cancellation rules, and refund timelines for Tokrie Ramgarh.",
+    seoDescription: "Return eligibility, cancellation rules, and refund timelines for Ramgarh की Tokrie.",
   },
   {
     slug: "privacy",
     title: "Privacy Policy",
-    body: `Tokrie Ramgarh respects customer and seller privacy and collects only what is necessary to operate safe commerce.
+    body: `Ramgarh की Tokrie respects customer and seller privacy and collects only what is necessary to operate safe commerce.
 
 ## Information We Collect
 We store your profile details, saved delivery addresses, contact phone number, and order history solely to fulfil orders, coordinate local delivery, and send transactional notifications.
 
 ## Payment Security
-Online payments are processed over encrypted Razorpay checkout sessions. Tokrie Ramgarh does not store raw card numbers, CVVs, or UPI PINs on marketplace servers.
+Online payments are processed over encrypted Razorpay checkout sessions. Ramgarh की Tokrie does not store raw card numbers, CVVs, or UPI PINs on marketplace servers.
 
 ## Data Access & Support
 You may view or update saved addresses and profile preferences anytime from your account dashboard, or contact support@tokrie.in for account assistance.`,
     seoTitle: "Privacy Policy",
-    seoDescription: "How Tokrie Ramgarh handles customer data and privacy.",
+    seoDescription: "How Ramgarh की Tokrie handles customer data and privacy.",
   },
   {
     slug: "terms",
     title: "Terms & Conditions",
-    body: `By accessing or ordering on Tokrie Ramgarh, you agree to the marketplace usage guidelines below.
+    body: `By accessing or ordering on Ramgarh की Tokrie, you agree to the marketplace usage guidelines below.
 
 ## Seller & Listing Authenticity
 Sellers commit to honest pricing, accurate net weights, lawful certifications (such as FSSAI for food items), and timely order handoff.
@@ -215,7 +215,7 @@ Orders may be cancelled prior to dispatch. For high-value Cash on Delivery order
 ## Jurisdiction & Grievance Redressal
 Marketplace disputes and consumer support requests are addressed promptly by the Ramgarh District Facilitation Desk in Ramgarh, Jharkhand.`,
     seoTitle: "Terms & Conditions",
-    seoDescription: "Terms of service for Tokrie Ramgarh.",
+    seoDescription: "Terms of service for Ramgarh की Tokrie.",
   },
   {
     slug: "contact",
@@ -229,7 +229,7 @@ Marketplace disputes and consumer support requests are addressed promptly by the
 ## Support Hours
 Monday to Saturday, 10:00 AM – 6:00 PM IST. Use the enquiry form below for written order or partnership follow-ups.`,
     seoTitle: "Contact Us",
-    seoDescription: "Reach the Tokrie Ramgarh support team.",
+    seoDescription: "Reach the Ramgarh की Tokrie support team.",
   },
 ];
 

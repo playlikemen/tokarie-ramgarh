@@ -7,7 +7,7 @@ import { getCheckoutSuccessOrder } from "@/server/services/checkout";
 
 export const metadata: Metadata = {
   title: "Order Status",
-  description: "Confirmation status for your Tokrie Ramgarh order.",
+  description: "Confirmation status for your Ramgarh की Tokrie order.",
 };
 
 async function SuccessContent({

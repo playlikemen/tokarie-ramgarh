@@ -89,7 +89,7 @@ export async function createAccountCreatedNotification(userId: string): Promise<
     .values({
       userId,
       type: "account_created",
-      title: "Welcome to Tokrie Ramgarh",
+      title: "Welcome to Ramgarh की Tokrie",
       body: "Your customer account is ready. Browse local Ramgarh crafts, foods, and harvest essentials.",
       href: "/shop",
     })
@@ -152,7 +152,7 @@ export async function dispatchNotificationById(
 
   const emailRes = await emailProvider.send({
     to: row.userEmail,
-    subject: `${row.title} · Tokrie Ramgarh`,
+    subject: `${row.title} · Ramgarh की Tokrie`,
     html,
     text: `${row.title}\n\nHello ${row.userName},\n${row.body}\n\n${ctaUrl}`,
   });

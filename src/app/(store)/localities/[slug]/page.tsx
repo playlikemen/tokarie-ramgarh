@@ -40,7 +40,7 @@ export async function generateMetadata({
     title: `${locality.name} — Local Products`,
     description:
       locality.description ||
-      `Explore products and local sellers from ${locality.name}, ${locality.district} on Tokrie Ramgarh.`,
+      `Explore products and local sellers from ${locality.name}, ${locality.district} on Ramgarh की Tokrie.`,
     alternates: {
       canonical: `${env.NEXT_PUBLIC_APP_URL}/localities/${locality.slug}`,
     },

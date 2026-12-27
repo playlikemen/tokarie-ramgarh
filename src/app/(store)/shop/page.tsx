@@ -13,7 +13,7 @@ import { getBannerSettings } from "@/server/services/settings";
 export const metadata: Metadata = {
   title: "Shop All Products",
   description:
-    "Browse locally made foods, spices, handloom textiles, handicrafts, and forest goods on Tokrie Ramgarh.",
+    "Browse locally made foods, spices, handloom textiles, handicrafts, and forest goods on Ramgarh की Tokrie.",
   alternates: {
     canonical: `${env.NEXT_PUBLIC_APP_URL}/shop`,
   },

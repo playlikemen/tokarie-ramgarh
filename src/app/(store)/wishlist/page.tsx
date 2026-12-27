@@ -9,7 +9,7 @@ import { listWishlistProducts } from "@/server/services/wishlist";
 
 export const metadata: Metadata = {
   title: "My Wishlist",
-  description: "Products saved to your Tokrie Ramgarh wishlist.",
+  description: "Products saved to your Ramgarh की Tokrie wishlist.",
 };
 
 async function WishlistContent() {
@@ -37,7 +37,7 @@ async function WishlistContent() {
         <EmptyState
           icon={Heart}
           title="Your wishlist is empty"
-          description="Tap the heart icon on any product across Tokrie Ramgarh to save items for later."
+          description="Tap the heart icon on any product across Ramgarh की Tokrie to save items for later."
           actionLabel="Explore products"
           actionHref="/shop"
         />

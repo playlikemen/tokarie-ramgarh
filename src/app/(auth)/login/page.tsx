@@ -9,7 +9,7 @@ import { sanitizeNextPath } from "@/server/validators/account";
 
 export const metadata: Metadata = {
   title: "Sign In",
-  description: "Sign in to your Tokrie Ramgarh customer account.",
+  description: "Sign in to your Ramgarh की Tokrie customer account.",
 };
 
 async function LoginContent({

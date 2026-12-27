@@ -99,7 +99,7 @@ export function RegisterForm({
         return;
       }
 
-      toast.success("Welcome to Tokrie Ramgarh! Your account is ready.");
+      toast.success("Welcome to Ramgarh की Tokrie! Your account is ready.");
       router.push(safeNext);
       router.refresh();
     } catch {

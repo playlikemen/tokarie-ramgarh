@@ -8,7 +8,7 @@ import { listAllActiveLocalities } from "@/server/services/localities";
 export const metadata: Metadata = {
   title: "Sell With Us",
   description:
-    "Join Tokrie Ramgarh as a verified local seller, artisan, farmer, or self-help group.",
+    "Join Ramgarh की Tokrie as a verified local seller, artisan, farmer, or self-help group.",
   alternates: {
     canonical: `${env.NEXT_PUBLIC_APP_URL}/sell-with-us`,
   },
@@ -30,7 +30,7 @@ export default async function SellWithUsPage() {
         <div className="space-y-6 lg:col-span-5">
           <div className="space-y-3">
             <p className="text-eyebrow text-terracotta-600">
-              Partner With Tokrie Ramgarh
+              Partner With Ramgarh की Tokrie
             </p>
             <h1 className="text-h1 text-ink-900">
               Bring Your Ramgarh Craft & Produce Online

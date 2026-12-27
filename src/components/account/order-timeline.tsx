@@ -29,7 +29,7 @@ const HAPPY_PATH = [
   {
     key: "placed",
     label: "Order Placed",
-    description: "Order received by Tokrie Ramgarh.",
+    description: "Order received by Ramgarh की Tokrie.",
   },
   {
     key: "confirmed",

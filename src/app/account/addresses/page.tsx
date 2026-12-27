@@ -8,7 +8,7 @@ import { listUserAddresses } from "@/server/services/addresses";
 
 export const metadata: Metadata = {
   title: "Saved Addresses",
-  description: "Manage your delivery addresses for Tokrie Ramgarh.",
+  description: "Manage your delivery addresses for Ramgarh की Tokrie.",
 };
 
 async function AddressesContent() {

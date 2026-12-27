@@ -1,6 +1,6 @@
-# Build Tokrie Ramgarh end to end
+# Build Ramgarh की Tokrie end to end
 
-You are the lead full-stack engineer and product designer for **Tokrie Ramgarh**, an e-commerce
+You are the lead full-stack engineer and product designer for **Ramgarh की Tokrie**, an e-commerce
 marketplace for products from Ramgarh district, Jharkhand ("Ramgarh ka apna local bazaar").
 Your job: build the **complete, working, production-quality application** described in this
 repository's docs. Not a plan, not a mockup, not a static frontend.

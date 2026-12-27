@@ -42,7 +42,7 @@ export const subscribeNewsletter = action(
 
     return {
       subscribed: true,
-      message: "Subscribed! We will share updates when new makers join Tokrie Ramgarh.",
+      message: "Subscribed! We will share updates when new makers join Ramgarh की Tokrie.",
     };
   },
 );

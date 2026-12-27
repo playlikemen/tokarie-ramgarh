@@ -39,17 +39,18 @@ export async function getActiveCollections(): Promise<ActiveCollectionItem[]> {
     )
     .orderBy(asc(collections.sortOrder), asc(collections.title));
 
-  const out: ActiveCollectionItem[] = [];
-  for (const row of rows) {
-    const items = await hydrateProductCards(row.productIds);
-    out.push({
-      id: row.id,
-      slug: row.slug,
-      title: row.title,
-      description: row.description,
-      imageUrl: row.imageUrl,
-      products: items,
-    });
-  }
-  return out;
+  const unionIds = [...new Set(rows.flatMap((row) => row.productIds))];
+  const cards = await hydrateProductCards(unionIds);
+  const byId = new Map(cards.map((card) => [card.id, card]));
+
+  return rows.map((row) => ({
+    id: row.id,
+    slug: row.slug,
+    title: row.title,
+    description: row.description,
+    imageUrl: row.imageUrl,
+    products: row.productIds
+      .map((id) => byId.get(id))
+      .filter((item): item is ProductCardItem => Boolean(item)),
+  }));
 }

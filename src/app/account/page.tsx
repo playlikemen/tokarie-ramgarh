@@ -15,7 +15,7 @@ import { getCustomerOverview } from "@/server/services/account-orders";
 
 export const metadata: Metadata = {
   title: "My Account",
-  description: "Overview of your Tokrie Ramgarh orders, addresses, and notifications.",
+  description: "Overview of your Ramgarh की Tokrie orders, addresses, and notifications.",
 };
 
 function formatDate(date: Date): string {

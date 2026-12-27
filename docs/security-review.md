@@ -1,4 +1,4 @@
-# Security Review — Tokrie Ramgarh
+# Security Review — Ramgarh की Tokrie
 
 Reviewed against the security checklist in [07-security-quality.md](./07-security-quality.md) and `.agent/rules/03-commerce-security.md`.
 

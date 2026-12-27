@@ -224,7 +224,7 @@ export function OrderActions({
       key: gateway.keyId,
       amount: gateway.amountPaise,
       currency: gateway.currency,
-      name: "Tokrie Ramgarh",
+      name: "Ramgarh की Tokrie",
       description: `Order ${orderNumber}`,
       order_id: gateway.razorpayOrderId,
       prefill: gateway.prefill,

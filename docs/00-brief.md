@@ -1,4 +1,4 @@
-# Tokrie Ramghar — Original Product Brief (source of truth)
+# Ramgarh की Tokrie — Original Product Brief (source of truth)
 
 > This is the client brief, kept verbatim-in-substance. Other docs in `/docs` turn it into
 > concrete decisions. If a doc conflicts with this brief, the brief wins on **what** to build;
@@ -6,7 +6,7 @@
 
 ## 1. Product Vision
 
-**Product name:** Tokrie Ramghar
+**Product name:** Ramgarh की Tokrie
 **Tagline:** Ramgarh ka apna local bazaar.
 
 A digital marketplace for products from Ramgarh district, Jharkhand, India. It helps local
@@ -57,7 +57,7 @@ everywhere, inconsistent spacing, emoji as icons, decoration that hurts usabilit
   local producers.
 - **Homepage sections:** hero; shop by category; featured local products; bestsellers;
   recently added; products from local sellers; local business & artisan spotlight; seasonal
-  collections; why shop with Tokrie Ramghar; customer testimonials; newsletter; footer.
+  collections; why shop with Ramgarh की Tokrie; customer testimonials; newsletter; footer.
   Configurable from admin where practical.
 
 ## 5. Catalog and discovery

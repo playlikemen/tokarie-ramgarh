@@ -67,6 +67,15 @@ function isReadOnlyQuery(body: RequestInit["body"]): boolean {
  * render waits on it. Read-only queries are retried; writes are not, because
  * a timed-out write may still have committed.
  */
+function errorMessage(error: unknown): string {
+  if (error instanceof Error) return error.message;
+  return String(error);
+}
+
+function isSubrequestLimitError(error: unknown): boolean {
+  return /too many subrequests/i.test(errorMessage(error));
+}
+
 async function neonFetch(
   input: RequestInfo | URL,
   init?: RequestInit,
@@ -85,7 +94,13 @@ async function neonFetch(
         attempt,
         attempts,
         error: error instanceof Error ? error.name : "unknown",
+        message: errorMessage(error),
       });
+      // Retrying cannot succeed once the Worker has exhausted its subrequest
+      // budget, and each extra fetch makes the next query more likely to fail.
+      if (isSubrequestLimitError(error)) {
+        throw error;
+      }
     }
   }
   throw lastError;

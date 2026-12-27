@@ -77,15 +77,15 @@ export const auth = betterAuth({
       const html = renderBrandedEmailHtml({
         title: "Reset your password",
         greeting: `Hello ${targetUser.name},`,
-        body: "We received a request to reset your Tokrie Ramgarh password. This link expires in 1 hour.",
+        body: "We received a request to reset your Ramgarh की Tokrie password. This link expires in 1 hour.",
         ctaLabel: "Reset Password",
         ctaUrl: url,
       });
       await defaultEmailProvider.send({
         to: targetUser.email,
-        subject: "Reset your Tokrie Ramgarh password",
+        subject: "Reset your Ramgarh की Tokrie password",
         html,
-        text: `Reset your Tokrie Ramgarh password using this link (expires in 1 hour): ${url}`,
+        text: `Reset your Ramgarh की Tokrie password using this link (expires in 1 hour): ${url}`,
       });
       log.info("auth.reset_password_email_dispatched", { userId: targetUser.id });
     },

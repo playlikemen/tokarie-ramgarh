@@ -14,13 +14,21 @@ import {
   getSocialSettings,
   getStoreSettings,
 } from "@/server/services/settings";
+import {
+  announcementSettingsValueSchema,
+  socialSettingsValueSchema,
+  storeSettingsValueSchema,
+} from "@/server/validators/settings";
 
 async function AnnouncementSlot() {
-  const [settings, cookieStore] = await Promise.all([
-    getAnnouncementSettings(),
-    cookies(),
-  ]);
+  const cookieStore = await cookies();
   const dismissed = cookieStore.get("tr_ann_dismissed")?.value === "1";
+  let settings = announcementSettingsValueSchema.parse({});
+  try {
+    settings = await getAnnouncementSettings();
+  } catch {
+    // Keep the storefront usable if this read fails under Worker subrequest pressure.
+  }
   return <AnnouncementBar settings={settings} initiallyDismissed={dismissed} />;
 }
 
@@ -30,10 +38,10 @@ export default async function StoreLayout({
   children: React.ReactNode;
 }) {
   const [store, social, categories, localities] = await Promise.all([
-    getStoreSettings(),
-    getSocialSettings(),
-    getCategoriesWithCounts(),
-    listLocalitiesWithProducts(),
+    getStoreSettings().catch(() => storeSettingsValueSchema.parse({})),
+    getSocialSettings().catch(() => socialSettingsValueSchema.parse({})),
+    getCategoriesWithCounts().catch(() => []),
+    listLocalitiesWithProducts().catch(() => []),
   ]);
 
   return (

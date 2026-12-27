@@ -257,7 +257,7 @@ export function LoginForm({
       </div>
 
       <p className="border-t border-beige-300 pt-4 text-center text-sm text-ink-600">
-        New to Tokrie Ramgarh?{" "}
+        New to Ramgarh की Tokrie?{" "}
         <Link
           href={registerHref}
           className="font-semibold text-forest-700 hover:underline underline-offset-4"

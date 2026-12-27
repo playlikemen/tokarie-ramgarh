@@ -292,6 +292,101 @@ export async function hydrateProductCards(
     .filter((item): item is ProductCardItem => Boolean(item));
 }
 
+async function listActiveProductIds(opts: {
+  featured?: boolean;
+  bestseller?: boolean;
+  verifiedSeller?: boolean;
+  order: "newest" | "popular";
+  limit: number;
+}): Promise<string[]> {
+  const conditions = [
+    eq(products.status, "active"),
+    isNull(products.archivedAt),
+    eq(sellers.status, "active"),
+  ];
+  if (opts.featured) conditions.push(eq(products.isFeatured, true));
+  if (opts.bestseller) conditions.push(eq(products.isBestseller, true));
+  if (opts.verifiedSeller) {
+    conditions.push(eq(sellers.verification, "verified"));
+  }
+
+  const rows = await db
+    .select({ id: products.id })
+    .from(products)
+    .innerJoin(sellers, eq(products.sellerId, sellers.id))
+    .where(and(...conditions))
+    .orderBy(
+      ...(opts.order === "popular"
+        ? [desc(products.soldCount), desc(products.createdAt)]
+        : opts.verifiedSeller
+          ? [desc(products.isFeatured), desc(products.createdAt)]
+          : [desc(products.createdAt)]),
+    )
+    .limit(opts.limit);
+
+  return rows.map((r) => r.id);
+}
+
+function pickCards(
+  ids: string[],
+  byId: Map<string, ProductCardItem>,
+): ProductCardItem[] {
+  return ids
+    .map((id) => byId.get(id))
+    .filter((item): item is ProductCardItem => Boolean(item));
+}
+
+export interface HomepageProductShelves {
+  featured: ProductCardItem[];
+  bestsellers: ProductCardItem[];
+  newest: ProductCardItem[];
+  verifiedSellerProducts: ProductCardItem[];
+}
+
+/**
+ * Homepage shelves share one product-card hydration so a cold Workers render
+ * stays under the Free-plan outbound subrequest cap.
+ */
+export async function listHomepageProductShelves(
+  limit = 8,
+  verifiedLimit = 4,
+): Promise<HomepageProductShelves> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("products", "homepage", "sellers");
+
+  const [featuredIds, bestsellerIds, newestIds, verifiedIds] = await Promise.all(
+    [
+      listActiveProductIds({ featured: true, order: "newest", limit }),
+      listActiveProductIds({ bestseller: true, order: "popular", limit }),
+      listActiveProductIds({ order: "newest", limit }),
+      listActiveProductIds({
+        verifiedSeller: true,
+        order: "newest",
+        limit: verifiedLimit,
+      }),
+    ],
+  );
+
+  const unionIds = [
+    ...new Set([
+      ...featuredIds,
+      ...bestsellerIds,
+      ...newestIds,
+      ...verifiedIds,
+    ]),
+  ];
+  const cards = await hydrateProductCards(unionIds);
+  const byId = new Map(cards.map((card) => [card.id, card]));
+
+  return {
+    featured: pickCards(featuredIds, byId),
+    bestsellers: pickCards(bestsellerIds, byId),
+    newest: pickCards(newestIds, byId),
+    verifiedSellerProducts: pickCards(verifiedIds, byId),
+  };
+}
+
 export async function listFeaturedProducts(
   limit = 8,
 ): Promise<ProductCardItem[]> {
@@ -299,22 +394,9 @@ export async function listFeaturedProducts(
   cacheLife("hours");
   cacheTag("products", "homepage");
 
-  const rows = await db
-    .select({ id: products.id })
-    .from(products)
-    .innerJoin(sellers, eq(products.sellerId, sellers.id))
-    .where(
-      and(
-        eq(products.status, "active"),
-        isNull(products.archivedAt),
-        eq(products.isFeatured, true),
-        eq(sellers.status, "active"),
-      ),
-    )
-    .orderBy(desc(products.createdAt))
-    .limit(limit);
-
-  return hydrateProductCards(rows.map((r) => r.id));
+  return hydrateProductCards(
+    await listActiveProductIds({ featured: true, order: "newest", limit }),
+  );
 }
 
 export async function listBestsellerProducts(
@@ -324,22 +406,9 @@ export async function listBestsellerProducts(
   cacheLife("hours");
   cacheTag("products", "homepage");
 
-  const rows = await db
-    .select({ id: products.id })
-    .from(products)
-    .innerJoin(sellers, eq(products.sellerId, sellers.id))
-    .where(
-      and(
-        eq(products.status, "active"),
-        isNull(products.archivedAt),
-        eq(products.isBestseller, true),
-        eq(sellers.status, "active"),
-      ),
-    )
-    .orderBy(desc(products.soldCount), desc(products.createdAt))
-    .limit(limit);
-
-  return hydrateProductCards(rows.map((r) => r.id));
+  return hydrateProductCards(
+    await listActiveProductIds({ bestseller: true, order: "popular", limit }),
+  );
 }
 
 export async function listNewestProducts(
@@ -349,21 +418,9 @@ export async function listNewestProducts(
   cacheLife("hours");
   cacheTag("products", "homepage");
 
-  const rows = await db
-    .select({ id: products.id })
-    .from(products)
-    .innerJoin(sellers, eq(products.sellerId, sellers.id))
-    .where(
-      and(
-        eq(products.status, "active"),
-        isNull(products.archivedAt),
-        eq(sellers.status, "active"),
-      ),
-    )
-    .orderBy(desc(products.createdAt))
-    .limit(limit);
-
-  return hydrateProductCards(rows.map((r) => r.id));
+  return hydrateProductCards(
+    await listActiveProductIds({ order: "newest", limit }),
+  );
 }
 
 export async function listProductsByVerifiedSellers(
@@ -373,22 +430,13 @@ export async function listProductsByVerifiedSellers(
   cacheLife("hours");
   cacheTag("products", "sellers", "homepage");
 
-  const rows = await db
-    .select({ id: products.id })
-    .from(products)
-    .innerJoin(sellers, eq(products.sellerId, sellers.id))
-    .where(
-      and(
-        eq(products.status, "active"),
-        isNull(products.archivedAt),
-        eq(sellers.status, "active"),
-        eq(sellers.verification, "verified"),
-      ),
-    )
-    .orderBy(desc(products.isFeatured), desc(products.createdAt))
-    .limit(limit);
-
-  return hydrateProductCards(rows.map((r) => r.id));
+  return hydrateProductCards(
+    await listActiveProductIds({
+      verifiedSeller: true,
+      order: "newest",
+      limit,
+    }),
+  );
 }
 
 const IN_STOCK_EXISTS_SQL = sql<boolean>`EXISTS (

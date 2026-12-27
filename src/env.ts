@@ -69,7 +69,7 @@ export const env = createEnv({
     ),
     NEXT_PUBLIC_APP_NAME: z.preprocess(
       emptyToUndefined,
-      z.string().min(1).default("Tokrie Ramgarh"),
+      z.string().min(1).default("Ramgarh की Tokrie"),
     ),
     NEXT_PUBLIC_RAZORPAY_KEY_ID: optionalNonEmpty,
     NEXT_PUBLIC_SHOW_DEMO_BADGES: optionalNonEmpty,

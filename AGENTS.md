@@ -16,7 +16,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 <!-- END:nextjs-agent-upgrade -->
 
-# Tokrie Ramgarh — Agent Guide
+# Ramgarh की Tokrie — Agent Guide
 
 Marketplace for products from Ramgarh district, Jharkhand. Tagline: "Ramgarh ka apna local bazaar."
 

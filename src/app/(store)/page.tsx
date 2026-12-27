@@ -26,10 +26,7 @@ import { getActiveBannersByPlacement } from "@/server/services/banners";
 import {
   getCategoriesWithCounts,
   hydrateProductCards,
-  listBestsellerProducts,
-  listFeaturedProducts,
-  listNewestProducts,
-  listProductsByVerifiedSellers,
+  listHomepageProductShelves,
   type ProductCardItem,
 } from "@/server/services/catalog";
 import { getActiveCollections } from "@/server/services/collections";
@@ -44,6 +41,24 @@ import {
   getHomepageSettings,
 } from "@/server/services/settings";
 import { listActiveTestimonials } from "@/server/services/testimonials";
+import {
+  bannerSettingsValueSchema,
+  homepageSettingsValueSchema,
+} from "@/server/validators/settings";
+
+const EMPTY_BANNERS = {
+  hero: [],
+  promo_strip: [],
+  category_top: [],
+  homepage_mid: [],
+} as const;
+
+const EMPTY_SHELVES = {
+  featured: [],
+  bestsellers: [],
+  newest: [],
+  verifiedSellerProducts: [],
+} as const;
 
 const WHY_TOKRE_POINTS = [
   {
@@ -102,28 +117,36 @@ export default async function HomePage() {
     bannerSettings,
     banners,
     categories,
-    featured,
-    bestsellers,
-    newest,
-    verifiedSellerProducts,
+    shelves,
     featuredSellers,
     localities,
     collections,
     testimonials,
   ] = await Promise.all([
-    getHomepageSettings(),
-    getBannerSettings(),
-    getActiveBannersByPlacement(),
-    getCategoriesWithCounts(),
-    listFeaturedProducts(8),
-    listBestsellerProducts(8),
-    listNewestProducts(8),
-    listProductsByVerifiedSellers(4),
-    listFeaturedSellers(4),
-    listLocalitiesWithProducts(),
-    getActiveCollections(),
-    listActiveTestimonials(),
+    getHomepageSettings().catch(() =>
+      homepageSettingsValueSchema.parse({ hero: {} }),
+    ),
+    getBannerSettings().catch(() => bannerSettingsValueSchema.parse({})),
+    getActiveBannersByPlacement().catch(() => ({
+      hero: [...EMPTY_BANNERS.hero],
+      promo_strip: [...EMPTY_BANNERS.promo_strip],
+      category_top: [...EMPTY_BANNERS.category_top],
+      homepage_mid: [...EMPTY_BANNERS.homepage_mid],
+    })),
+    getCategoriesWithCounts().catch(() => []),
+    listHomepageProductShelves(8, 4).catch(() => ({
+      featured: [...EMPTY_SHELVES.featured],
+      bestsellers: [...EMPTY_SHELVES.bestsellers],
+      newest: [...EMPTY_SHELVES.newest],
+      verifiedSellerProducts: [...EMPTY_SHELVES.verifiedSellerProducts],
+    })),
+    listFeaturedSellers(4).catch(() => []),
+    listLocalitiesWithProducts().catch(() => []),
+    getActiveCollections().catch(() => []),
+    listActiveTestimonials().catch(() => []),
   ]);
+
+  const { featured, bestsellers, newest, verifiedSellerProducts } = shelves;
 
   const { hero, sections } = homepage;
 
@@ -141,9 +164,13 @@ export default async function HomePage() {
           sec.key === "bestsellers" ||
           sec.key === "recent")
       ) {
-        const items = await hydrateProductCards(sec.productIds);
-        if (items.length > 0) {
-          curatedProductSections.set(sec.key, items);
+        try {
+          const items = await hydrateProductCards(sec.productIds);
+          if (items.length > 0) {
+            curatedProductSections.set(sec.key, items);
+          }
+        } catch {
+          // Fall back to the default shelf if curated hydration fails.
         }
       }
       if (
@@ -157,10 +184,14 @@ export default async function HomePage() {
     }),
   );
 
-  const resolvedSellers: PublicSellerCard[] =
-    curatedSellerSectionIds.length > 0
-      ? await listSellersByIds(curatedSellerSectionIds)
-      : featuredSellers;
+  let resolvedSellers: PublicSellerCard[] = featuredSellers;
+  if (curatedSellerSectionIds.length > 0) {
+    try {
+      resolvedSellers = await listSellersByIds(curatedSellerSectionIds);
+    } catch {
+      resolvedSellers = featuredSellers;
+    }
+  }
 
   const showHeroCarousel =
     bannerSettings.heroEnabled && banners.hero.length > 0;
@@ -709,7 +740,7 @@ export default async function HomePage() {
                   className="mx-auto max-w-[1280px] px-3 py-8 sm:px-6 sm:py-12 lg:px-8 lg:py-16"
                 >
                   <SectionHeader
-                    eyebrow="Why Tokrie Ramgarh"
+                    eyebrow="Why Ramgarh की Tokrie"
                     title={section.title}
                     subtitle={section.subtitle}
                   />

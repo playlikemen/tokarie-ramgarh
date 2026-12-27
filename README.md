@@ -1,14 +1,14 @@
 <p align="center">
-  <img src="public/images/tokrie-logo.png" width="72" height="72" alt="Ramgarh Tokrie brand logo" />
+  <img src="public/images/tokrie-logo.png" width="72" height="72" alt="Ramgarh की Tokrie brand logo" />
 </p>
 
-<h1 align="center">Ramgarh Tokrie (Tokrie Ramgarh)</h1>
+<h1 align="center">Ramgarh की Tokrie</h1>
 
 <p align="center"><em>Ramgarh ka apna local bazaar.</em></p>
 
 <p align="center">
   An e-commerce marketplace for products made, grown and crafted in Ramgarh district, Jharkhand.<br/>
-  Header brand: <strong>Ramgarh Tokrie</strong> · Domains: <a href="https://tokrie.in">tokrie.in</a> &amp; <a href="https://ramgarh.tokrie.in">ramgarh.tokrie.in</a>
+  Header brand: <strong>Ramgarh की Tokrie</strong> · Domains: <a href="https://tokrie.in">tokrie.in</a> &amp; <a href="https://ramgarh.tokrie.in">ramgarh.tokrie.in</a>
 </p>
 
 ---
