@@ -78,28 +78,29 @@ export async function getCategoriesWithCounts(): Promise<CategorySummary[]> {
   cacheLife("hours");
   cacheTag("categories", "products");
 
-  const catRows = await db
-    .select({
-      id: categories.id,
-      parentId: categories.parentId,
-      name: categories.name,
-      slug: categories.slug,
-      description: categories.description,
-      imageUrl: categories.imageUrl,
-      sortOrder: categories.sortOrder,
-    })
-    .from(categories)
-    .where(eq(categories.isActive, true))
-    .orderBy(asc(categories.sortOrder), asc(categories.name));
-
-  const countRows = await db
-    .select({
-      categoryId: products.categoryId,
-      cnt: sql<number>`count(*)::int`,
-    })
-    .from(products)
-    .where(and(eq(products.status, "active"), isNull(products.archivedAt)))
-    .groupBy(products.categoryId);
+  const [catRows, countRows] = await Promise.all([
+    db
+      .select({
+        id: categories.id,
+        parentId: categories.parentId,
+        name: categories.name,
+        slug: categories.slug,
+        description: categories.description,
+        imageUrl: categories.imageUrl,
+        sortOrder: categories.sortOrder,
+      })
+      .from(categories)
+      .where(eq(categories.isActive, true))
+      .orderBy(asc(categories.sortOrder), asc(categories.name)),
+    db
+      .select({
+        categoryId: products.categoryId,
+        cnt: sql<number>`count(*)::int`,
+      })
+      .from(products)
+      .where(and(eq(products.status, "active"), isNull(products.archivedAt)))
+      .groupBy(products.categoryId),
+  ]);
 
   const directCounts = new Map(countRows.map((r) => [r.categoryId, r.cnt]));
   const nodeMap = new Map<string, CategorySummary>();
@@ -147,53 +148,73 @@ export async function hydrateProductCards(
 ): Promise<ProductCardItem[]> {
   if (productIds.length === 0) return [];
 
-  const rows = await db
-    .select({
-      id: products.id,
-      slug: products.slug,
-      name: products.name,
-      minPricePaise: products.minPricePaise,
-      maxMrpPaise: products.maxMrpPaise,
-      isFeatured: products.isFeatured,
-      isBestseller: products.isBestseller,
-      isDemo: products.isDemo,
-      createdAt: products.createdAt,
-      ratingAvg: products.ratingAvg,
-      ratingCount: products.ratingCount,
-      categoryName: categories.name,
-      categorySlug: categories.slug,
-      sellerName: sellers.businessName,
-      sellerSlug: sellers.slug,
-      sellerVerification: sellers.verification,
-      originLocalityName: localities.name,
-      originLocalitySlug: localities.slug,
-    })
-    .from(products)
-    .innerJoin(categories, eq(products.categoryId, categories.id))
-    .innerJoin(sellers, eq(products.sellerId, sellers.id))
-    .leftJoin(localities, eq(products.originLocalityId, localities.id))
-    .where(
-      and(
-        inArray(products.id, productIds),
-        eq(products.status, "active"),
-        isNull(products.archivedAt),
-        eq(sellers.status, "active"),
+  const [rows, imageRows, stockRows] = await Promise.all([
+    db
+      .select({
+        id: products.id,
+        slug: products.slug,
+        name: products.name,
+        minPricePaise: products.minPricePaise,
+        maxMrpPaise: products.maxMrpPaise,
+        isFeatured: products.isFeatured,
+        isBestseller: products.isBestseller,
+        isDemo: products.isDemo,
+        createdAt: products.createdAt,
+        ratingAvg: products.ratingAvg,
+        ratingCount: products.ratingCount,
+        categoryName: categories.name,
+        categorySlug: categories.slug,
+        sellerName: sellers.businessName,
+        sellerSlug: sellers.slug,
+        sellerVerification: sellers.verification,
+        originLocalityName: localities.name,
+        originLocalitySlug: localities.slug,
+      })
+      .from(products)
+      .innerJoin(categories, eq(products.categoryId, categories.id))
+      .innerJoin(sellers, eq(products.sellerId, sellers.id))
+      .leftJoin(localities, eq(products.originLocalityId, localities.id))
+      .where(
+        and(
+          inArray(products.id, productIds),
+          eq(products.status, "active"),
+          isNull(products.archivedAt),
+          eq(sellers.status, "active"),
+        ),
       ),
-    );
+    db
+      .select({
+        productId: productImages.productId,
+        url: productImages.url,
+        alt: productImages.alt,
+        isPlaceholder: productImages.isPlaceholder,
+        sortOrder: productImages.sortOrder,
+      })
+      .from(productImages)
+      .where(inArray(productImages.productId, productIds))
+      .orderBy(asc(productImages.sortOrder)),
+    db
+      .select({
+        productId: productVariants.productId,
+        variantId: productVariants.id,
+        isDefault: productVariants.isDefault,
+        onHand: inventory.onHand,
+        reserved: inventory.reserved,
+        lowStockThreshold: inventory.lowStockThreshold,
+        sortOrder: productVariants.sortOrder,
+      })
+      .from(productVariants)
+      .leftJoin(inventory, eq(productVariants.id, inventory.variantId))
+      .where(
+        and(
+          inArray(productVariants.productId, productIds),
+          eq(productVariants.isActive, true),
+        ),
+      )
+      .orderBy(asc(productVariants.sortOrder)),
+  ]);
 
   if (rows.length === 0) return [];
-
-  const imageRows = await db
-    .select({
-      productId: productImages.productId,
-      url: productImages.url,
-      alt: productImages.alt,
-      isPlaceholder: productImages.isPlaceholder,
-      sortOrder: productImages.sortOrder,
-    })
-    .from(productImages)
-    .where(inArray(productImages.productId, productIds))
-    .orderBy(asc(productImages.sortOrder));
 
   const primaryImageByProduct = new Map<
     string,
@@ -208,26 +229,6 @@ export async function hydrateProductCards(
       });
     }
   }
-
-  const stockRows = await db
-    .select({
-      productId: productVariants.productId,
-      variantId: productVariants.id,
-      isDefault: productVariants.isDefault,
-      onHand: inventory.onHand,
-      reserved: inventory.reserved,
-      lowStockThreshold: inventory.lowStockThreshold,
-      sortOrder: productVariants.sortOrder,
-    })
-    .from(productVariants)
-    .leftJoin(inventory, eq(productVariants.id, inventory.variantId))
-    .where(
-      and(
-        inArray(productVariants.productId, productIds),
-        eq(productVariants.isActive, true),
-      ),
-    )
-    .orderBy(asc(productVariants.sortOrder));
 
   const stockByProduct = new Map<
     string,
@@ -385,6 +386,16 @@ export async function listHomepageProductShelves(
     newest: pickCards(newestIds, byId),
     verifiedSellerProducts: pickCards(verifiedIds, byId),
   };
+}
+
+export async function hydrateCuratedProductCards(
+  productIds: string[],
+): Promise<ProductCardItem[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("products", "homepage");
+
+  return hydrateProductCards(productIds);
 }
 
 export async function listFeaturedProducts(
@@ -622,90 +633,77 @@ function buildOrderClause(sort: CatalogSort, q?: string): SQL[] {
 
 export async function listProducts(
   filters: CatalogFilters,
-  opts?: { pageSize?: number },
+  opts?: { pageSize?: number; categoryIds?: string[] },
 ): Promise<ProductListingResult> {
   const pageSize = opts?.pageSize ?? 24;
   const page = Math.max(1, filters.page || 1);
   const offset = (page - 1) * pageSize;
   const q = filters.q?.trim();
 
-  const categoryIds = await resolveCategoryFilterIds(
-    filters.category,
-    filters.sub,
-  );
+  const categoryIds =
+    opts?.categoryIds ??
+    (await resolveCategoryFilterIds(filters.category, filters.sub));
 
-  let queryMode: "none" | "fts" | "trigram" = q ? "fts" : "none";
-  let conditions = buildFilterConditions(filters, categoryIds, queryMode);
+  const orderBy = buildOrderClause(filters.sort, q);
 
-  let [{ cnt: total }] = await db
-    .select({ cnt: sql<number>`count(*)::int` })
-    .from(products)
-    .innerJoin(categories, eq(products.categoryId, categories.id))
-    .innerJoin(sellers, eq(products.sellerId, sellers.id))
-    .where(and(...conditions));
-
-  let usedTrigramFallback = false;
-  if (q && total === 0) {
-    queryMode = "trigram";
-    const trigramConditions = buildFilterConditions(
-      filters,
-      categoryIds,
-      "trigram",
-    );
-    const [{ cnt: trigramCount }] = await db
+  const countMatches = async (conditions: SQL[]) => {
+    const [{ cnt }] = await db
       .select({ cnt: sql<number>`count(*)::int` })
       .from(products)
       .innerJoin(categories, eq(products.categoryId, categories.id))
       .innerJoin(sellers, eq(products.sellerId, sellers.id))
-      .where(and(...trigramConditions));
+      .where(and(...conditions));
+    return cnt;
+  };
 
-    if (trigramCount > 0) {
-      total = trigramCount;
-      conditions = trigramConditions;
-      usedTrigramFallback = true;
-    }
-  }
+  const loadPage = (conditions: SQL[]) =>
+    Promise.all([
+      db
+        .select({ id: products.id })
+        .from(products)
+        .innerJoin(categories, eq(products.categoryId, categories.id))
+        .innerJoin(sellers, eq(products.sellerId, sellers.id))
+        .where(and(...conditions))
+        .orderBy(...orderBy)
+        .limit(pageSize)
+        .offset(offset)
+        .then((idRows) => hydrateProductCards(idRows.map((r) => r.id))),
+      db
+        .select({
+          slug: categories.slug,
+          name: categories.name,
+          count: sql<number>`count(*)::int`,
+        })
+        .from(products)
+        .innerJoin(categories, eq(products.categoryId, categories.id))
+        .innerJoin(sellers, eq(products.sellerId, sellers.id))
+        .where(and(...conditions))
+        .groupBy(categories.slug, categories.name)
+        .orderBy(desc(sql`count(*)`), asc(categories.name)),
+      db
+        .select({
+          slug: sellers.slug,
+          name: sellers.businessName,
+          count: sql<number>`count(*)::int`,
+        })
+        .from(products)
+        .innerJoin(categories, eq(products.categoryId, categories.id))
+        .innerJoin(sellers, eq(products.sellerId, sellers.id))
+        .where(and(...conditions))
+        .groupBy(sellers.slug, sellers.businessName)
+        .orderBy(desc(sql`count(*)`), asc(sellers.businessName)),
+    ]);
 
-  const orderBy = buildOrderClause(filters.sort, q);
+  const primaryConditions = buildFilterConditions(
+    filters,
+    categoryIds,
+    q ? "fts" : "none",
+  );
 
-  const idRows = await db
-    .select({ id: products.id })
-    .from(products)
-    .innerJoin(categories, eq(products.categoryId, categories.id))
-    .innerJoin(sellers, eq(products.sellerId, sellers.id))
-    .where(and(...conditions))
-    .orderBy(...orderBy)
-    .limit(pageSize)
-    .offset(offset);
-
-  const items = await hydrateProductCards(idRows.map((r) => r.id));
-
-  // Facet counts for categories, sellers, and localities in the active catalog
-  const [catFacets, sellerFacets, localityFacets] = await Promise.all([
-    db
-      .select({
-        slug: categories.slug,
-        name: categories.name,
-        count: sql<number>`count(*)::int`,
-      })
-      .from(products)
-      .innerJoin(categories, eq(products.categoryId, categories.id))
-      .innerJoin(sellers, eq(products.sellerId, sellers.id))
-      .where(and(...conditions))
-      .groupBy(categories.slug, categories.name)
-      .orderBy(desc(sql`count(*)`), asc(categories.name)),
-    db
-      .select({
-        slug: sellers.slug,
-        name: sellers.businessName,
-        count: sql<number>`count(*)::int`,
-      })
-      .from(products)
-      .innerJoin(categories, eq(products.categoryId, categories.id))
-      .innerJoin(sellers, eq(products.sellerId, sellers.id))
-      .where(and(...conditions))
-      .groupBy(sellers.slug, sellers.businessName)
-      .orderBy(desc(sql`count(*)`), asc(sellers.businessName)),
+  // Locality facets ignore the active filters, so they never need a re-run.
+  const [primaryTotal, primaryPage, localityFacets] = await Promise.all([
+    countMatches(primaryConditions),
+    loadPage(primaryConditions),
     db
       .select({
         slug: localities.slug,
@@ -727,6 +725,23 @@ export async function listProducts(
       .having(sql`count(distinct ${products.id}) > 0`)
       .orderBy(desc(sql`count(distinct ${products.id})`), asc(localities.name)),
   ]);
+
+  let total = primaryTotal;
+  let [items, catFacets, sellerFacets] = primaryPage;
+  let usedTrigramFallback = false;
+  if (q && total === 0) {
+    const trigramConditions = buildFilterConditions(
+      filters,
+      categoryIds,
+      "trigram",
+    );
+    const trigramCount = await countMatches(trigramConditions);
+    if (trigramCount > 0) {
+      total = trigramCount;
+      [items, catFacets, sellerFacets] = await loadPage(trigramConditions);
+      usedTrigramFallback = true;
+    }
+  }
 
   return {
     items,

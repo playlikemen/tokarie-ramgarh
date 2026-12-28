@@ -8,16 +8,26 @@ import { SellerCard } from "@/components/store/seller-card";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { env } from "@/env";
+import { buildSocialMetadata } from "@/lib/seo";
 import { listAllActiveLocalities } from "@/server/services/localities";
 import { listActiveSellers } from "@/server/services/sellers";
 
+const pageTitle = "Local Sellers";
+const pageDescription =
+  "Discover verified local businesses, artisans, farmers, and self-help groups selling on Ramgarh की Tokrie.";
+const canonicalUrl = `${env.NEXT_PUBLIC_APP_URL}/sellers`;
+
 export const metadata: Metadata = {
-  title: "Local Sellers",
-  description:
-    "Discover verified local businesses, artisans, farmers, and self-help groups selling on Ramgarh की Tokrie.",
+  title: pageTitle,
+  description: pageDescription,
   alternates: {
-    canonical: `${env.NEXT_PUBLIC_APP_URL}/sellers`,
+    canonical: canonicalUrl,
   },
+  ...buildSocialMetadata({
+    title: pageTitle,
+    description: pageDescription,
+    url: canonicalUrl,
+  }),
 };
 
 async function SellersDirectoryContent({

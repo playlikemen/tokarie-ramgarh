@@ -212,6 +212,8 @@ export async function listActiveSellers(opts?: {
     );
 }
 
+export const SELLER_DETAIL_PRODUCT_LIMIT = 48;
+
 export interface SellerDetail extends PublicSellerCard {
   verifiedAt: Date | null;
   products: ProductCardItem[];
@@ -274,27 +276,31 @@ export async function getSellerDetailBySlug(
     return { status: "not_found" };
   }
 
-  const prodRows = await db
-    .select({ id: products.id })
-    .from(products)
-    .where(
-      and(
-        eq(products.sellerId, row.id),
-        eq(products.status, "active"),
-        isNull(products.archivedAt),
-      ),
-    )
-    .orderBy(desc(products.isFeatured), desc(products.soldCount), desc(products.createdAt));
-
-  const hydratedProducts = await hydrateProductCards(
-    prodRows.map((p) => p.id),
+  const activeProductConditions = and(
+    eq(products.sellerId, row.id),
+    eq(products.status, "active"),
+    isNull(products.archivedAt),
   );
+
+  const [hydratedProducts, [countRow]] = await Promise.all([
+    db
+      .select({ id: products.id })
+      .from(products)
+      .where(activeProductConditions)
+      .orderBy(desc(products.isFeatured), desc(products.soldCount), desc(products.createdAt))
+      .limit(SELLER_DETAIL_PRODUCT_LIMIT)
+      .then((prodRows) => hydrateProductCards(prodRows.map((p) => p.id))),
+    db
+      .select({ cnt: sql<number>`count(*)::int` })
+      .from(products)
+      .where(activeProductConditions),
+  ]);
 
   return {
     status: "found",
     seller: {
       ...row,
-      productCount: hydratedProducts.length,
+      productCount: countRow?.cnt ?? hydratedProducts.length,
       products: hydratedProducts,
     },
   };

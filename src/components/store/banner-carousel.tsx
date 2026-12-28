@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { resolveSafeHref } from "@/lib/safe-href";
 import { cn } from "@/lib/utils";
 import type { StorefrontBanner } from "@/server/services/banners";
 import type { BannerSettingsValue } from "@/server/validators/settings";
@@ -16,19 +17,6 @@ interface BannerCarouselProps {
   eyebrow?: string;
   secondaryCta?: { label: string; href: string } | null;
   className?: string;
-}
-
-function resolveSafeHref(raw: string | null | undefined, fallback = "/shop"): string {
-  if (!raw) return fallback;
-  const trimmed = raw.trim();
-  if (
-    trimmed.startsWith("/") ||
-    trimmed.startsWith("https://") ||
-    trimmed.startsWith("http://")
-  ) {
-    return trimmed;
-  }
-  return fallback;
 }
 
 function getAspectClass(
@@ -177,7 +165,7 @@ export function BannerCarousel({
         style={{ transform: `translateX(-${safeIndex * 100}%)` }}
       >
         {slides.map((slide, idx) => {
-          const ctaHref = resolveSafeHref(slide.ctaHref);
+          const ctaHref = resolveSafeHref(slide.ctaHref, "/shop");
           const hasMobileArt =
             Boolean(slide.mobileImageUrl) &&
             slide.mobileImageUrl !== slide.imageUrl;
@@ -215,7 +203,7 @@ export function BannerCarousel({
                   src={slide.mobileImageUrl}
                   alt={slide.title}
                   fill
-                  priority={variant === "hero" && idx === 0}
+                  loading={variant === "hero" && idx === 0 ? "eager" : undefined}
                   sizes="100vw"
                   className="object-cover md:hidden"
                 />

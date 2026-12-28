@@ -15,6 +15,7 @@ import { RecentlyViewed } from "@/components/store/recently-viewed";
 import { ReviewForm } from "@/components/store/review-form";
 import { Badge } from "@/components/ui/badge";
 import { env } from "@/env";
+import { buildSocialMetadata } from "@/lib/seo";
 import { getSession } from "@/server/auth/guards";
 import {
   getProductDetailBySlug,
@@ -39,6 +40,7 @@ function formatDate(date: Date | string): string {
     year: "numeric",
     month: "short",
     day: "numeric",
+    timeZone: "Asia/Kolkata",
   }).format(new Date(date));
 }
 
@@ -60,6 +62,7 @@ export async function generateMetadata({
     product.shortDescription ||
     `Shop ${product.name} from ${product.seller.businessName} on Ramgarh की Tokrie.`;
   const primaryImage = product.images[0]?.url;
+  const canonicalUrl = `${env.NEXT_PUBLIC_APP_URL}/products/${product.slug}`;
 
   return {
     title,
@@ -69,15 +72,14 @@ export async function generateMetadata({
         ? { index: false, follow: true }
         : undefined,
     alternates: {
-      canonical: `${env.NEXT_PUBLIC_APP_URL}/products/${product.slug}`,
+      canonical: canonicalUrl,
     },
-    openGraph: {
+    ...buildSocialMetadata({
       title,
       description,
-      type: "website",
-      url: `${env.NEXT_PUBLIC_APP_URL}/products/${product.slug}`,
+      url: canonicalUrl,
       images: primaryImage ? [{ url: primaryImage, alt: product.name }] : undefined,
-    },
+    }),
   };
 }
 
@@ -180,22 +182,7 @@ function buildJsonLd(product: ProductDetail) {
   return [productSchema, breadcrumbSchema];
 }
 
-async function ProductDetailContent({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
-  const { slug } = await params;
-  const lookup = await getProductDetailBySlug(slug);
-
-  if (lookup.status === "redirect") {
-    permanentRedirect(`/products/${lookup.slug}`);
-  }
-  if (lookup.status === "not_found") {
-    notFound();
-  }
-
-  const { product } = lookup;
+function ProductDetailContent({ product }: { product: ProductDetail }) {
   const defaultVariant =
     product.variants.find((v) => v.isDefault) ?? product.variants[0];
   const jsonLd = buildJsonLd(product);
@@ -483,28 +470,21 @@ async function ProductDetailContent({
   );
 }
 
-export default function ProductDetailPage({
+export default async function ProductDetailPage({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  return (
-    <Suspense
-      fallback={
-        <div className="mx-auto max-w-[1280px] space-y-6 px-4 py-10 sm:px-6 lg:px-8">
-          <div className="h-5 w-64 animate-pulse rounded bg-beige-200" />
-          <div className="grid gap-8 lg:grid-cols-2">
-            <div className="aspect-square animate-pulse rounded-[var(--radius-lg)] bg-beige-200" />
-            <div className="space-y-4">
-              <div className="h-10 w-3/4 animate-pulse rounded bg-beige-200" />
-              <div className="h-8 w-1/3 animate-pulse rounded bg-beige-200" />
-              <div className="h-32 animate-pulse rounded bg-beige-200" />
-            </div>
-          </div>
-        </div>
-      }
-    >
-      <ProductDetailContent params={params} />
-    </Suspense>
-  );
+  // Resolve before any Suspense boundary so missing slugs return a real 404.
+  const { slug } = await params;
+  const lookup = await getProductDetailBySlug(slug);
+
+  if (lookup.status === "redirect") {
+    permanentRedirect(`/products/${lookup.slug}`);
+  }
+  if (lookup.status === "not_found") {
+    notFound();
+  }
+
+  return <ProductDetailContent product={lookup.product} />;
 }

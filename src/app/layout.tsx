@@ -63,18 +63,11 @@ export const metadata: Metadata = {
   formatDetection: { telephone: false, email: false, address: false },
   twitter: {
     card: "summary_large_image",
-    title: "Ramgarh की Tokrie · Ramgarh ka apna local bazaar",
-    description:
-      "Discover products made, grown, and crafted by local businesses, artisans, and farmers in Ramgarh district, Jharkhand.",
   },
   openGraph: {
     type: "website",
     locale: "en_IN",
     siteName: "Ramgarh की Tokrie",
-    url: "/",
-    title: "Ramgarh की Tokrie · Ramgarh ka apna local bazaar",
-    description:
-      "Discover products made, grown, and crafted by local businesses, artisans, and farmers in Ramgarh district, Jharkhand.",
   },
 };
 

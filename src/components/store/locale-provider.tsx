@@ -4,6 +4,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useSyncExternalStore,
 } from "react";
 import { Globe } from "lucide-react";
@@ -64,10 +65,13 @@ export function LocaleProvider({ children }: { children: React.ReactNode }) {
     () => "en",
   );
 
+  useEffect(() => {
+    document.documentElement.lang = locale === "hi" ? "hi-IN" : "en-IN";
+  }, [locale]);
+
   const setLocale = useCallback((next: TokrieLocale) => {
     if (typeof document !== "undefined") {
       document.cookie = `${LOCALE_COOKIE}=${next}; path=/; max-age=31536000; SameSite=Lax`;
-      document.documentElement.lang = next === "hi" ? "hi-IN" : "en-IN";
     }
     try {
       window.localStorage.setItem(LOCALE_STORAGE_KEY, next);
@@ -115,7 +119,7 @@ export function LanguageToggle({
         )}
       >
         <Globe className="size-4 text-forest-700" aria-hidden="true" />
-        <span>{locale === "en" ? "हिं" : "EN"}</span>
+        {locale === "en" ? <span lang="hi">हिं</span> : <span>EN</span>}
         <span className="sr-only">
           {locale === "en"
             ? " (Switch language to Hindi)"
@@ -147,6 +151,7 @@ export function LanguageToggle({
       <button
         type="button"
         onClick={() => setLocale("en")}
+        aria-pressed={locale === "en"}
         className={cn(
           "cursor-pointer rounded-[calc(var(--radius-md)-4px)] px-2 py-1 transition-colors",
           locale === "en"
@@ -163,6 +168,8 @@ export function LanguageToggle({
       <button
         type="button"
         onClick={() => setLocale("hi")}
+        aria-pressed={locale === "hi"}
+        lang="hi"
         className={cn(
           "cursor-pointer rounded-[calc(var(--radius-md)-4px)] px-2 py-1 transition-colors",
           locale === "hi"

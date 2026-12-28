@@ -4,15 +4,25 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import { env } from "@/env";
+import { buildSocialMetadata } from "@/lib/seo";
 import { getCategoriesWithCounts } from "@/server/services/catalog";
 
+const pageTitle = "Categories";
+const pageDescription =
+  "Explore all product categories and subcategories on Ramgarh की Tokrie.";
+const canonicalUrl = `${env.NEXT_PUBLIC_APP_URL}/categories`;
+
 export const metadata: Metadata = {
-  title: "Categories",
-  description:
-    "Explore all product categories and subcategories on Ramgarh की Tokrie.",
+  title: pageTitle,
+  description: pageDescription,
   alternates: {
-    canonical: `${env.NEXT_PUBLIC_APP_URL}/categories`,
+    canonical: canonicalUrl,
   },
+  ...buildSocialMetadata({
+    title: pageTitle,
+    description: pageDescription,
+    url: canonicalUrl,
+  }),
 };
 
 export default async function CategoriesPage() {

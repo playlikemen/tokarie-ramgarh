@@ -262,7 +262,10 @@ export function FilterSidebar(props: FilterControlsProps) {
       <div className="sticky top-20 rounded-[var(--radius-lg)] border border-beige-300 bg-cream-50 p-5 shadow-[var(--shadow-card)]">
         <h2 className="font-display text-lg text-ink-900">Filters</h2>
         <div className="mt-4">
-          <FilterFormBody {...props} />
+          <FilterFormBody
+            key={buildCatalogHref(props.basePath, props.filters)}
+            {...props}
+          />
         </div>
       </div>
     </aside>
@@ -289,6 +292,7 @@ export function FilterDrawer(props: FilterControlsProps) {
         </SheetHeader>
         <div className="p-4">
           <FilterFormBody
+            key={buildCatalogHref(props.basePath, props.filters)}
             {...props}
             onAfterNavigate={() => setOpen(false)}
           />

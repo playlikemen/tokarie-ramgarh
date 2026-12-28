@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
-import { Suspense } from "react";
 import { MapPin, Package } from "lucide-react";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -8,9 +8,11 @@ import { ProductCard } from "@/components/store/product-card";
 import { SellerCard } from "@/components/store/seller-card";
 import { Badge } from "@/components/ui/badge";
 import { env } from "@/env";
+import { buildSocialMetadata } from "@/lib/seo";
 import {
   getLocalityDetailBySlug,
   listAllActiveLocalities,
+  LOCALITY_DETAIL_PRODUCT_LIMIT,
 } from "@/server/services/localities";
 
 export async function generateStaticParams() {
@@ -36,22 +38,27 @@ export async function generateMetadata({
   }
 
   const { locality } = lookup;
+  const title = `${locality.name} — Local Products`;
+  const description =
+    locality.description ||
+    `Explore products and local sellers from ${locality.name}, ${locality.district} on Ramgarh की Tokrie.`;
+  const canonicalUrl = `${env.NEXT_PUBLIC_APP_URL}/localities/${locality.slug}`;
   return {
-    title: `${locality.name} — Local Products`,
-    description:
-      locality.description ||
-      `Explore products and local sellers from ${locality.name}, ${locality.district} on Ramgarh की Tokrie.`,
+    title,
+    description,
     alternates: {
-      canonical: `${env.NEXT_PUBLIC_APP_URL}/localities/${locality.slug}`,
+      canonical: canonicalUrl,
     },
+    ...buildSocialMetadata({ title, description, url: canonicalUrl }),
   };
 }
 
-async function LocalityDetailContent({
+export default async function LocalityDetailPage({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
+  // Resolve before any Suspense boundary so missing slugs return a real 404.
   const { slug } = await params;
   const lookup = await getLocalityDetailBySlug(slug);
 
@@ -111,9 +118,19 @@ async function LocalityDetailContent({
       ) : null}
 
       <section className="space-y-5">
-        <h2 className="text-h2 text-ink-900">
-          Products from {locality.name}
-        </h2>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <h2 className="text-h2 text-ink-900">
+            Products from {locality.name}
+          </h2>
+          {locality.products.length >= LOCALITY_DETAIL_PRODUCT_LIMIT ? (
+            <Link
+              href={`/shop?locality=${encodeURIComponent(locality.slug)}`}
+              className="text-sm font-semibold text-forest-700 hover:underline underline-offset-4"
+            >
+              View all products →
+            </Link>
+          ) : null}
+        </div>
         {locality.products.length === 0 ? (
           <EmptyState
             icon={Package}
@@ -131,31 +148,5 @@ async function LocalityDetailContent({
         )}
       </section>
     </div>
-  );
-}
-
-export default function LocalityDetailPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
-  return (
-    <Suspense
-      fallback={
-        <div className="mx-auto max-w-[1280px] space-y-6 px-4 py-10 sm:px-6 lg:px-8">
-          <div className="h-40 animate-pulse rounded-[var(--radius-lg)] bg-beige-200" />
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <div
-                key={i}
-                className="aspect-[4/5] animate-pulse rounded-[var(--radius-md)] bg-beige-200"
-              />
-            ))}
-          </div>
-        </div>
-      }
-    >
-      <LocalityDetailContent params={params} />
-    </Suspense>
   );
 }

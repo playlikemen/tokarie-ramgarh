@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { isSafeHref } from "@/lib/safe-href";
 import type { AnnouncementSettingsValue } from "@/server/validators/settings";
 
 interface AnnouncementBarProps {
@@ -65,7 +66,9 @@ export function AnnouncementBar({
         </div>
 
         <p className="min-w-0 flex-1 truncate text-center font-medium">
-          {current.href && current.href.startsWith("/") ? (
+          {current.href &&
+          current.href.startsWith("/") &&
+          isSafeHref(current.href) ? (
             <Link
               href={current.href}
               className="underline-offset-4 hover:underline"

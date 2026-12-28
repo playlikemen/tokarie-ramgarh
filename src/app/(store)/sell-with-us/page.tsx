@@ -2,16 +2,26 @@ import type { Metadata } from "next";
 import { ShieldCheck, Store, Truck } from "lucide-react";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import { env } from "@/env";
+import { buildSocialMetadata } from "@/lib/seo";
 import { SellWithUsForm } from "@/components/store/sell-with-us-form";
 import { listAllActiveLocalities } from "@/server/services/localities";
 
+const pageTitle = "Sell With Us";
+const pageDescription =
+  "Join Ramgarh की Tokrie as a verified local seller, artisan, farmer, or self-help group.";
+const canonicalUrl = `${env.NEXT_PUBLIC_APP_URL}/sell-with-us`;
+
 export const metadata: Metadata = {
-  title: "Sell With Us",
-  description:
-    "Join Ramgarh की Tokrie as a verified local seller, artisan, farmer, or self-help group.",
+  title: pageTitle,
+  description: pageDescription,
   alternates: {
-    canonical: `${env.NEXT_PUBLIC_APP_URL}/sell-with-us`,
+    canonical: canonicalUrl,
   },
+  ...buildSocialMetadata({
+    title: pageTitle,
+    description: pageDescription,
+    url: canonicalUrl,
+  }),
 };
 
 export default async function SellWithUsPage() {

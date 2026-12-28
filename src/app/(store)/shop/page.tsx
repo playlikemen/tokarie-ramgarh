@@ -6,17 +6,27 @@ import { BannerCarousel } from "@/components/store/banner-carousel";
 import { CatalogListingView } from "@/components/store/catalog-listing-view";
 import { env } from "@/env";
 import { parseCatalogFilters } from "@/lib/catalog-filters";
+import { buildSocialMetadata } from "@/lib/seo";
 import { getActiveBanners } from "@/server/services/banners";
 import { listProducts } from "@/server/services/catalog";
 import { getBannerSettings } from "@/server/services/settings";
 
+const pageTitle = "Shop All Products";
+const pageDescription =
+  "Browse locally made foods, spices, handloom textiles, handicrafts, and forest goods on Ramgarh की Tokrie.";
+const canonicalUrl = `${env.NEXT_PUBLIC_APP_URL}/shop`;
+
 export const metadata: Metadata = {
-  title: "Shop All Products",
-  description:
-    "Browse locally made foods, spices, handloom textiles, handicrafts, and forest goods on Ramgarh की Tokrie.",
+  title: pageTitle,
+  description: pageDescription,
   alternates: {
-    canonical: `${env.NEXT_PUBLIC_APP_URL}/shop`,
+    canonical: canonicalUrl,
   },
+  ...buildSocialMetadata({
+    title: pageTitle,
+    description: pageDescription,
+    url: canonicalUrl,
+  }),
 };
 
 async function ShopResults({

@@ -45,6 +45,8 @@ export async function listAllActiveLocalities(): Promise<
     .orderBy(asc(localities.sortOrder), asc(localities.name));
 }
 
+export const LOCALITY_DETAIL_PRODUCT_LIMIT = 48;
+
 export async function getLocalityDetailBySlug(
   slug: string,
 ): Promise<LocalityLookupResult> {
@@ -93,7 +95,7 @@ export async function getLocalityDetailBySlug(
     return { status: "not_found" };
   }
 
-  const [productIdRows, sellerRows] = await Promise.all([
+  const [hydratedProducts, sellerRows] = await Promise.all([
     db
       .select({ id: products.id })
       .from(products)
@@ -106,7 +108,11 @@ export async function getLocalityDetailBySlug(
           sql`(${products.originLocalityId} = ${loc.id} OR ${sellers.localityId} = ${loc.id})`,
         ),
       )
-      .orderBy(desc(products.isFeatured), desc(products.soldCount), desc(products.createdAt)),
+      .orderBy(desc(products.isFeatured), desc(products.soldCount), desc(products.createdAt))
+      .limit(LOCALITY_DETAIL_PRODUCT_LIMIT)
+      .then((productIdRows) =>
+        hydrateProductCards(productIdRows.map((p) => p.id)),
+      ),
     db
       .select({
         id: sellers.id,
@@ -134,10 +140,6 @@ export async function getLocalityDetailBySlug(
       .groupBy(sellers.id)
       .orderBy(desc(sellers.verification), asc(sellers.businessName)),
   ]);
-
-  const hydratedProducts = await hydrateProductCards(
-    productIdRows.map((p) => p.id),
-  );
 
   return {
     status: "found",

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { lenientSafeHrefSchema } from "@/server/validators/href";
 
 export const storeSettingsValueSchema = z
   .object({
@@ -15,7 +16,7 @@ export const storeSettingsValueSchema = z
 export const announcementMessageSchema = z
   .object({
     text: z.string().min(1),
-    href: z.string().optional(),
+    href: lenientSafeHrefSchema.optional(),
   })
   .strict();
 
@@ -52,9 +53,9 @@ export const homepageSettingsValueSchema = z
             "Explore products made, grown, and crafted by local businesses and communities.",
           ),
         primaryCtaLabel: z.string().default("Explore Products"),
-        primaryCtaHref: z.string().default("/shop"),
+        primaryCtaHref: lenientSafeHrefSchema.default("/shop"),
         secondaryCtaLabel: z.string().default("Discover Local Sellers"),
-        secondaryCtaHref: z.string().default("/sellers"),
+        secondaryCtaHref: lenientSafeHrefSchema.default("/sellers"),
         imageUrl: z
           .string()
           .default("/images/products/hero-bazaar.jpg"),
@@ -78,10 +79,10 @@ export const deliverySettingsValueSchema = z
 
 export const socialSettingsValueSchema = z
   .object({
-    instagram: z.string().optional().default(""),
-    facebook: z.string().optional().default(""),
-    youtube: z.string().optional().default(""),
-    whatsapp: z.string().optional().default(""),
+    instagram: lenientSafeHrefSchema.optional().default(""),
+    facebook: lenientSafeHrefSchema.optional().default(""),
+    youtube: lenientSafeHrefSchema.optional().default(""),
+    whatsapp: lenientSafeHrefSchema.optional().default(""),
   })
   .strict();
 

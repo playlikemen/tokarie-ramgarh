@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { env } from "@/env";
+import { resolveSafeHref } from "@/lib/safe-href";
+import { buildSocialMetadata } from "@/lib/seo";
 import {
   ArrowRight,
   BadgeCheck,
@@ -25,7 +27,7 @@ import { Button } from "@/components/ui/button";
 import { getActiveBannersByPlacement } from "@/server/services/banners";
 import {
   getCategoriesWithCounts,
-  hydrateProductCards,
+  hydrateCuratedProductCards,
   listHomepageProductShelves,
   type ProductCardItem,
 } from "@/server/services/catalog";
@@ -92,23 +94,16 @@ const TRUST_STRIP = [
 
 const showDemoBadges = process.env.NEXT_PUBLIC_SHOW_DEMO_BADGES !== "false";
 
-function resolveSafeHref(raw: string | null | undefined, fallback: string): string {
-  if (!raw) return fallback;
-  const trimmed = raw.trim();
-  if (
-    trimmed.startsWith("/") ||
-    trimmed.startsWith("https://") ||
-    trimmed.startsWith("http://")
-  ) {
-    return trimmed;
-  }
-  return fallback;
-}
-
 export const metadata: Metadata = {
   alternates: {
     canonical: `${env.NEXT_PUBLIC_APP_URL}/`,
   },
+  ...buildSocialMetadata({
+    title: "Ramgarh की Tokrie · Ramgarh ka apna local bazaar",
+    description:
+      "Discover products made, grown, and crafted by local businesses, artisans, and farmers in Ramgarh district, Jharkhand.",
+    url: `${env.NEXT_PUBLIC_APP_URL}/`,
+  }),
 };
 
 export default async function HomePage() {
@@ -153,36 +148,47 @@ export default async function HomePage() {
   // Hydrate any admin-curated product/seller overrides configured in /admin/content
   const curatedProductSections = new Map<string, ProductCardItem[]>();
   const curatedSellerSectionIds: string[] = [];
+  const curatedProductSectionIds = new Map<string, string[]>();
 
-  await Promise.all(
-    sections.map(async (sec) => {
-      if (
-        sec.enabled &&
-        sec.productIds &&
-        sec.productIds.length > 0 &&
-        (sec.key === "featured" ||
-          sec.key === "bestsellers" ||
-          sec.key === "recent")
-      ) {
-        try {
-          const items = await hydrateProductCards(sec.productIds);
-          if (items.length > 0) {
-            curatedProductSections.set(sec.key, items);
-          }
-        } catch {
-          // Fall back to the default shelf if curated hydration fails.
+  for (const sec of sections) {
+    if (
+      sec.enabled &&
+      sec.productIds &&
+      sec.productIds.length > 0 &&
+      (sec.key === "featured" ||
+        sec.key === "bestsellers" ||
+        sec.key === "recent")
+    ) {
+      curatedProductSectionIds.set(sec.key, sec.productIds);
+    }
+    if (
+      sec.enabled &&
+      sec.key === "sellers_spotlight" &&
+      sec.sellerIds &&
+      sec.sellerIds.length > 0
+    ) {
+      curatedSellerSectionIds.push(...sec.sellerIds);
+    }
+  }
+
+  if (curatedProductSectionIds.size > 0) {
+    try {
+      const curatedCards = await hydrateCuratedProductCards([
+        ...new Set([...curatedProductSectionIds.values()].flat()),
+      ]);
+      const cardsById = new Map(curatedCards.map((card) => [card.id, card]));
+      for (const [key, ids] of curatedProductSectionIds) {
+        const items = ids
+          .map((id) => cardsById.get(id))
+          .filter((item): item is ProductCardItem => Boolean(item));
+        if (items.length > 0) {
+          curatedProductSections.set(key, items);
         }
       }
-      if (
-        sec.enabled &&
-        sec.key === "sellers_spotlight" &&
-        sec.sellerIds &&
-        sec.sellerIds.length > 0
-      ) {
-        curatedSellerSectionIds.push(...sec.sellerIds);
-      }
-    }),
-  );
+    } catch {
+      // Fall back to the default shelves if curated hydration fails.
+    }
+  }
 
   let resolvedSellers: PublicSellerCard[] = featuredSellers;
   if (curatedSellerSectionIds.length > 0) {

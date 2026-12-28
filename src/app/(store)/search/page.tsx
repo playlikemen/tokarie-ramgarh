@@ -9,16 +9,26 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { parseCatalogFilters } from "@/lib/catalog-filters";
 import { env } from "@/env";
+import { buildSocialMetadata } from "@/lib/seo";
 import { getCategoriesWithCounts } from "@/server/services/catalog";
 import { searchCatalog } from "@/server/services/search";
 
+const pageTitle = "Search";
+const pageDescription =
+  "Search local products, categories, and sellers on Ramgarh की Tokrie.";
+const canonicalUrl = `${env.NEXT_PUBLIC_APP_URL}/search`;
+
 export const metadata: Metadata = {
-  title: "Search",
-  description:
-    "Search local products, categories, and sellers on Ramgarh की Tokrie.",
+  title: pageTitle,
+  description: pageDescription,
   alternates: {
-    canonical: `${env.NEXT_PUBLIC_APP_URL}/search`,
+    canonical: canonicalUrl,
   },
+  ...buildSocialMetadata({
+    title: pageTitle,
+    description: pageDescription,
+    url: canonicalUrl,
+  }),
 };
 
 async function SearchContent({

@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
-import { Suspense } from "react";
 import { BadgeCheck, MapPin, Package } from "lucide-react";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ProductCard } from "@/components/store/product-card";
 import { Badge } from "@/components/ui/badge";
 import { env } from "@/env";
+import { buildSocialMetadata } from "@/lib/seo";
 import {
   getSellerDetailBySlug,
   listActiveSellers,
@@ -37,22 +37,34 @@ export async function generateMetadata({
   }
 
   const { seller } = lookup;
+  const title = seller.businessName;
+  const description =
+    seller.description ||
+    `Browse products from ${seller.businessName} on Ramgarh की Tokrie.`;
+  const canonicalUrl = `${env.NEXT_PUBLIC_APP_URL}/sellers/${seller.slug}`;
   return {
-    title: seller.businessName,
-    description:
-      seller.description ||
-      `Browse products from ${seller.businessName} on Ramgarh की Tokrie.`,
+    title,
+    description,
     alternates: {
-      canonical: `${env.NEXT_PUBLIC_APP_URL}/sellers/${seller.slug}`,
+      canonical: canonicalUrl,
     },
+    ...buildSocialMetadata({
+      title,
+      description,
+      url: canonicalUrl,
+      images: seller.profileImageUrl
+        ? [{ url: seller.profileImageUrl, alt: seller.businessName }]
+        : undefined,
+    }),
   };
 }
 
-async function SellerProfileContent({
+export default async function SellerProfilePage({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
+  // Resolve before any Suspense boundary so missing slugs return a real 404.
   const { slug } = await params;
   const lookup = await getSellerDetailBySlug(slug);
 
@@ -159,9 +171,19 @@ async function SellerProfileContent({
       </section>
 
       <section className="space-y-6">
-        <h2 className="text-h2 text-ink-900">
-          Products by {seller.businessName}
-        </h2>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <h2 className="text-h2 text-ink-900">
+            Products by {seller.businessName}
+          </h2>
+          {seller.productCount > seller.products.length ? (
+            <Link
+              href={`/shop?seller=${encodeURIComponent(seller.slug)}`}
+              className="text-sm font-semibold text-forest-700 hover:underline underline-offset-4"
+            >
+              View all {seller.productCount} products →
+            </Link>
+          ) : null}
+        </div>
 
         {seller.products.length === 0 ? (
           <EmptyState
@@ -180,31 +202,5 @@ async function SellerProfileContent({
         )}
       </section>
     </div>
-  );
-}
-
-export default function SellerProfilePage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
-  return (
-    <Suspense
-      fallback={
-        <div className="mx-auto max-w-[1280px] space-y-6 px-4 py-10 sm:px-6 lg:px-8">
-          <div className="h-56 animate-pulse rounded-[var(--radius-lg)] bg-beige-200" />
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <div
-                key={i}
-                className="aspect-[4/5] animate-pulse rounded-[var(--radius-md)] bg-beige-200"
-              />
-            ))}
-          </div>
-        </div>
-      }
-    >
-      <SellerProfileContent params={params} />
-    </Suspense>
   );
 }

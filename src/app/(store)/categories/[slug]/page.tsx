@@ -8,12 +8,14 @@ import { BannerCarousel } from "@/components/store/banner-carousel";
 import { CatalogListingView } from "@/components/store/catalog-listing-view";
 import { env } from "@/env";
 import { buildCatalogHref, parseCatalogFilters } from "@/lib/catalog-filters";
+import { buildSocialMetadata } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 import { getActiveBanners } from "@/server/services/banners";
 import {
   getCategoriesWithCounts,
   getCategoryBySlug,
   listProducts,
+  type CategorySummary,
 } from "@/server/services/catalog";
 import { getBannerSettings } from "@/server/services/settings";
 
@@ -40,42 +42,56 @@ export async function generateMetadata({
   if (!category) {
     return { title: "Category Not Found" };
   }
+  const title = category.name;
+  const description =
+    category.description ??
+    `Browse ${category.name} products on Ramgarh की Tokrie.`;
+  const canonicalUrl = `${env.NEXT_PUBLIC_APP_URL}/categories/${category.slug}`;
   return {
-    title: category.name,
-    description:
-      category.description ??
-      `Browse ${category.name} products on Ramgarh की Tokrie.`,
+    title,
+    description,
     alternates: {
-      canonical: `${env.NEXT_PUBLIC_APP_URL}/categories/${category.slug}`,
+      canonical: canonicalUrl,
     },
+    ...buildSocialMetadata({
+      title,
+      description,
+      url: canonicalUrl,
+      images: category.imageUrl
+        ? [{ url: category.imageUrl, alt: category.name }]
+        : undefined,
+    }),
   };
 }
 
 async function CategoryContent({
-  paramsPromise,
+  category,
   searchParamsPromise,
 }: {
-  paramsPromise: Promise<{ slug: string }>;
+  category: CategorySummary;
   searchParamsPromise: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const [{ slug }, rawSearch, categoryTopBanners, bannerSettings] =
-    await Promise.all([
-      paramsPromise,
-      searchParamsPromise,
-      getActiveBanners("category_top"),
-      getBannerSettings(),
-    ]);
-  const category = await getCategoryBySlug(slug);
-  if (!category) {
-    notFound();
-  }
+  const slug = category.slug;
+  const [rawSearch, categoryTopBanners, bannerSettings] = await Promise.all([
+    searchParamsPromise,
+    getActiveBanners("category_top"),
+    getBannerSettings(),
+  ]);
 
   const parsed = parseCatalogFilters(rawSearch);
   const filters = {
     ...parsed,
     category: slug,
   };
-  const result = await listProducts(filters);
+  const subCategory = filters.sub
+    ? category.children.find((child) => child.slug === filters.sub)
+    : undefined;
+  const categoryIds = !filters.sub
+    ? [category.id, ...category.children.map((child) => child.id)]
+    : subCategory
+      ? [subCategory.id]
+      : undefined;
+  const result = await listProducts(filters, { categoryIds });
   const basePath = `/categories/${slug}`;
   const baseUrl = env.NEXT_PUBLIC_APP_URL;
   const breadcrumbSchema = {
@@ -175,18 +191,25 @@ async function CategoryContent({
   );
 }
 
-export default function CategorySlugPage({
+export default async function CategorySlugPage({
   params,
   searchParams,
 }: {
   params: Promise<{ slug: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  // Resolve before any Suspense boundary so missing slugs return a real 404.
+  const { slug } = await params;
+  const category = await getCategoryBySlug(slug);
+  if (!category) {
+    notFound();
+  }
+
   return (
     <div className="mx-auto max-w-[1280px] px-4 py-8 sm:px-6 lg:px-8">
       <Suspense fallback={<ProductGridSkeleton count={8} />}>
         <CategoryContent
-          paramsPromise={params}
+          category={category}
           searchParamsPromise={searchParams}
         />
       </Suspense>

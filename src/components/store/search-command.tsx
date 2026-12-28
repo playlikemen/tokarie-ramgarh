@@ -300,9 +300,7 @@ export function SearchCommand({
                             type="button"
                             onClick={() => {
                               setOpen(false);
-                              router.push(
-                                `/search?q=${encodeURIComponent(p.name)}`,
-                              );
+                              router.push(`/products/${p.slug}`);
                             }}
                             className="flex w-full items-center justify-between gap-3 rounded-[var(--radius-sm)] px-2.5 py-2 text-left hover:bg-beige-200"
                           >

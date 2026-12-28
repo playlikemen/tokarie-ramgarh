@@ -4,6 +4,7 @@ import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import { ContentDisclosure } from "@/components/store/content-disclosure";
 import { Badge } from "@/components/ui/badge";
 import { env } from "@/env";
+import { buildSocialMetadata } from "@/lib/seo";
 import { getContentPageBySlug } from "@/server/services/content";
 
 export async function getContentMetadata(slug: string): Promise<Metadata> {
@@ -11,12 +12,16 @@ export async function getContentMetadata(slug: string): Promise<Metadata> {
   if (!page) {
     return { title: "Page Not Found" };
   }
+  const title = page.seoTitle || page.title;
+  const description = page.seoDescription ?? undefined;
+  const canonicalUrl = `${env.NEXT_PUBLIC_APP_URL}/${slug}`;
   return {
-    title: page.seoTitle || page.title,
-    description: page.seoDescription ?? undefined,
+    title,
+    description,
     alternates: {
-      canonical: `${env.NEXT_PUBLIC_APP_URL}/${slug}`,
+      canonical: canonicalUrl,
     },
+    ...buildSocialMetadata({ title, description, url: canonicalUrl }),
   };
 }
 

@@ -600,11 +600,15 @@ export function BannersManager({
                       <p className="text-[11px] text-ink-500">
                         Schedule:{" "}
                         {b.startsAt
-                          ? new Date(b.startsAt).toLocaleDateString("en-IN")
+                          ? new Date(b.startsAt).toLocaleDateString("en-IN", {
+                              timeZone: "Asia/Kolkata",
+                            })
                           : "Now"}{" "}
                         →{" "}
                         {b.endsAt
-                          ? new Date(b.endsAt).toLocaleDateString("en-IN")
+                          ? new Date(b.endsAt).toLocaleDateString("en-IN", {
+                              timeZone: "Asia/Kolkata",
+                            })
                           : "No end"}
                       </p>
                     ) : null}

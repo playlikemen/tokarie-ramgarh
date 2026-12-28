@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { safeHrefSchema } from "@/server/validators/href";
 
 export const bannerPlacementSchema = z.enum([
   "hero",
@@ -35,18 +36,8 @@ const optionalImageUrlSchema = z
   .nullable()
   .optional();
 
-const optionalHrefSchema = z
-  .string()
-  .trim()
+const optionalHrefSchema = safeHrefSchema
   .max(300, "Link URL is too long.")
-  .refine(
-    (val) =>
-      val === "" ||
-      val.startsWith("/") ||
-      val.startsWith("https://") ||
-      val.startsWith("http://"),
-    "Enter an internal path (/...) or valid http(s) URL.",
-  )
   .nullable()
   .optional();
 

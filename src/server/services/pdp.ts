@@ -202,7 +202,8 @@ export async function getProductDetailBySlug(
     variantRows,
     imageRows,
     reviewRows,
-    relatedIdRows,
+    relatedProducts,
+    approvedCountResult,
   ] = await Promise.all([
     row.categoryParentId
       ? db
@@ -313,12 +314,18 @@ export async function getProductDetailBySlug(
         ),
       )
       .orderBy(desc(products.isFeatured), desc(products.soldCount), desc(products.createdAt))
-      .limit(4),
+      .limit(4)
+      .then((relatedIdRows) =>
+        hydrateProductCards(relatedIdRows.map((r) => r.id)),
+      ),
+    db
+      .select({
+        count: sql<number>`count(*)::int`,
+        avg: sql<string>`coalesce(round(avg(${reviews.rating})::numeric, 1)::text, '0.0')`,
+      })
+      .from(reviews)
+      .where(and(eq(reviews.productId, row.id), eq(reviews.status, "approved"))),
   ]);
-
-  const relatedProducts = await hydrateProductCards(
-    relatedIdRows.map((r) => r.id),
-  );
 
   const originLoc = originLocalityRows[0] ?? null;
   const sellerLoc = sellerLocalityRows[0] ?? null;
@@ -339,14 +346,6 @@ export async function getProductDetailBySlug(
     availableStock: Math.max(0, (v.onHand ?? 0) - (v.reserved ?? 0)),
     lowStockThreshold: v.lowStockThreshold ?? 5,
   }));
-
-  const approvedCountResult = await db
-    .select({
-      count: sql<number>`count(*)::int`,
-      avg: sql<string>`coalesce(round(avg(${reviews.rating})::numeric, 1)::text, '0.0')`,
-    })
-    .from(reviews)
-    .where(and(eq(reviews.productId, row.id), eq(reviews.status, "approved")));
 
   const realCount = approvedCountResult[0]?.count ?? 0;
   const realAvg = approvedCountResult[0]?.avg ?? "0.0";
