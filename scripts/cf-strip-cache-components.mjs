@@ -10,6 +10,7 @@
  *      preserving its `cacheLife` TTL and dynamic `cacheTag` invalidation tags for
  *      Cloudflare KV + Regional Cache + `DOShardedTagCache` ISR.
  *   4. Adds `export const revalidate = 3600` to standalone metadata routes (`sitemap.ts`, `robots.ts`).
+ *   5. Removes `export const instant = ...` segment config, which Next rejects without cacheComponents.
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -293,7 +294,14 @@ function walk(dir) {
     }
     if (!/\.(ts|tsx)$/.test(entry) || full === helperPath) continue;
     const rel = relative(root, full).replace(/\\/g, "/");
-    if (transformFileWithUseCache(full, rel)) {
+    const original = readFileSync(full, "utf8");
+    const withoutInstant = original.replace(/^export const instant\s*=[^;\n]*;?[ \t]*$/gm, "");
+    let touched = false;
+    if (withoutInstant !== original) {
+      writeFileSync(full, withoutInstant);
+      touched = true;
+    }
+    if (transformFileWithUseCache(full, rel) || touched) {
       changed.push(rel);
     }
   }
