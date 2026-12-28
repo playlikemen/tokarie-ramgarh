@@ -97,6 +97,13 @@ async function getStaffContextByEmail(email: string): Promise<StaffContext> {
   return loadStaffContextForUser(sessionUser);
 }
 
+async function markEmailVerified(email: string): Promise<void> {
+  await db
+    .update(userTable)
+    .set({ emailVerified: true })
+    .where(eq(userTable.email, email));
+}
+
 describe("Phase 12 — Admin Sellers, Content, Settings, Staff, Roles & Audit", () => {
   beforeAll(async () => {
     await ensureTestDbMigrated();
@@ -130,31 +137,29 @@ describe("Phase 12 — Admin Sellers, Content, Settings, Staff, Roles & Audit", 
     expect(superRole).toBeDefined();
     expect(adminRole).toBeDefined();
 
-    // Cannot deactivate last active super_admin
+    // Staff can never change their own staff record
     await expect(
       updateStaffMember(superCtx, {
         userId: superCtx.user.id,
         roleId: superRole!.id,
         isActive: false,
       }),
-    ).rejects.toMatchObject({ code: "CONFLICT" });
+    ).rejects.toMatchObject({ code: "FORBIDDEN" });
 
-    // Cannot demote last active super_admin via updateStaffMember
     await expect(
       updateStaffMember(superCtx, {
         userId: superCtx.user.id,
         roleId: adminRole!.id,
         isActive: true,
       }),
-    ).rejects.toMatchObject({ code: "CONFLICT" });
+    ).rejects.toMatchObject({ code: "FORBIDDEN" });
 
-    // Cannot demote last active super_admin via promoteOrAddStaff
     await expect(
       promoteOrAddStaff(superCtx, {
         email: "superadmin@tokrie.local",
         roleId: adminRole!.id,
       }),
-    ).rejects.toMatchObject({ code: "CONFLICT" });
+    ).rejects.toMatchObject({ code: "FORBIDDEN" });
 
     // super_admin role itself is locked from modification
     await expect(
@@ -166,27 +171,116 @@ describe("Phase 12 — Admin Sellers, Content, Settings, Staff, Roles & Audit", 
       }),
     ).rejects.toMatchObject({ code: "FORBIDDEN" });
 
-    // Promoting a second super_admin enables deactivating the first, while keeping the second protected
+    // Unverified emails cannot receive staff access
+    await expect(
+      promoteOrAddStaff(superCtx, {
+        email: "customer2@tokrie.local",
+        roleId: adminRole!.id,
+      }),
+    ).rejects.toMatchObject({ code: "CONFLICT" });
+
+    // A second super_admin can deactivate the first, but not themselves
+    await markEmailVerified("admin@tokrie.local");
     await promoteOrAddStaff(superCtx, {
       email: "admin@tokrie.local",
       roleId: superRole!.id,
     });
 
-    const deactivatedFirst = await updateStaffMember(superCtx, {
+    const secondSuperCtx = await getStaffContextByEmail("admin@tokrie.local");
+    const deactivatedFirst = await updateStaffMember(secondSuperCtx, {
       userId: superCtx.user.id,
       roleId: superRole!.id,
       isActive: false,
     });
     expect(deactivatedFirst.isActive).toBe(false);
 
-    const secondSuperCtx = await getStaffContextByEmail("admin@tokrie.local");
     await expect(
       updateStaffMember(secondSuperCtx, {
         userId: secondSuperCtx.user.id,
         roleId: superRole!.id,
         isActive: false,
       }),
-    ).rejects.toMatchObject({ code: "CONFLICT" });
+    ).rejects.toMatchObject({ code: "FORBIDDEN" });
+  });
+
+  it("prevents staff managers from granting roles or permissions they do not hold", async () => {
+    const superCtx = await getStaffContextByEmail("superadmin@tokrie.local");
+    const [superRole] = await db
+      .select()
+      .from(roles)
+      .where(eq(roles.key, "super_admin"))
+      .limit(1);
+    const [adminRole] = await db
+      .select()
+      .from(roles)
+      .where(eq(roles.key, "admin"))
+      .limit(1);
+
+    const managerRole = await createCustomRole(superCtx, {
+      key: "staff_manager",
+      name: "Staff Manager",
+      description: "Manages staff and roles only.",
+      permissions: ["dashboard.view", "staff.manage", "roles.manage"],
+    });
+    await markEmailVerified("customer1@tokrie.local");
+    await markEmailVerified("customer2@tokrie.local");
+    await promoteOrAddStaff(superCtx, {
+      email: "customer1@tokrie.local",
+      roleId: managerRole.id,
+    });
+    const managerCtx = await getStaffContextByEmail("customer1@tokrie.local");
+
+    await expect(
+      promoteOrAddStaff(managerCtx, {
+        email: "customer2@tokrie.local",
+        roleId: superRole!.id,
+      }),
+    ).rejects.toMatchObject({ code: "FORBIDDEN" });
+
+    await expect(
+      promoteOrAddStaff(managerCtx, {
+        email: "customer2@tokrie.local",
+        roleId: adminRole!.id,
+      }),
+    ).rejects.toMatchObject({ code: "FORBIDDEN" });
+
+    await expect(
+      updateStaffMember(managerCtx, {
+        userId: superCtx.user.id,
+        roleId: managerRole.id,
+        isActive: true,
+      }),
+    ).rejects.toMatchObject({ code: "FORBIDDEN" });
+
+    await expect(
+      createCustomRole(managerCtx, {
+        key: "escalated",
+        name: "Escalated",
+        description: "",
+        permissions: ["dashboard.view", "settings.write"],
+      }),
+    ).rejects.toMatchObject({ code: "FORBIDDEN" });
+
+    await expect(
+      updateRolePermissions(managerCtx, {
+        id: managerRole.id,
+        name: managerRole.name,
+        description: "",
+        permissions: ["dashboard.view", "staff.manage", "roles.manage"],
+      }),
+    ).rejects.toMatchObject({ code: "FORBIDDEN" });
+
+    const peerRole = await createCustomRole(managerCtx, {
+      key: "dashboard_viewer",
+      name: "Dashboard Viewer",
+      description: "",
+      permissions: ["dashboard.view"],
+    });
+    const promoted = await promoteOrAddStaff(managerCtx, {
+      email: "customer2@tokrie.local",
+      roleId: peerRole.id,
+    });
+    expect(promoted.roleId).toBe(peerRole.id);
   });
 
   it("enforces custom role permissions accurately via can(), assertCan(), and service guards", async () => {
@@ -199,6 +293,7 @@ describe("Phase 12 — Admin Sellers, Content, Settings, Staff, Roles & Audit", 
       permissions: ["dashboard.view", "content.write"],
     });
 
+    await markEmailVerified("customer1@tokrie.local");
     await promoteOrAddStaff(superCtx, {
       email: "customer1@tokrie.local",
       roleId: createdRole.id,
@@ -377,6 +472,7 @@ describe("Phase 12 — Admin Sellers, Content, Settings, Staff, Roles & Audit", 
       .where(eq(roles.key, "super_admin"))
       .limit(1);
 
+    await markEmailVerified(email);
     await promoteOrAddStaff(superCtx, {
       email,
       roleId: superRole!.id,

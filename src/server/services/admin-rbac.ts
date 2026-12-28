@@ -120,6 +120,64 @@ async function assertNotRemovingLastSuperAdmin(
   }
 }
 
+const isSuperAdmin = (ctx: StaffContext) => ctx.role.key === "super_admin";
+
+function assertHoldsPermissions(
+  ctx: StaffContext,
+  perms: readonly string[],
+): void {
+  if (isSuperAdmin(ctx)) return;
+  const missing = perms.filter(
+    (p) => isPermission(p) && !ctx.permissions.has(p),
+  );
+  if (missing.length > 0) {
+    throw AppError.forbidden(
+      `You cannot grant permissions you do not hold: ${missing.join(", ")}.`,
+    );
+  }
+}
+
+async function assertCanGrant(
+  tx: DbOrTx,
+  ctx: StaffContext,
+  roleId: string,
+  roleKey: string,
+): Promise<void> {
+  if (roleKey === "super_admin") {
+    if (!isSuperAdmin(ctx)) {
+      throw AppError.forbidden("Only a Super Admin can grant the Super Admin role.");
+    }
+    return;
+  }
+
+  const rolePermRows = await tx
+    .select({ key: permissionsTable.key })
+    .from(rolePermissions)
+    .innerJoin(
+      permissionsTable,
+      eq(rolePermissions.permissionId, permissionsTable.id),
+    )
+    .where(eq(rolePermissions.roleId, roleId));
+
+  assertHoldsPermissions(
+    ctx,
+    rolePermRows.map((r) => r.key),
+  );
+}
+
+function assertCanModifyStaff(
+  ctx: StaffContext,
+  targetUserId: string,
+  currentRoleKey: string | undefined,
+): void {
+  if (targetUserId === ctx.user.id) {
+    throw AppError.forbidden("You cannot change your own staff role.");
+  }
+  if (currentRoleKey === "super_admin" && !isSuperAdmin(ctx)) {
+    throw AppError.forbidden("Only a Super Admin can modify another Super Admin.");
+  }
+}
+
 export async function promoteOrAddStaff(
   ctx: StaffContext,
   input: PromoteStaffInput,
@@ -132,6 +190,7 @@ export async function promoteOrAddStaff(
         id: userTable.id,
         name: userTable.name,
         email: userTable.email,
+        emailVerified: userTable.emailVerified,
         status: userTable.status,
       })
       .from(userTable)
@@ -142,19 +201,6 @@ export async function promoteOrAddStaff(
       throw AppError.notFound(
         "No registered user account found with that email. Ask the user to register first.",
       );
-    }
-    if (targetUser.status === "suspended") {
-      throw AppError.conflict("Cannot assign staff role to a suspended user.");
-    }
-
-    const [targetRole] = await tx
-      .select()
-      .from(roles)
-      .where(eq(roles.id, input.roleId))
-      .limit(1);
-
-    if (!targetRole) {
-      throw AppError.notFound("Selected role does not exist.");
     }
 
     const [existingStaff] = await tx
@@ -168,6 +214,29 @@ export async function promoteOrAddStaff(
       .innerJoin(roles, eq(staffMembers.roleId, roles.id))
       .where(eq(staffMembers.userId, targetUser.id))
       .limit(1);
+
+    assertCanModifyStaff(ctx, targetUser.id, existingStaff?.roleKey);
+
+    if (targetUser.status === "suspended") {
+      throw AppError.conflict("Cannot assign staff role to a suspended user.");
+    }
+    if (!targetUser.emailVerified) {
+      throw AppError.conflict(
+        "This user must verify their email first (for example by signing in once with Google) before receiving staff access.",
+      );
+    }
+
+    const [targetRole] = await tx
+      .select()
+      .from(roles)
+      .where(eq(roles.id, input.roleId))
+      .limit(1);
+
+    if (!targetRole) {
+      throw AppError.notFound("Selected role does not exist.");
+    }
+
+    await assertCanGrant(tx, ctx, targetRole.id, targetRole.key);
 
     if (
       existingStaff &&
@@ -251,6 +320,8 @@ export async function updateStaffMember(
       throw AppError.notFound("Staff member not found.");
     }
 
+    assertCanModifyStaff(ctx, existing.userId, existing.roleKey);
+
     const [targetRole] = await tx
       .select()
       .from(roles)
@@ -259,6 +330,10 @@ export async function updateStaffMember(
 
     if (!targetRole) {
       throw AppError.notFound("Selected role does not exist.");
+    }
+
+    if (input.isActive || targetRole.id !== existing.roleId) {
+      await assertCanGrant(tx, ctx, targetRole.id, targetRole.key);
     }
 
     const wasActiveSuperAdmin =
@@ -407,6 +482,7 @@ export async function createCustomRole(
   assertCan(ctx, "roles.manage");
 
   const validPerms = validatePermissionList(input.permissions);
+  assertHoldsPermissions(ctx, validPerms);
   const key = input.key.trim().toLowerCase();
 
   if ((SYSTEM_ROLE_KEYS as readonly string[]).includes(key)) {
@@ -472,6 +548,11 @@ export async function updateRolePermissions(
   assertCan(ctx, "roles.manage");
 
   const validPerms = validatePermissionList(input.permissions);
+  assertHoldsPermissions(ctx, validPerms);
+
+  if (input.id === ctx.role.id) {
+    throw AppError.forbidden("You cannot modify the role you are assigned to.");
+  }
 
   return db.transaction(async (tx) => {
     const [role] = await tx

@@ -1,15 +1,13 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { AppError, toHttpStatus } from "@/server/errors";
+import { getClientIpFromHeaders } from "@/server/log";
 import { enforceRateLimit } from "@/server/rate-limit";
 import { getSearchSuggestions } from "@/server/services/search";
 
 export async function GET(request: NextRequest) {
   try {
-    const ip =
-      request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-      request.headers.get("x-real-ip") ??
-      "anonymous";
+    const ip = getClientIpFromHeaders(request.headers);
     await enforceRateLimit("search.suggest", ip, {
       limit: 60,
       windowSeconds: 60,

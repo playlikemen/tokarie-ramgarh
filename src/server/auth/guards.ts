@@ -12,7 +12,7 @@ import {
   staffMembers,
 } from "@/server/db/schema/rbac";
 import { AppError } from "@/server/errors";
-import { hashIp } from "@/server/log";
+import { getClientIpFromHeaders, hashIp } from "@/server/log";
 import { PERMISSIONS, type Permission } from "@/server/rbac/permissions";
 import { auth } from "./auth";
 
@@ -81,8 +81,8 @@ async function resolveSessionFromHeaders(
     return null;
   }
 
-  const forwarded = hdrs.get("x-forwarded-for");
-  const rawIp = forwarded ? forwarded.split(",")[0]?.trim() : hdrs.get("x-real-ip");
+  const clientIp = getClientIpFromHeaders(hdrs);
+  const rawIp = clientIp === "unknown" ? null : clientIp;
 
   return {
     session: {

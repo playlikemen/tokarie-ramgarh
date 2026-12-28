@@ -167,14 +167,21 @@ export function hashIp(ip: string | null | undefined): string | null {
 }
 
 /**
- * Extracts the client IP from request headers (`x-forwarded-for` first, then `x-real-ip`).
+ * Extracts the client IP from request headers: `cf-connecting-ip`, then `x-real-ip`,
+ * then the LAST `x-forwarded-for` entry. Earlier `x-forwarded-for` entries are
+ * client-controlled and must not be trusted.
  */
 export function getClientIpFromHeaders(hdrs: Headers): string {
-  return (
-    hdrs.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-    hdrs.get("x-real-ip") ??
-    "unknown"
-  );
+  const cfIp = hdrs.get("cf-connecting-ip")?.trim();
+  if (cfIp) return cfIp;
+  const realIp = hdrs.get("x-real-ip")?.trim();
+  if (realIp) return realIp;
+  const forwarded = hdrs
+    .get("x-forwarded-for")
+    ?.split(",")
+    .map((part) => part.trim())
+    .filter(Boolean);
+  return forwarded?.at(-1) ?? "unknown";
 }
 
 type LogLevel = "info" | "warn" | "error";

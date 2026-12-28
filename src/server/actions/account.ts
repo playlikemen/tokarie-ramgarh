@@ -68,6 +68,7 @@ export const changePasswordAction = action(
         body: {
           currentPassword: input.currentPassword,
           newPassword: input.newPassword,
+          revokeOtherSessions: true,
         },
         headers: hdrs,
       });

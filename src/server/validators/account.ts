@@ -133,18 +133,26 @@ export const markNotificationReadSchema = z
 
 export const emptyAccountActionSchema = z.object({}).strict();
 
+const NEXT_PATH_BASE = "https://local.invalid";
+
 /**
- * Ensures `?next=` redirects stay strictly relative to this origin (`/^\/(?!\/)/`).
+ * Ensures `?next=` redirects stay strictly relative to this origin.
+ * Control characters and backslashes are rejected outright because browsers
+ * strip/normalise them (e.g. `/\t/evil.com` becomes `//evil.com`).
  */
 export function sanitizeNextPath(
   raw?: string | null,
   fallback = "/account",
 ): string {
   if (!raw) return fallback;
-  const trimmed = raw.trim();
-  if (!/^\/(?!\/)/.test(trimmed)) return fallback;
-  if (trimmed.startsWith("/\\")) return fallback;
-  return trimmed;
+  if (/[\u0000-\u001f\u007f\\]/.test(raw)) return fallback;
+  try {
+    const url = new URL(raw.trim(), NEXT_PATH_BASE);
+    if (url.origin !== NEXT_PATH_BASE) return fallback;
+    return `${url.pathname}${url.search}${url.hash}`;
+  } catch {
+    return fallback;
+  }
 }
 
 export type LoginInput = z.infer<typeof loginSchema>;

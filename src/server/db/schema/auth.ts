@@ -1,8 +1,10 @@
 import { sql } from "drizzle-orm";
 import {
+  bigint,
   boolean,
   char,
   index,
+  integer,
   pgTable,
   text,
   timestamp,
@@ -94,6 +96,18 @@ export const verification = pgTable(
       .defaultNow(),
   },
   (t) => [index("verification_identifier_idx").on(t.identifier)],
+);
+
+// Better Auth `rateLimit` model (storage: "database"); lastRequest is epoch ms.
+export const rateLimit = pgTable(
+  "rate_limit",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    key: text("key").notNull().unique(),
+    count: integer("count").notNull(),
+    lastRequest: bigint("last_request", { mode: "number" }).notNull(),
+  },
+  (t) => [index("rate_limit_last_request_idx").on(t.lastRequest)],
 );
 
 export const userAddresses = pgTable(

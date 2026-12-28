@@ -6,7 +6,13 @@ import { eq } from "drizzle-orm";
 import { env } from "@/env";
 import { features } from "@/server/config";
 import { db } from "@/server/db/client";
-import { account, session, user, verification } from "@/server/db/schema/auth";
+import {
+  account,
+  rateLimit,
+  session,
+  user,
+  verification,
+} from "@/server/db/schema/auth";
 import { log } from "@/server/log";
 import {
   defaultEmailProvider,
@@ -35,12 +41,15 @@ export const auth = betterAuth({
       session,
       account,
       verification,
+      rateLimit,
     },
   }),
   account: {
     accountLinking: {
       enabled: true,
-      trustedProviders: ["google", "microsoft"],
+      // Microsoft is excluded: "common"-tenant accounts can carry unverified
+      // emails, so auto-linking them would allow account takeover.
+      trustedProviders: ["google"],
     },
   },
   socialProviders: {
@@ -67,6 +76,7 @@ export const auth = betterAuth({
     minPasswordLength: 8,
     maxPasswordLength: 128,
     resetPasswordTokenExpiresIn: 3600,
+    revokeSessionsOnPasswordReset: true,
     async sendResetPassword({ user: targetUser, url }) {
       if (!features.email) {
         log.warn("auth.reset_password_email_disabled", {
@@ -111,8 +121,16 @@ export const auth = betterAuth({
   },
   rateLimit: {
     enabled: env.NODE_ENV !== "test",
+    // In-memory storage is per-isolate on Workers, so counters must be shared via the DB.
+    storage: "database",
     window: 60,
     max: 20,
+    customRules: {
+      // Keyed per IP; mobile carriers share IPs (CGNAT), so keep headroom.
+      "/sign-in/email": { window: 60, max: 10 },
+      "/request-password-reset": { window: 300, max: 3 },
+      "/sign-up/email": { window: 60, max: 10 },
+    },
   },
   advanced: {
     cookiePrefix: "tr_auth",
