@@ -237,8 +237,14 @@ const failPaymentSchema = z
   .object({
     orderId: z.string().uuid(),
     razorpayOrderId: z.string().min(1),
-    failureCode: z.string().max(80).optional(),
-    failureReason: z.string().max(300).optional(),
+    failureCode: z.string().trim().max(80).optional(),
+    // Shown back to the customer in notifications, so keep it short.
+    failureReason: z
+      .string()
+      .trim()
+      .max(1000)
+      .transform((v) => v.slice(0, 200))
+      .optional(),
   })
   .strict();
 
@@ -256,6 +262,21 @@ export const markRazorpayFailedClientAction = action(
 
     if (!order || order.userId !== user.id) {
       throw AppError.forbidden("Order not accessible.");
+    }
+
+    const [payment] = await db
+      .select({ id: payments.id })
+      .from(payments)
+      .where(
+        and(
+          eq(payments.orderId, order.id),
+          eq(payments.razorpayOrderId, input.razorpayOrderId),
+        ),
+      )
+      .limit(1);
+
+    if (!payment) {
+      throw AppError.validation("Payment gateway order does not match this order.");
     }
 
     await markPaymentFailed({

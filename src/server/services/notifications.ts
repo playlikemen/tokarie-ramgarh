@@ -157,14 +157,6 @@ export async function dispatchNotificationById(
     text: `${row.title}\n\nHello ${row.userName},\n${row.body}\n\n${ctaUrl}`,
   });
 
-  await db.insert(notificationDeliveries).values({
-    notificationId: row.id,
-    channel: "email",
-    status: emailRes.status,
-    providerMessageId: emailRes.providerMessageId ?? null,
-    error: emailRes.error ?? null,
-  });
-
   // Record honest SMS / WhatsApp delivery rows when phone exists or as skipped
   const smsRes = await defaultSmsProvider.send({
     toPhone: row.userPhone ?? "",
@@ -176,6 +168,13 @@ export async function dispatchNotificationById(
   });
 
   await db.insert(notificationDeliveries).values([
+    {
+      notificationId: row.id,
+      channel: "email",
+      status: emailRes.status,
+      providerMessageId: emailRes.providerMessageId ?? null,
+      error: emailRes.error ?? null,
+    },
     {
       notificationId: row.id,
       channel: "sms",
@@ -201,12 +200,13 @@ export async function dispatchNotificationById(
 
 /**
  * Dispatches external channel deliveries (email/SMS/WhatsApp) for recent notifications lacking an email delivery row.
+ * Each dispatch costs ~3 subrequests on Workers, so request paths pass a small limit.
  */
 export async function dispatchPendingNotifications(
-  limit = 20,
+  limit = 2,
   emailProvider: EmailProvider = defaultEmailProvider,
 ): Promise<number> {
-  const pendingRows = await db.execute<{ id: string }>(sql`
+  const res = await db.execute<{ id: string }>(sql`
     SELECT n.id
     FROM notifications n
     WHERE NOT EXISTS (
@@ -216,6 +216,10 @@ export async function dispatchPendingNotifications(
     ORDER BY n.created_at DESC
     LIMIT ${limit}
   `);
+  // postgres-js returns a row array; neon-http returns { rows }.
+  const pendingRows: Array<{ id: string }> = Array.isArray(res)
+    ? res
+    : (res as unknown as { rows: Array<{ id: string }> }).rows;
 
   let count = 0;
   for (const r of pendingRows) {

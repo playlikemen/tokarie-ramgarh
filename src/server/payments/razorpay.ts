@@ -1,18 +1,54 @@
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { and, eq } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, ne, or, sql } from "drizzle-orm";
 import { env } from "@/env";
 import { features } from "@/server/config";
-import { db } from "@/server/db/client";
+import { db, type DbOrTx } from "@/server/db/client";
 import {
   notificationDeliveries,
   notifications,
 } from "@/server/db/schema/notifications";
 import { orderItems, orders } from "@/server/db/schema/orders";
-import { payments } from "@/server/db/schema/payments";
+import { payments, refunds } from "@/server/db/schema/payments";
 import { AppError } from "@/server/errors";
 import { log } from "@/server/log";
 import { commitReservedStock } from "@/server/services/inventory";
+import { transitionOrderStatusInTx } from "@/server/services/order-status";
+
+/** failureCode marker on a captured payment that duplicates an already-paid order. */
+export const DUPLICATE_CAPTURE_CODE = "DUPLICATE_CAPTURE";
+/** failureCode marker on a payment captured after its order was cancelled. */
+export const CAPTURED_AFTER_CANCEL_CODE = "CAPTURED_AFTER_CANCEL";
+
+type RefundStatus = (typeof refunds.$inferSelect)["status"];
+
+/**
+ * Sums an order's refunds in the given statuses. Refunds of duplicate captures
+ * are excluded: they return extra money and never count against the order total.
+ */
+export async function sumOrderRefundsPaise(
+  dbOrTx: DbOrTx,
+  orderId: string,
+  statuses: RefundStatus[],
+): Promise<number> {
+  const [row] = await dbOrTx
+    .select({
+      total: sql<number>`coalesce(sum(${refunds.amountPaise}), 0)::int`,
+    })
+    .from(refunds)
+    .leftJoin(payments, eq(refunds.paymentId, payments.id))
+    .where(
+      and(
+        eq(refunds.orderId, orderId),
+        inArray(refunds.status, statuses),
+        or(
+          isNull(payments.failureCode),
+          ne(payments.failureCode, DUPLICATE_CAPTURE_CODE),
+        ),
+      ),
+    );
+  return Number(row?.total ?? 0);
+}
 
 export interface RazorpayGatewayOrder {
   razorpayOrderId: string;
@@ -131,6 +167,7 @@ export async function markPaymentCaptured(params: {
 }): Promise<{
   alreadyCaptured: boolean;
   amountMismatch?: boolean;
+  refundPending?: boolean;
   orderId: string;
   orderNumber: string;
 }> {
@@ -165,6 +202,66 @@ export async function markPaymentCaptured(params: {
       };
     }
 
+    // Money has moved but the order can't take it: record the capture and an
+    // owed refund for staff instead of re-running the paid transition.
+    const orderAlreadyPaid =
+      order.paymentStatus === "paid" ||
+      order.paymentStatus === "partially_refunded" ||
+      order.paymentStatus === "refunded";
+    if (orderAlreadyPaid || order.status === "cancelled") {
+      const now = new Date();
+      const capturedPaise = params.amountPaise ?? payment.amountPaise;
+      const reason = orderAlreadyPaid
+        ? "Duplicate payment captured for an already paid order"
+        : "Payment captured after order was cancelled";
+
+      log.warn(
+        orderAlreadyPaid
+          ? "razorpay.duplicate_capture"
+          : "razorpay.capture_on_cancelled_order",
+        {
+          orderId: order.id,
+          razorpayPaymentId: params.razorpayPaymentId,
+          amountPaise: capturedPaise,
+        },
+      );
+
+      await tx
+        .update(payments)
+        .set({
+          status: "captured",
+          razorpayPaymentId: params.razorpayPaymentId,
+          razorpaySignature:
+            params.razorpaySignature ?? payment.razorpaySignature,
+          gatewayMethod: params.gatewayMethod ?? payment.gatewayMethod,
+          utrReference: params.utrReference ?? payment.utrReference,
+          gatewayFeePaise: params.gatewayFeePaise ?? payment.gatewayFeePaise,
+          failureCode: orderAlreadyPaid
+            ? DUPLICATE_CAPTURE_CODE
+            : CAPTURED_AFTER_CANCEL_CODE,
+          failureReason: reason,
+          raw: params.rawPayload ?? payment.raw,
+          capturedAt: now,
+          updatedAt: now,
+        })
+        .where(eq(payments.id, payment.id));
+
+      await tx.insert(refunds).values({
+        orderId: order.id,
+        paymentId: payment.id,
+        amountPaise: capturedPaise,
+        reason,
+        status: "initiated",
+      });
+
+      return {
+        alreadyCaptured: false,
+        refundPending: true,
+        orderId: order.id,
+        orderNumber: order.orderNumber,
+      };
+    }
+
     if (
       params.amountPaise !== undefined &&
       params.amountPaise !== order.totalPaise
@@ -189,18 +286,6 @@ export async function markPaymentCaptured(params: {
       return {
         alreadyCaptured: false,
         amountMismatch: true,
-        orderId: order.id,
-        orderNumber: order.orderNumber,
-      };
-    }
-
-    if (order.status === "cancelled") {
-      log.warn("razorpay.capture_on_cancelled_order", {
-        orderId: order.id,
-        razorpayPaymentId: params.razorpayPaymentId,
-      });
-      return {
-        alreadyCaptured: false,
         orderId: order.id,
         orderNumber: order.orderNumber,
       };
@@ -354,4 +439,166 @@ export async function markPaymentFailed(params: {
 
     return { orderId: order.id, orderNumber: order.orderNumber };
   });
+}
+
+/** Sets payments.refundedPaise/status from the payment's processed refunds. */
+export async function syncPaymentRefundTotals(
+  tx: DbOrTx,
+  paymentId: string,
+): Promise<void> {
+  const [payment] = await tx
+    .select({ id: payments.id, amountPaise: payments.amountPaise })
+    .from(payments)
+    .where(eq(payments.id, paymentId))
+    .limit(1);
+  if (!payment) return;
+
+  const [row] = await tx
+    .select({
+      total: sql<number>`coalesce(sum(${refunds.amountPaise}), 0)::int`,
+    })
+    .from(refunds)
+    .where(
+      and(eq(refunds.paymentId, payment.id), eq(refunds.status, "processed")),
+    );
+  const refundedPaise = Number(row?.total ?? 0);
+  if (refundedPaise <= 0) return;
+
+  await tx
+    .update(payments)
+    .set({
+      refundedPaise,
+      status:
+        refundedPaise >= payment.amountPaise ? "refunded" : "partially_refunded",
+      updatedAt: new Date(),
+    })
+    .where(eq(payments.id, payment.id));
+}
+
+/**
+ * Settles a refund reported by Razorpay. Refunds issued from the Razorpay
+ * dashboard (or whose API response was lost) have no gateway id on our row yet,
+ * so they are matched by payment + amount.
+ */
+export async function markRefundProcessed(params: {
+  razorpayRefundId: string;
+  razorpayPaymentId?: string | null;
+  amountPaise?: number;
+}): Promise<{ orderId: string; orderRefunded: boolean } | null> {
+  let [candidate] = await db
+    .select({ id: refunds.id, orderId: refunds.orderId })
+    .from(refunds)
+    .where(eq(refunds.razorpayRefundId, params.razorpayRefundId))
+    .limit(1);
+
+  if (!candidate && params.razorpayPaymentId) {
+    [candidate] = await db
+      .select({ id: refunds.id, orderId: refunds.orderId })
+      .from(refunds)
+      .innerJoin(payments, eq(refunds.paymentId, payments.id))
+      .where(
+        and(
+          eq(payments.razorpayPaymentId, params.razorpayPaymentId),
+          isNull(refunds.razorpayRefundId),
+          inArray(refunds.status, ["initiated", "failed"]),
+          params.amountPaise !== undefined
+            ? eq(refunds.amountPaise, params.amountPaise)
+            : undefined,
+        ),
+      )
+      .orderBy(
+        sql`case when ${refunds.status} = 'initiated' then 0 else 1 end`,
+        asc(refunds.createdAt),
+      )
+      .limit(1);
+  }
+
+  if (!candidate) return null;
+  const match = candidate;
+
+  return db.transaction(async (tx) => {
+    const [order] = await tx
+      .select()
+      .from(orders)
+      .where(eq(orders.id, match.orderId))
+      .for("update")
+      .limit(1);
+    const [refund] = await tx
+      .select()
+      .from(refunds)
+      .where(eq(refunds.id, match.id))
+      .for("update")
+      .limit(1);
+
+    if (!order || !refund) return null;
+    if (refund.status === "processed") {
+      return { orderId: order.id, orderRefunded: false };
+    }
+
+    const now = new Date();
+    await tx
+      .update(refunds)
+      .set({
+        status: "processed",
+        razorpayRefundId: refund.razorpayRefundId ?? params.razorpayRefundId,
+        processedAt: now,
+        updatedAt: now,
+      })
+      .where(eq(refunds.id, refund.id));
+
+    let duplicateCapture = false;
+    if (refund.paymentId) {
+      await syncPaymentRefundTotals(tx, refund.paymentId);
+      const [payment] = await tx
+        .select({ failureCode: payments.failureCode })
+        .from(payments)
+        .where(eq(payments.id, refund.paymentId))
+        .limit(1);
+      duplicateCapture = payment?.failureCode === DUPLICATE_CAPTURE_CODE;
+    }
+
+    if (duplicateCapture || order.status === "refunded") {
+      return { orderId: order.id, orderRefunded: false };
+    }
+
+    const processedTotal = await sumOrderRefundsPaise(tx, order.id, [
+      "processed",
+    ]);
+
+    if (
+      order.status === "refund_initiated" &&
+      processedTotal >= order.totalPaise
+    ) {
+      await transitionOrderStatusInTx(tx, {
+        orderId: order.id,
+        toStatus: "refunded",
+        actorType: "gateway",
+        note: `Refund processed (${params.razorpayRefundId})`,
+      });
+      return { orderId: order.id, orderRefunded: true };
+    }
+
+    if (order.paymentStatus === "paid") {
+      await tx
+        .update(orders)
+        .set({ paymentStatus: "partially_refunded", updatedAt: now })
+        .where(eq(orders.id, order.id));
+    }
+
+    return { orderId: order.id, orderRefunded: false };
+  });
+}
+
+export async function markRefundFailed(params: {
+  razorpayRefundId: string;
+}): Promise<void> {
+  await db
+    .update(refunds)
+    .set({ status: "failed", updatedAt: new Date() })
+    .where(
+      and(
+        eq(refunds.razorpayRefundId, params.razorpayRefundId),
+        eq(refunds.status, "initiated"),
+      ),
+    );
 }

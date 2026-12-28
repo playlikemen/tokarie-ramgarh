@@ -22,7 +22,8 @@ export type QuoteIssueCode =
   | "INACTIVE"
   | "NOT_SERVICEABLE"
   | "COD_UNAVAILABLE"
-  | "COUPON_INVALID";
+  | "COUPON_INVALID"
+  | "TOTAL_CHANGED";
 
 export interface QuoteIssue {
   code: QuoteIssueCode;

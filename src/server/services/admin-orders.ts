@@ -7,6 +7,7 @@ import {
   gte,
   ilike,
   inArray,
+  isNull,
   lte,
   ne,
   or,
@@ -17,7 +18,7 @@ import { env } from "@/env";
 import { toCsvRow } from "@/lib/csv";
 import { features } from "@/server/config";
 import type { StaffContext } from "@/server/auth/guards";
-import { db } from "@/server/db/client";
+import { db, type DbTransaction } from "@/server/db/client";
 import { user as userTable } from "@/server/db/schema/auth";
 import { sellers } from "@/server/db/schema/catalog";
 import {
@@ -29,6 +30,11 @@ import {
 import { payments, refunds } from "@/server/db/schema/payments";
 import { AppError } from "@/server/errors";
 import { log } from "@/server/log";
+import {
+  DUPLICATE_CAPTURE_CODE,
+  sumOrderRefundsPaise,
+  syncPaymentRefundTotals,
+} from "@/server/payments/razorpay";
 import { can } from "@/server/rbac/can";
 import { audit } from "@/server/services/audit";
 import { dispatchPendingNotifications } from "@/server/services/notifications";
@@ -47,6 +53,9 @@ import {
   type UpdateOrderNotesInput,
   type UpdateOrderShippingInput,
 } from "@/server/validators/admin-orders";
+
+/** Reached only through refundAdminOrder and the Razorpay refund webhook. */
+const REFUND_ONLY_STATUSES = new Set<OrderStatus>(["refund_initiated", "refunded"]);
 
 export function maskEmail(email: string): string {
   const trimmed = email.trim();
@@ -335,7 +344,10 @@ export async function getAdminOrderDetail(ctx: StaffContext, orderId: string) {
     .orderBy(asc(orderStatusHistory.createdAt));
 
   let allowedTransitions: OrderStatus[] = (ORDER_TRANSITIONS[order.status] ?? [])
-    .filter((rule) => rule.actors.includes("staff"))
+    .filter(
+      (rule) =>
+        rule.actors.includes("staff") && !REFUND_ONLY_STATUSES.has(rule.to),
+    )
     .map((rule) => rule.to);
 
   if (order.status === "cancellation_requested") {
@@ -350,8 +362,17 @@ export async function getAdminOrderDetail(ctx: StaffContext, orderId: string) {
     }
   }
 
+  const duplicatePaymentIds = new Set(
+    paymentRows
+      .filter((p) => p.failureCode === DUPLICATE_CAPTURE_CODE)
+      .map((p) => p.id),
+  );
   const refundedTotalPaise = refundRows
-    .filter((r) => r.status !== "failed")
+    .filter(
+      (r) =>
+        r.status !== "failed" &&
+        !(r.paymentId && duplicatePaymentIds.has(r.paymentId)),
+    )
     .reduce((sum, r) => sum + r.amountPaise, 0);
   const remainingRefundablePaise = Math.max(
     0,
@@ -442,6 +463,12 @@ export async function transitionAdminOrderStatus(
     );
   }
 
+  if (REFUND_ONLY_STATUSES.has(input.toStatus)) {
+    throw AppError.validation(
+      "Refund statuses can't be set manually. Use the Refund action instead.",
+    );
+  }
+
   const res = await db.transaction(async (tx) => {
     const [existing] = await tx
       .select({ id: orders.id, status: orders.status })
@@ -480,7 +507,7 @@ export async function transitionAdminOrderStatus(
   });
 
   try {
-    await dispatchPendingNotifications(5);
+    await dispatchPendingNotifications(2);
   } catch {
     // Notification delivery failure never fails committed status transition
   }
@@ -562,7 +589,7 @@ export async function bulkMarkOrdersPacked(
 
   if (summary.updatedCount > 0) {
     try {
-      await dispatchPendingNotifications(Math.min(20, summary.updatedCount * 2));
+      await dispatchPendingNotifications(2);
     } catch {
       // Delivery failure never rolls back committed transitions
     }
@@ -745,7 +772,7 @@ async function callRazorpayRefundApi(params: {
       body: errText.slice(0, 300),
     });
     throw AppError.paymentFailed(
-      "Razorpay refund request failed. No refund was recorded.",
+      "Razorpay refund request failed. No money was refunded.",
     );
   }
 
@@ -792,71 +819,9 @@ export async function refundAdminOrder(
     throw AppError.forbidden("Missing required permission: orders.refund");
   }
 
-  // Pre-validate eligibility before calling external gateway
-  const [preOrder] = await db
-    .select()
-    .from(orders)
-    .where(eq(orders.id, input.orderId))
-    .limit(1);
-
-  if (!preOrder) {
-    throw AppError.notFound("Order not found.");
-  }
-
-  if (!isRefundEligibleOrder(preOrder)) {
-    throw AppError.validation(
-      "Refunds are only allowed for cancelled or returned orders with paid or partially refunded status.",
-    );
-  }
-
-  const preRefunds = await db
-    .select({ amountPaise: refunds.amountPaise })
-    .from(refunds)
-    .where(
-      and(eq(refunds.orderId, preOrder.id), ne(refunds.status, "failed")),
-    );
-
-  const preRefundedTotal = preRefunds.reduce(
-    (sum, row) => sum + row.amountPaise,
-    0,
-  );
-  const preRemaining = preOrder.totalPaise - preRefundedTotal;
-  if (input.amountPaise > preRemaining) {
-    throw AppError.validation(
-      `Refund amount exceeds remaining refundable balance (${preRemaining} paise).`,
-      { amountPaise: ["Amount exceeds remaining refundable order total."] },
-    );
-  }
-
-  const [capturedPayment] = await db
-    .select()
-    .from(payments)
-    .where(
-      and(
-        eq(payments.orderId, preOrder.id),
-        inArray(payments.status, ["captured", "partially_refunded"]),
-      ),
-    )
-    .orderBy(desc(payments.createdAt))
-    .limit(1);
-
-  let gatewayRefund: { id: string; status: string; amount: number } | null =
-    null;
-
-  if (
-    preOrder.paymentMethod === "razorpay" &&
-    features.onlinePayments &&
-    capturedPayment?.razorpayPaymentId
-  ) {
-    gatewayRefund = await callRazorpayRefundApi({
-      razorpayPaymentId: capturedPayment.razorpayPaymentId,
-      amountPaise: input.amountPaise,
-      orderId: preOrder.id,
-      reason: input.reason,
-    });
-  }
-
-  const result = await db.transaction(async (tx) => {
+  // The amount is reserved (refund row inserted under the order lock) before the
+  // gateway call so concurrent refunds can't both pass the balance check.
+  const reservation = await db.transaction(async (tx) => {
     const [order] = await tx
       .select()
       .from(orders)
@@ -870,147 +835,248 @@ export async function refundAdminOrder(
 
     if (!isRefundEligibleOrder(order)) {
       throw AppError.validation(
-        "Order is no longer eligible for refund.",
+        "Refunds are only allowed for cancelled or returned orders with paid or partially refunded status.",
       );
     }
 
-    const existingRefunds = await tx
-      .select({ amountPaise: refunds.amountPaise })
-      .from(refunds)
-      .where(
-        and(eq(refunds.orderId, order.id), ne(refunds.status, "failed")),
-      );
-
-    const alreadyRefunded = existingRefunds.reduce(
-      (sum, row) => sum + row.amountPaise,
-      0,
-    );
+    const alreadyRefunded = await sumOrderRefundsPaise(tx, order.id, [
+      "initiated",
+      "processed",
+    ]);
     const remaining = order.totalPaise - alreadyRefunded;
-
     if (input.amountPaise > remaining) {
       throw AppError.validation(
         `Refund amount exceeds remaining refundable balance (${remaining} paise).`,
+        { amountPaise: ["Amount exceeds remaining refundable order total."] },
       );
     }
 
-    const newTotalRefunded = alreadyRefunded + input.amountPaise;
-    const isFullRefund = newTotalRefunded >= order.totalPaise;
-    const now = new Date();
-    const isGatewayImmediateProcessed =
-      gatewayRefund !== null && gatewayRefund.status === "processed";
-    const isOfflineManual = gatewayRefund === null;
-    const refundRecordStatus: "initiated" | "processed" =
-      isOfflineManual || isGatewayImmediateProcessed ? "processed" : "initiated";
+    const [capturedPayment] = await tx
+      .select()
+      .from(payments)
+      .where(
+        and(
+          eq(payments.orderId, order.id),
+          inArray(payments.status, ["captured", "partially_refunded"]),
+          or(
+            isNull(payments.failureCode),
+            ne(payments.failureCode, DUPLICATE_CAPTURE_CODE),
+          ),
+        ),
+      )
+      .orderBy(desc(payments.createdAt))
+      .limit(1);
 
-    const [insertedRefund] = await tx
+    const gatewayPaymentId =
+      order.paymentMethod === "razorpay" && features.onlinePayments
+        ? (capturedPayment?.razorpayPaymentId ?? null)
+        : null;
+    const now = new Date();
+
+    const [refundRow] = await tx
       .insert(refunds)
       .values({
         orderId: order.id,
         paymentId: capturedPayment?.id ?? null,
         amountPaise: input.amountPaise,
         reason: input.reason,
-        status: refundRecordStatus,
-        razorpayRefundId: gatewayRefund?.id ?? null,
+        status: gatewayPaymentId ? "initiated" : "processed",
         initiatedBy: ctx.user.id,
-        processedAt: refundRecordStatus === "processed" ? now : null,
+        processedAt: gatewayPaymentId ? null : now,
       })
-      .returning();
+      .returning({ id: refunds.id });
 
-    if (capturedPayment) {
-      await tx
-        .update(payments)
-        .set({
-          refundedPaise: sql`${payments.refundedPaise} + ${input.amountPaise}`,
-          status:
-            refundRecordStatus === "processed"
-              ? isFullRefund
-                ? "refunded"
-                : "partially_refunded"
-              : capturedPayment.status,
-          updatedAt: now,
-        })
-        .where(eq(payments.id, capturedPayment.id));
-    }
-
-    if (order.status === "cancelled" || order.status === "returned") {
-      await transitionOrderStatusInTx(tx, {
-        orderId: order.id,
-        toStatus: "refund_initiated",
-        actorType: "staff",
-        actorUserId: ctx.user.id,
-        note: input.reason,
-        auditActor: ctx,
-      });
-    }
-
-    let finalOrderStatus: OrderStatus =
-      order.status === "cancelled" || order.status === "returned"
-        ? "refund_initiated"
-        : order.status;
-    let finalPaymentStatus: (typeof orders.$inferSelect)["paymentStatus"] =
-      order.paymentStatus;
-
-    if (refundRecordStatus === "processed" && isFullRefund) {
-      await transitionOrderStatusInTx(tx, {
-        orderId: order.id,
-        toStatus: "refunded",
-        actorType: "staff",
-        actorUserId: ctx.user.id,
-        note: gatewayRefund
-          ? `Razorpay refund processed (${gatewayRefund.id})`
-          : `Manual refund completed: ${input.reason}`,
-        auditActor: ctx,
-      });
-      finalOrderStatus = "refunded";
-      finalPaymentStatus = "refunded";
-    } else if (!isFullRefund) {
-      finalPaymentStatus = "partially_refunded";
-      await tx
-        .update(orders)
-        .set({
-          paymentStatus: "partially_refunded",
-          updatedAt: now,
-        })
-        .where(eq(orders.id, order.id));
-    }
-
-    await audit(tx, ctx, {
-      action: "order.refund.created",
-      entityType: "order",
-      entityId: order.id,
+    const pending: PendingRefund = {
+      refundId: refundRow!.id,
+      orderId: order.id,
+      paymentId: capturedPayment?.id ?? null,
+      amountPaise: input.amountPaise,
+      reason: input.reason,
       before: {
         status: order.status,
         paymentStatus: order.paymentStatus,
         refundedPaise: alreadyRefunded,
       },
-      after: {
-        refundId: insertedRefund?.id ?? null,
-        amountPaise: input.amountPaise,
-        totalRefundedPaise: newTotalRefunded,
-        status: finalOrderStatus,
-        paymentStatus: finalPaymentStatus,
-        mode: gatewayRefund ? "razorpay" : "manual",
-        razorpayRefundId: gatewayRefund?.id ?? null,
-      },
-    });
-
-    return {
-      refundId: insertedRefund!.id,
-      orderId: order.id,
-      amountPaise: input.amountPaise,
-      status: finalOrderStatus,
-      paymentStatus: finalPaymentStatus,
-      refundStatus: refundRecordStatus,
     };
+
+    if (!gatewayPaymentId) {
+      return {
+        result: await finalizeRefund(tx, ctx, pending, null),
+        gateway: null,
+      };
+    }
+    return { result: null, gateway: { pending, gatewayPaymentId } };
   });
 
+  let result = reservation.result;
+  if (reservation.gateway) {
+    const { pending, gatewayPaymentId } = reservation.gateway;
+
+    let gatewayRefund: { id: string; status: string; amount: number };
+    try {
+      gatewayRefund = await callRazorpayRefundApi({
+        razorpayPaymentId: gatewayPaymentId,
+        amountPaise: pending.amountPaise,
+        orderId: pending.orderId,
+        reason: pending.reason,
+      });
+    } catch (error) {
+      await db
+        .update(refunds)
+        .set({ status: "failed", updatedAt: new Date() })
+        .where(
+          and(eq(refunds.id, pending.refundId), eq(refunds.status, "initiated")),
+        )
+        .catch((markError: unknown) => {
+          log.error("refund.mark_failed_failed", {
+            refundId: pending.refundId,
+            error:
+              markError instanceof Error ? markError.message : String(markError),
+          });
+        });
+      throw error;
+    }
+
+    result = await db.transaction(async (tx) => {
+      const now = new Date();
+      await tx
+        .update(refunds)
+        .set({
+          razorpayRefundId: gatewayRefund.id,
+          ...(gatewayRefund.status === "processed"
+            ? { status: "processed" as const, processedAt: now }
+            : {}),
+          updatedAt: now,
+        })
+        .where(eq(refunds.id, pending.refundId));
+      return finalizeRefund(tx, ctx, pending, gatewayRefund.id);
+    });
+  }
+
   try {
-    await dispatchPendingNotifications(5);
+    await dispatchPendingNotifications(2);
   } catch {
     // Delivery errors never roll back committed refund
   }
 
-  return result;
+  return result!;
+}
+
+interface PendingRefund {
+  refundId: string;
+  orderId: string;
+  paymentId: string | null;
+  amountPaise: number;
+  reason: string;
+  before: {
+    status: OrderStatus;
+    paymentStatus: (typeof orders.$inferSelect)["paymentStatus"];
+    refundedPaise: number;
+  };
+}
+
+async function finalizeRefund(
+  tx: DbTransaction,
+  ctx: StaffContext,
+  pending: PendingRefund,
+  razorpayRefundId: string | null,
+) {
+  const [order] = await tx
+    .select()
+    .from(orders)
+    .where(eq(orders.id, pending.orderId))
+    .for("update")
+    .limit(1);
+  const [refund] = await tx
+    .select({ status: refunds.status })
+    .from(refunds)
+    .where(eq(refunds.id, pending.refundId))
+    .limit(1);
+
+  if (!order) {
+    throw AppError.notFound("Order not found.");
+  }
+  const refundStatus: "initiated" | "processed" =
+    refund?.status === "processed" ? "processed" : "initiated";
+
+  if (pending.paymentId) {
+    await syncPaymentRefundTotals(tx, pending.paymentId);
+  }
+
+  let finalOrderStatus: OrderStatus = order.status;
+  let finalPaymentStatus = order.paymentStatus;
+
+  if (order.status === "cancelled" || order.status === "returned") {
+    await transitionOrderStatusInTx(tx, {
+      orderId: order.id,
+      toStatus: "refund_initiated",
+      actorType: "staff",
+      actorUserId: ctx.user.id,
+      note: pending.reason,
+      auditActor: ctx,
+    });
+    finalOrderStatus = "refund_initiated";
+  }
+
+  const reservedTotal = await sumOrderRefundsPaise(tx, order.id, [
+    "initiated",
+    "processed",
+  ]);
+  const processedTotal = await sumOrderRefundsPaise(tx, order.id, [
+    "processed",
+  ]);
+
+  if (
+    finalOrderStatus === "refund_initiated" &&
+    processedTotal >= order.totalPaise
+  ) {
+    await transitionOrderStatusInTx(tx, {
+      orderId: order.id,
+      toStatus: "refunded",
+      actorType: "staff",
+      actorUserId: ctx.user.id,
+      note: razorpayRefundId
+        ? `Razorpay refund processed (${razorpayRefundId})`
+        : `Manual refund completed: ${pending.reason}`,
+      auditActor: ctx,
+    });
+    finalOrderStatus = "refunded";
+    finalPaymentStatus = "refunded";
+  } else if (reservedTotal < order.totalPaise) {
+    finalPaymentStatus = "partially_refunded";
+    await tx
+      .update(orders)
+      .set({
+        paymentStatus: "partially_refunded",
+        updatedAt: new Date(),
+      })
+      .where(eq(orders.id, order.id));
+  }
+
+  await audit(tx, ctx, {
+    action: "order.refund.created",
+    entityType: "order",
+    entityId: order.id,
+    before: pending.before,
+    after: {
+      refundId: pending.refundId,
+      amountPaise: pending.amountPaise,
+      totalRefundedPaise: reservedTotal,
+      status: finalOrderStatus,
+      paymentStatus: finalPaymentStatus,
+      mode: razorpayRefundId ? "razorpay" : "manual",
+      razorpayRefundId,
+    },
+  });
+
+  return {
+    refundId: pending.refundId,
+    orderId: order.id,
+    amountPaise: pending.amountPaise,
+    status: finalOrderStatus,
+    paymentStatus: finalPaymentStatus,
+    refundStatus,
+  };
 }
 
 const CSV_HEADERS = [

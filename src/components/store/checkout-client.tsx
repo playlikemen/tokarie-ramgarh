@@ -294,6 +294,11 @@ export function CheckoutClient({
           });
           return;
         }
+        if (verifyRes.data.refundPending) {
+          toast.warning(
+            "This order can no longer accept payment. Your payment will be refunded.",
+          );
+        }
         router.push(
           `/checkout/success?order=${encodeURIComponent(params.orderNumber)}`,
         );
@@ -350,6 +355,7 @@ export function CheckoutClient({
       couponCode: quote.coupon?.code ?? null,
       deliveryInstructions: deliveryInstructions.trim() || null,
       buyNow,
+      expectedTotalPaise: quote.totalPaise,
     });
     setPlacing(false);
 
@@ -360,7 +366,11 @@ export function CheckoutClient({
 
     if (res.data.outcome === "blocked") {
       setQuote(res.data.quote);
-      toast.error("Some items or delivery availability changed. Please review.");
+      const blockingIssue = res.data.issues.find((i) => i.blocking);
+      toast.error(
+        blockingIssue?.message ??
+          "Some items or delivery availability changed. Please review.",
+      );
       return;
     }
 
@@ -368,12 +378,20 @@ export function CheckoutClient({
       setCartCount(0);
     }
 
-    if (res.data.paymentMethod === "razorpay" && res.data.gateway) {
-      openRazorpayGateway({
-        orderId: res.data.orderId,
-        orderNumber: res.data.orderNumber,
-        gateway: res.data.gateway,
-      });
+    if (res.data.paymentMethod === "razorpay") {
+      if (res.data.gateway) {
+        openRazorpayGateway({
+          orderId: res.data.orderId,
+          orderNumber: res.data.orderNumber,
+          gateway: res.data.gateway,
+        });
+      } else {
+        setFailedOrder({
+          orderId: res.data.orderId,
+          orderNumber: res.data.orderNumber,
+          reason: "Online payment couldn't be started for this order.",
+        });
+      }
       return;
     }
 

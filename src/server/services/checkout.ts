@@ -1,7 +1,18 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
-import { and, asc, desc, eq, inArray, lt, sql } from "drizzle-orm";
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  inArray,
+  isNotNull,
+  lt,
+  ne,
+  sql,
+} from "drizzle-orm";
 import { env } from "@/env";
+import { formatINR } from "@/lib/money";
 import { features } from "@/server/config";
 import { db } from "@/server/db/client";
 import { user as userTable, userAddresses } from "@/server/db/schema/auth";
@@ -83,13 +94,28 @@ export async function placeOrder(
       throw AppError.forbidden("Idempotency key belongs to another user.");
     }
 
-    if (
+    const awaitingOnlinePayment =
       existingOrder.paymentMethod === "razorpay" &&
       existingOrder.paymentStatus !== "paid" &&
-      existingOrder.status === "placed" &&
-      features.onlinePayments &&
-      env.RAZORPAY_KEY_ID
-    ) {
+      existingOrder.status === "placed";
+
+    if (existingOrder.paymentMethod !== input.paymentMethod) {
+      if (input.paymentMethod === "cod" && awaitingOnlinePayment) {
+        const switched = await switchOrderToCod(userId, existingOrder.id);
+        return {
+          outcome: "created",
+          orderId: switched.orderId,
+          orderNumber: switched.orderNumber,
+          paymentMethod: "cod",
+          totalPaise: existingOrder.totalPaise,
+        };
+      }
+      throw AppError.conflict(
+        "This order was already placed with a different payment method.",
+      );
+    }
+
+    if (awaitingOnlinePayment && features.onlinePayments && env.RAZORPAY_KEY_ID) {
       const [latestPayment] = await db
         .select()
         .from(payments)
@@ -117,6 +143,16 @@ export async function placeOrder(
           },
         };
       }
+
+      const retried = await retryRazorpayPayment(userId, existingOrder.id);
+      return {
+        outcome: "created",
+        orderId: retried.orderId,
+        orderNumber: retried.orderNumber,
+        paymentMethod: "razorpay",
+        totalPaise: existingOrder.totalPaise,
+        gateway: retried.gateway,
+      };
     }
 
     return {
@@ -264,6 +300,40 @@ export async function placeOrder(
       };
     }
 
+    if (input.couponCode && !q.coupon) {
+      const issues = q.issues.map((issue) =>
+        issue.code === "COUPON_INVALID" ? { ...issue, blocking: true } : issue,
+      );
+      if (!issues.some((issue) => issue.code === "COUPON_INVALID")) {
+        issues.push({
+          code: "COUPON_INVALID",
+          message: `Coupon "${input.couponCode}" can no longer be applied.`,
+          blocking: true,
+        });
+      }
+      return {
+        outcome: "blocked" as const,
+        issues,
+        quote: q,
+      };
+    }
+
+    if (
+      input.expectedTotalPaise !== undefined &&
+      q.totalPaise !== input.expectedTotalPaise
+    ) {
+      const totalChanged: QuoteIssue = {
+        code: "TOTAL_CHANGED",
+        message: `Your order total changed from ${formatINR(input.expectedTotalPaise)} to ${formatINR(q.totalPaise)}. Please review before placing the order.`,
+        blocking: true,
+      };
+      return {
+        outcome: "blocked" as const,
+        issues: [...q.issues, totalChanged],
+        quote: { ...q, issues: [...q.issues, { ...totalChanged, blocking: false }] },
+      };
+    }
+
     if (input.paymentMethod === "cod" && !q.codEligible) {
       return {
         outcome: "blocked" as const,
@@ -362,6 +432,25 @@ export async function placeOrder(
 
       if (!lockedCoupon || !lockedCoupon.isActive) {
         throw AppError.conflict("Applied coupon is no longer valid.");
+      }
+
+      if (lockedCoupon.firstOrderOnly) {
+        const [priorOrder] = await tx
+          .select({ id: orders.id })
+          .from(orders)
+          .where(
+            and(
+              eq(orders.userId, userId),
+              ne(orders.status, "cancelled"),
+              ne(orders.id, createdOrder.id),
+            ),
+          )
+          .limit(1);
+        if (priorOrder) {
+          throw AppError.conflict(
+            `Coupon "${lockedCoupon.code}" is valid on your first order only.`,
+          );
+        }
       }
 
       if (lockedCoupon.perCustomerLimit !== null) {
@@ -489,7 +578,7 @@ export async function placeOrder(
   }
 
   try {
-    await dispatchPendingNotifications(5);
+    await dispatchPendingNotifications(2);
   } catch {
     // External delivery errors never fail an already placed order
   }
@@ -571,6 +660,48 @@ export async function retryRazorpayPayment(
     );
   }
 
+  const prefill = {
+    name: order.contactName,
+    email: order.contactEmail,
+    contact: order.contactPhone,
+  };
+
+  // Reusing the gateway order means at most one attempt can capture, so a
+  // retry can't double-charge the customer.
+  const [reusable] = await db
+    .select()
+    .from(payments)
+    .where(
+      and(
+        eq(payments.orderId, order.id),
+        inArray(payments.status, ["pending", "failed"]),
+        eq(payments.amountPaise, order.totalPaise),
+        isNotNull(payments.razorpayOrderId),
+      ),
+    )
+    .orderBy(desc(payments.createdAt))
+    .limit(1);
+
+  if (reusable?.razorpayOrderId && env.RAZORPAY_KEY_ID) {
+    if (reusable.status === "failed") {
+      await db
+        .update(payments)
+        .set({ status: "pending", updatedAt: new Date() })
+        .where(and(eq(payments.id, reusable.id), eq(payments.status, "failed")));
+    }
+    return {
+      orderId: order.id,
+      orderNumber: order.orderNumber,
+      gateway: {
+        razorpayOrderId: reusable.razorpayOrderId,
+        amountPaise: reusable.amountPaise,
+        currency: reusable.currency,
+        keyId: env.RAZORPAY_KEY_ID,
+        prefill,
+      },
+    };
+  }
+
   const gatewayOrder = await createGatewayOrder({
     amountPaise: order.totalPaise,
     receipt: `${order.orderNumber}-R`,
@@ -591,11 +722,7 @@ export async function retryRazorpayPayment(
     orderNumber: order.orderNumber,
     gateway: {
       ...gatewayOrder,
-      prefill: {
-        name: order.contactName,
-        email: order.contactEmail,
-        contact: order.contactPhone,
-      },
+      prefill,
     },
   };
 }
@@ -762,6 +889,9 @@ export async function getCheckoutSuccessOrder(
   };
 }
 
+const EXPIRE_BATCH_SIZE = 15;
+const CRON_DISPATCH_LIMIT = 10;
+
 export async function expireUnpaidReservations(): Promise<{
   expiredCount: number;
   orderNumbers: string[];
@@ -780,25 +910,41 @@ export async function expireUnpaidReservations(): Promise<{
         inArray(orders.paymentStatus, ["pending", "failed"]),
         lt(orders.reservationExpiresAt, now),
       ),
-    );
+    )
+    .orderBy(asc(orders.reservationExpiresAt))
+    // Bounded to stay within the Workers subrequest budget; the next cron run picks up the rest.
+    .limit(EXPIRE_BATCH_SIZE);
 
   const cancelledNumbers: string[] = [];
 
   for (const row of expired) {
     try {
-      await transitionOrderStatus({
-        orderId: row.id,
-        toStatus: "cancelled",
-        actorType: "system",
-        note: "Payment not completed in time",
-      });
-      cancelledNumbers.push(row.orderNumber);
+      const res = await transitionOrderStatus(
+        {
+          orderId: row.id,
+          toStatus: "cancelled",
+          actorType: "system",
+          note: "Payment not completed in time",
+        },
+        { dispatchLimit: 0 },
+      );
+      if (!res.skipped) {
+        cancelledNumbers.push(row.orderNumber);
+      }
     } catch (error) {
       log.error("cron.expire_reservation_failed", {
         orderId: row.id,
         error: error instanceof Error ? error.message : String(error),
       });
     }
+  }
+
+  try {
+    await dispatchPendingNotifications(CRON_DISPATCH_LIMIT);
+  } catch (error) {
+    log.error("cron.dispatch_notifications_failed", {
+      error: error instanceof Error ? error.message : String(error),
+    });
   }
 
   return {

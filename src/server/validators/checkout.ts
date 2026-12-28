@@ -72,6 +72,7 @@ export const placeOrderSchema = z
       .strict()
       .optional()
       .nullable(),
+    expectedTotalPaise: z.number().int().nonnegative().optional(),
   })
   .strict()
   .refine(

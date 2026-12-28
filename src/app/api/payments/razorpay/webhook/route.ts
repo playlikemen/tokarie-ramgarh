@@ -2,14 +2,15 @@ import { createHash } from "node:crypto";
 import { and, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { db } from "@/server/db/client";
-import { refunds, webhookEvents } from "@/server/db/schema/payments";
+import { webhookEvents } from "@/server/db/schema/payments";
 import { log } from "@/server/log";
 import {
   markPaymentCaptured,
   markPaymentFailed,
+  markRefundFailed,
+  markRefundProcessed,
   verifyWebhookSignature,
 } from "@/server/payments/razorpay";
-import { transitionOrderStatus } from "@/server/services/order-status";
 
 interface RazorpayWebhookPayload {
   event?: string;
@@ -87,11 +88,27 @@ export async function POST(req: Request) {
     })
     .returning({ id: webhookEvents.id });
 
-  if (inserted.length === 0) {
-    return NextResponse.json({ ok: true, deduplicated: true });
+  let eventRowId: string;
+  if (inserted[0]) {
+    eventRowId = inserted[0].id;
+  } else {
+    // A row without processedAt is a delivery that failed earlier; Razorpay's
+    // retry must reprocess it (handlers below are idempotent).
+    const [existing] = await db
+      .select({ id: webhookEvents.id, processedAt: webhookEvents.processedAt })
+      .from(webhookEvents)
+      .where(
+        and(
+          eq(webhookEvents.provider, "razorpay"),
+          eq(webhookEvents.eventId, eventId),
+        ),
+      )
+      .limit(1);
+    if (!existing || existing.processedAt) {
+      return NextResponse.json({ ok: true, deduplicated: true });
+    }
+    eventRowId = existing.id;
   }
-
-  const eventRowId = inserted[0]!.id;
 
   try {
     const paymentEntity = parsed.payload?.payment?.entity;
@@ -138,38 +155,21 @@ export async function POST(req: Request) {
     ) {
       const refundEntity = parsed.payload?.refund?.entity;
       if (refundEntity?.id) {
-        const [refundRow] = await db
-          .select()
-          .from(refunds)
-          .where(eq(refunds.razorpayRefundId, refundEntity.id))
-          .limit(1);
-
-        if (refundRow) {
-          if (eventType === "refund.processed") {
-            await transitionOrderStatus({
-              orderId: refundRow.orderId,
-              toStatus: "refunded",
-              actorType: "gateway",
-              note: `Refund processed (${refundEntity.id})`,
-            });
-          } else {
-            await db
-              .update(refunds)
-              .set({ status: "failed", updatedAt: new Date() })
-              .where(
-                and(
-                  eq(refunds.id, refundRow.id),
-                  eq(refunds.status, "initiated"),
-                ),
-              );
-          }
+        if (eventType === "refund.processed") {
+          await markRefundProcessed({
+            razorpayRefundId: refundEntity.id,
+            razorpayPaymentId: refundEntity.payment_id ?? null,
+            amountPaise: refundEntity.amount,
+          });
+        } else {
+          await markRefundFailed({ razorpayRefundId: refundEntity.id });
         }
       }
     }
 
     await db
       .update(webhookEvents)
-      .set({ processedAt: new Date() })
+      .set({ processedAt: new Date(), error: null })
       .where(eq(webhookEvents.id, eventRowId));
 
     return NextResponse.json({ ok: true });

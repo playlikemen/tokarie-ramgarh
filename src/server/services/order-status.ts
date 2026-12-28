@@ -129,6 +129,7 @@ export async function transitionOrderStatusInTx(
   orderNumber: string;
   fromStatus: OrderStatus;
   toStatus: OrderStatus;
+  skipped?: boolean;
 }> {
   const [order] = await tx
     .select()
@@ -142,6 +143,28 @@ export async function transitionOrderStatusInTx(
   }
 
   const fromStatus = order.status;
+
+  // The expiry cron selects candidates without a lock; a payment may have been
+  // captured (or the order switched to COD) before this row lock was taken.
+  if (input.actorType === "system" && input.toStatus === "cancelled") {
+    const stillExpiredUnpaid =
+      fromStatus === "placed" &&
+      order.paymentMethod === "razorpay" &&
+      (order.paymentStatus === "pending" || order.paymentStatus === "failed") &&
+      order.reservationExpiresAt !== null &&
+      order.reservationExpiresAt < new Date();
+    if (!stillExpiredUnpaid) {
+      return {
+        orderId: order.id,
+        orderNumber: order.orderNumber,
+        fromStatus,
+        toStatus: fromStatus,
+        skipped: true,
+      };
+    }
+  }
+
+
   if (fromStatus === input.toStatus) {
     throw AppError.conflict(`Order is already ${input.toStatus}.`);
   }
@@ -162,6 +185,16 @@ export async function transitionOrderStatusInTx(
     (!input.actorUserId || order.userId !== input.actorUserId)
   ) {
     throw AppError.forbidden("You cannot modify this order.");
+  }
+
+  if (
+    input.toStatus === "confirmed" &&
+    order.paymentMethod === "razorpay" &&
+    order.paymentStatus !== "paid"
+  ) {
+    throw AppError.validation(
+      "Online-payment orders can only be confirmed after payment is received.",
+    );
   }
 
   // Customer direct cancellation only allowed when placed + unpaid COD
@@ -322,18 +355,9 @@ export async function transitionOrderStatusInTx(
     }
   }
 
+  // Refund rows are settled individually by refundAdminOrder / the refund webhook.
   if (input.toStatus === "refunded") {
     patch.paymentStatus = "refunded";
-    await tx
-      .update(refunds)
-      .set({
-        status: "processed",
-        processedAt: now,
-        updatedAt: now,
-      })
-      .where(
-        and(eq(refunds.orderId, order.id), eq(refunds.status, "initiated")),
-      );
   }
 
   await tx.update(orders).set(patch).where(eq(orders.id, order.id));
@@ -391,12 +415,18 @@ export async function transitionOrderStatusInTx(
   };
 }
 
-export async function transitionOrderStatus(input: TransitionOrderInput) {
+export async function transitionOrderStatus(
+  input: TransitionOrderInput,
+  opts: { dispatchLimit?: number } = {},
+) {
   const res = await db.transaction((tx) => transitionOrderStatusInTx(tx, input));
-  try {
-    await dispatchPendingNotifications(5);
-  } catch {
-    // Delivery failure never rolls back a committed status transition
+  const dispatchLimit = opts.dispatchLimit ?? 2;
+  if (!res.skipped && dispatchLimit > 0) {
+    try {
+      await dispatchPendingNotifications(dispatchLimit);
+    } catch {
+      // Delivery failure never rolls back a committed status transition
+    }
   }
   return res;
 }

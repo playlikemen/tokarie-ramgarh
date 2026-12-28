@@ -67,6 +67,9 @@ describe("Security validators & transition table unit tests", () => {
     expect(sanitizeNextPath("https://evil.example")).toBe("/account");
     expect(sanitizeNextPath("/\\evil.example")).toBe("/account");
     expect(sanitizeNextPath("javascript:alert(1)")).toBe("/account");
+    expect(sanitizeNextPath("/\t/evil.example")).toBe("/account");
+    expect(sanitizeNextPath("/\n/evil.example")).toBe("/account");
+    expect(sanitizeNextPath("/products?q=1#top")).toBe("/products?q=1#top");
   });
 
   it("escapes CSV formula injection prefixes", () => {
@@ -93,6 +96,25 @@ describe("Security validators & transition table unit tests", () => {
         paymentMethod: "cod",
         totalPaise: 0,
       }).success,
+    ).toBe(false);
+
+    const baseOrder = {
+      idempotencyKey: "11111111-1111-4111-8111-111111111111",
+      addressId: "11111111-1111-4111-8111-111111111112",
+      paymentMethod: "cod" as const,
+    };
+    expect(
+      placeOrderSchema.safeParse({ ...baseOrder, expectedTotalPaise: 49900 })
+        .success,
+    ).toBe(true);
+    expect(placeOrderSchema.safeParse(baseOrder).success).toBe(true);
+    expect(
+      placeOrderSchema.safeParse({ ...baseOrder, expectedTotalPaise: -1 })
+        .success,
+    ).toBe(false);
+    expect(
+      placeOrderSchema.safeParse({ ...baseOrder, expectedTotalPaise: 10.5 })
+        .success,
     ).toBe(false);
 
     expect(
