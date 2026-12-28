@@ -15,6 +15,9 @@ import {
   LOCALITY_DETAIL_PRODUCT_LIMIT,
 } from "@/server/services/localities";
 
+// Blocks on the slug lookup so unknown slugs get a real 404 status, not a streamed soft 404.
+export const instant = false;
+
 export async function generateStaticParams() {
   try {
     const rows = await listAllActiveLocalities();

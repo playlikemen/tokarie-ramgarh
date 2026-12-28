@@ -19,6 +19,9 @@ import {
 } from "@/server/services/catalog";
 import { getBannerSettings } from "@/server/services/settings";
 
+// Blocks on the slug lookup so unknown slugs get a real 404 status, not a streamed soft 404.
+export const instant = false;
+
 export async function generateStaticParams() {
   try {
     const roots = await getCategoriesWithCounts();
