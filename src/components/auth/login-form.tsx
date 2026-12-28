@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Eye, EyeOff, ShieldCheck, UserCheck } from "lucide-react";
 import { toast } from "sonner";
@@ -61,7 +60,6 @@ export function LoginForm({
   demoAccounts = [],
   demoPassword,
 }: LoginFormProps) {
-  const router = useRouter();
   const safeNext = sanitizeNextPath(nextPath, "/account");
 
   const [email, setEmail] = useState("");
@@ -96,8 +94,9 @@ export function LoginForm({
       }
 
       toast.success("Signed in successfully.");
-      router.push(redirectTarget);
-      router.refresh();
+      // Full load: the client router cache may still hold the signed-out
+      // redirect for protected pages (staleTimes.dynamic).
+      window.location.assign(redirectTarget);
     } catch {
       const msg = "Network error while signing in. Please try again.";
       setFormError(msg);

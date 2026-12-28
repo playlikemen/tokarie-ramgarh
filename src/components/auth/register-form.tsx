@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { toast } from "sonner";
@@ -42,7 +41,6 @@ export function RegisterForm({
   googleOAuthEnabled = false,
   microsoftOAuthEnabled = false,
 }: RegisterFormProps) {
-  const router = useRouter();
   const safeNext = sanitizeNextPath(nextPath, "/account");
 
   const [name, setName] = useState("");
@@ -100,8 +98,7 @@ export function RegisterForm({
       }
 
       toast.success("Welcome to Ramgarh की Tokrie! Your account is ready.");
-      router.push(safeNext);
-      router.refresh();
+      window.location.assign(safeNext);
     } catch {
       const msg = "Network error while creating your account. Please try again.";
       setFormError(msg);

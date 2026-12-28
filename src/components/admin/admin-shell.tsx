@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
   Boxes,
@@ -364,7 +364,6 @@ export function AdminShell({
     pendingReviews: badges?.pendingReviews ?? 0,
     unreadInbox: badges?.unreadInbox ?? 0,
   };
-  const router = useRouter();
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -381,8 +380,8 @@ export function AdminShell({
   async function handleSignOut() {
     setSigningOut(true);
     await signOut();
-    router.push("/login");
-    router.refresh();
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- full load drops cached signed-in pages
+    window.location.assign("/login");
   }
 
   return (

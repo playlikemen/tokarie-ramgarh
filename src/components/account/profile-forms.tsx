@@ -19,7 +19,6 @@ import {
 } from "@/server/validators/account";
 
 export function AccountSignOutButton() {
-  const router = useRouter();
   const [signingOut, setSigningOut] = useState(false);
 
   async function handleSignOut() {
@@ -27,8 +26,8 @@ export function AccountSignOutButton() {
     try {
       await authClient.signOut();
       toast.success("You have signed out.");
-      router.push("/");
-      router.refresh();
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- full load drops cached signed-in pages
+      window.location.assign("/");
     } catch {
       toast.error("Could not sign out cleanly. Please try again.");
       setSigningOut(false);
